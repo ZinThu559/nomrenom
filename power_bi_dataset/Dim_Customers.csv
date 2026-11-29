@@ -1,0 +1,121 @@
+﻿CustomerID,CustomerName,Gender,Email,Phone,University,CustomerSegment,RegistrationDate,HomeDistrict
+1,Do Thi An,Female,an.do41@gmail.com,'0923756669,UTH,VIP Rescuer (High Freq),2026-06-12,Bình Thạnh
+2,Nguyen Van Chau,Female,chau.nguyen74@hutech.edu.vn,'0985329037,HUTECH,Occasional Snack Lover,2026-09-09,Bình Thạnh
+3,Bui Thanh An,Male,an.bui30@ftu2.edu.vn,'0955667651,FTU2,Weekly Rescuer,2026-08-19,Bình Thạnh
+4,Huynh Thi Chau,Female,chau.huynh55@uef.edu.vn,'0991030736,UEF,VIP Rescuer (High Freq),2026-08-23,Bình Thạnh
+5,Dang Thi Phong,Female,phong.dang47@hutech.edu.vn,'0993016315,HUTECH,Weekly Rescuer,2026-07-29,Bình Thạnh
+6,Nguyen Quoc Yen,Female,yen.nguyen20@hutech.edu.vn,'0923556182,HUTECH,Budget Hunter,2026-07-24,Bình Thạnh
+7,Huynh Minh Ngan,Female,ngan.huynh95@gmail.com,'0996977837,UEF,Weekly Rescuer,2026-10-11,Bình Thạnh
+8,Pham Minh Quan,Male,quan.pham91@uef.edu.vn,'0939476249,UEF,VIP Rescuer (High Freq),2026-08-07,Bình Thạnh
+9,Nguyen Hoang Phong,Male,phong.nguyen37@hutech.edu.vn,'0986125617,HUTECH,Weekly Rescuer,2026-08-10,Bình Thạnh
+10,Phan Anh Hieu,Male,hieu.phan41@hutech.edu.vn,'0982340307,HUTECH,Occasional Snack Lover,2026-08-23,Phú Nhuận
+11,Huynh Quoc Hieu,Male,hieu.huynh21@uef.edu.vn,'0924716857,UEF,Weekly Rescuer,2026-09-20,Bình Thạnh
+12,Phan Dinh Chau,Female,chau.phan86@uef.edu.vn,'0981016525,UEF,VIP Rescuer (High Freq),2026-08-26,Bình Thạnh
+13,Tran Duc Yen,Female,yen.tran92@hutech.edu.vn,'0949392920,HUTECH,Weekly Rescuer,2026-07-10,Bình Thạnh
+14,Ho Thanh Sang,Male,sang.ho74@ftu2.edu.vn,'0993926371,FTU2,Weekly Rescuer,2026-08-14,Bình Thạnh
+15,Le Duc Yen,Female,yen.le10@vănlang.edu.vn,'0975579548,Văn Lang,VIP Rescuer (High Freq),2026-10-25,Phú Nhuận
+16,Pham Van Khoa,Male,khoa.pham20@gmail.com,'0975228535,Văn Lang,Weekly Rescuer,2026-10-12,Bình Thạnh
+17,Vu Duc Huy,Male,huy.vu87@hutech.edu.vn,'0938427073,HUTECH,Weekly Rescuer,2026-06-13,Bình Thạnh
+18,Phan Hoang Quan,Male,quan.phan67@gmail.com,'0940158366,Văn Lang,Budget Hunter,2026-10-13,Bình Thạnh
+19,Dang Quoc Tam,Male,tam.dang19@hutech.edu.vn,'0917901903,HUTECH,VIP Rescuer (High Freq),2026-09-01,Phú Nhuận
+20,Tran Duc Khoa,Male,khoa.tran72@gmail.com,'0927758595,HUTECH,Occasional Snack Lover,2026-06-05,Bình Thạnh
+21,Vu Ngoc Khang,Male,khang.vu94@hutech.edu.vn,'0966851760,HUTECH,Occasional Snack Lover,2026-07-16,Thủ Đức
+22,Do Thi Bao,Female,bao.do53@uef.edu.vn,'0924665841,UEF,Weekly Rescuer,2026-08-27,Bình Thạnh
+23,Vu Minh Phuc,Male,phuc.vu69@gmail.com,'0920117988,HUTECH,VIP Rescuer (High Freq),2026-07-08,Bình Thạnh
+24,Dang Van Chau,Female,chau.dang40@gmail.com,'0975181648,Văn Lang,Weekly Rescuer,2026-06-28,Thủ Đức
+25,Le Ngoc An,Male,an.le43@hồngbàng.edu.vn,'0971070189,Hồng Bàng,Occasional Snack Lover,2026-08-17,Bình Thạnh
+26,Ho Duc Thu,Female,thu.ho29@gmail.com,'0939219319,UTH,VIP Rescuer (High Freq),2026-10-15,Bình Thạnh
+27,Nguyen Van Tam,Male,tam.nguyen77@gmail.com,'0978159587,UEF,Weekly Rescuer,2026-10-09,Bình Thạnh
+28,Tran Quoc Phong,Male,phong.tran82@gmail.com,'0989795010,HUTECH,VIP Rescuer (High Freq),2026-10-19,Bình Thạnh
+29,Bui Dinh Sang,Male,sang.bui43@gmail.com,'0952169044,HUTECH,Budget Hunter,2026-08-29,Bình Thạnh
+30,Do Thanh Quan,Male,quan.do19@gmail.com,'0993370583,HUTECH,VIP Rescuer (High Freq),2026-06-07,Bình Thạnh
+31,Pham Duc Linh,Female,linh.pham54@hutech.edu.vn,'0942787299,HUTECH,Budget Hunter,2026-07-27,Bình Thạnh
+32,Dang Thanh Thao,Female,thao.dang93@hồngbàng.edu.vn,'0999639081,Hồng Bàng,Budget Hunter,2026-06-10,Thủ Đức
+33,Le Thanh Dung,Male,dung.le80@gmail.com,'0947816686,Văn Lang,Budget Hunter,2026-09-06,Bình Thạnh
+34,Do Thanh Sang,Male,sang.do16@gmail.com,'0966851377,UEF,VIP Rescuer (High Freq),2026-08-20,Bình Thạnh
+35,Le Thanh Huy,Male,huy.le80@uth.edu.vn,'0985283645,UTH,VIP Rescuer (High Freq),2026-10-27,Bình Thạnh
+36,Ho Minh Son,Male,son.ho57@hutech.edu.vn,'0929876811,HUTECH,Weekly Rescuer,2026-07-11,Bình Thạnh
+37,Huynh Van Ngan,Female,ngan.huynh41@hutech.edu.vn,'0957469942,HUTECH,Occasional Snack Lover,2026-06-08,Quận 1
+38,Le Quoc Huy,Male,huy.le32@hồngbàng.edu.vn,'0913326769,Hồng Bàng,Budget Hunter,2026-09-14,Bình Thạnh
+39,Phan Quoc Linh,Female,linh.phan99@gmail.com,'0915197528,HUTECH,Weekly Rescuer,2026-07-01,Bình Thạnh
+40,Vu Hoang Mai,Female,mai.vu39@gmail.com,'0998588154,FTU2,Occasional Snack Lover,2026-09-10,Bình Thạnh
+41,Tran Thanh Ngan,Female,ngan.tran61@uth.edu.vn,'0981969657,UTH,VIP Rescuer (High Freq),2026-08-06,Bình Thạnh
+42,Hoang Minh Tam,Male,tam.hoang43@gmail.com,'0990070438,Hồng Bàng,Budget Hunter,2026-07-10,Bình Thạnh
+43,Huynh Ngoc Thao,Female,thao.huynh24@hồngbàng.edu.vn,'0987388337,Hồng Bàng,Budget Hunter,2026-09-11,Bình Thạnh
+44,Phan Van Sang,Male,sang.phan78@vănlang.edu.vn,'0936445607,Văn Lang,Occasional Snack Lover,2026-07-28,Bình Thạnh
+45,Do Hoang Thao,Female,thao.do25@hutech.edu.vn,'0950308572,HUTECH,Budget Hunter,2026-06-22,Bình Thạnh
+46,Huynh Ngoc Tuan,Male,tuan.huynh26@gmail.com,'0999245317,HUTECH,Weekly Rescuer,2026-07-24,Bình Thạnh
+47,Hoang Ngoc Son,Male,son.hoang48@gmail.com,'0967698610,FTU2,Budget Hunter,2026-06-03,Bình Thạnh
+48,Vu Quoc Sang,Male,sang.vu31@uef.edu.vn,'0948089166,UEF,Budget Hunter,2026-06-20,Bình Thạnh
+49,Pham Thanh Khoa,Male,khoa.pham28@gmail.com,'0942862209,FTU2,VIP Rescuer (High Freq),2026-06-30,Bình Thạnh
+50,Do Dinh Khang,Male,khang.do59@uth.edu.vn,'0942747037,UTH,VIP Rescuer (High Freq),2026-09-22,Thủ Đức
+51,Phan Quoc Huy,Male,huy.phan99@ftu2.edu.vn,'0916740197,FTU2,Weekly Rescuer,2026-06-09,Thủ Đức
+52,Vu Minh Quan,Male,quan.vu81@uth.edu.vn,'0969401199,UTH,Occasional Snack Lover,2026-06-22,Bình Thạnh
+53,Dang Anh Huy,Male,huy.dang70@uth.edu.vn,'0943183955,UTH,Occasional Snack Lover,2026-08-20,Bình Thạnh
+54,Hoang Anh Chau,Female,chau.hoang40@gmail.com,'0952910691,UTH,VIP Rescuer (High Freq),2026-06-13,Bình Thạnh
+55,Pham Ngoc Tuan,Male,tuan.pham37@gmail.com,'0964707061,HUTECH,Occasional Snack Lover,2026-08-06,Bình Thạnh
+56,Pham Ngoc Phong,Male,phong.pham84@vănlang.edu.vn,'0912621534,Văn Lang,Occasional Snack Lover,2026-06-04,Bình Thạnh
+57,Huynh Thanh Yen,Female,yen.huynh63@uef.edu.vn,'0983300637,UEF,Occasional Snack Lover,2026-09-03,Bình Thạnh
+58,Phan Anh An,Male,an.phan95@uef.edu.vn,'0964266464,UEF,Occasional Snack Lover,2026-09-17,Quận 1
+59,Dang Van Phong,Male,phong.dang94@gmail.com,'0996268397,UEF,Weekly Rescuer,2026-07-12,Thủ Đức
+60,Nguyen Thanh Phong,Male,phong.nguyen68@hutech.edu.vn,'0960885459,HUTECH,Occasional Snack Lover,2026-08-19,Bình Thạnh
+61,Tran Anh An,Male,an.tran16@uth.edu.vn,'0956970882,UTH,VIP Rescuer (High Freq),2026-09-02,Bình Thạnh
+62,Do Van Yen,Female,yen.do41@gmail.com,'0912735359,HUTECH,Weekly Rescuer,2026-09-20,Bình Thạnh
+63,Do Thi Tam,Female,tam.do69@hồngbàng.edu.vn,'0959512272,Hồng Bàng,VIP Rescuer (High Freq),2026-09-17,Bình Thạnh
+64,Le Thanh Dung,Male,dung.le49@uef.edu.vn,'0960372847,UEF,Weekly Rescuer,2026-07-20,Bình Thạnh
+65,Ho Quoc Dung,Male,dung.ho48@uth.edu.vn,'0990585882,UTH,VIP Rescuer (High Freq),2026-09-29,Bình Thạnh
+66,Phan Hoang Chau,Female,chau.phan53@gmail.com,'0966379329,UEF,VIP Rescuer (High Freq),2026-06-26,Bình Thạnh
+67,Huynh Anh Tuan,Male,tuan.huynh32@hutech.edu.vn,'0997302916,HUTECH,Occasional Snack Lover,2026-08-21,Bình Thạnh
+68,Ho Dinh Linh,Female,linh.ho41@hutech.edu.vn,'0921631697,HUTECH,Occasional Snack Lover,2026-08-19,Bình Thạnh
+69,Vu Dinh Thao,Female,thao.vu53@gmail.com,'0953622663,UTH,Occasional Snack Lover,2026-09-13,Bình Thạnh
+70,Hoang Hoang Linh,Female,linh.hoang99@vănlang.edu.vn,'0984597009,Văn Lang,Weekly Rescuer,2026-10-27,Bình Thạnh
+71,Ho Ngoc Quynh,Female,quynh.ho40@uef.edu.vn,'0996691619,UEF,Occasional Snack Lover,2026-06-26,Bình Thạnh
+72,Tran Thanh Khoa,Male,khoa.tran41@uef.edu.vn,'0988055069,UEF,Occasional Snack Lover,2026-07-27,Bình Thạnh
+73,Huynh Ngoc Vy,Female,vy.huynh55@uef.edu.vn,'0946361787,UEF,Budget Hunter,2026-08-12,Bình Thạnh
+74,Ho Quoc Nam,Male,nam.ho78@hutech.edu.vn,'0934850391,HUTECH,Weekly Rescuer,2026-09-10,Bình Thạnh
+75,Hoang Dinh Yen,Female,yen.hoang46@uef.edu.vn,'0936054020,UEF,Weekly Rescuer,2026-08-15,Bình Thạnh
+76,Hoang Van Tuan,Male,tuan.hoang45@gmail.com,'0917318358,UEF,Budget Hunter,2026-06-10,Bình Thạnh
+77,Le Anh Dung,Male,dung.le83@gmail.com,'0974251933,Văn Lang,Budget Hunter,2026-07-09,Bình Thạnh
+78,Nguyen Thanh Quynh,Female,quynh.nguyen18@hutech.edu.vn,'0919943140,HUTECH,VIP Rescuer (High Freq),2026-06-04,Bình Thạnh
+79,Bui Thanh Chau,Female,chau.bui25@hồngbàng.edu.vn,'0965857931,Hồng Bàng,Occasional Snack Lover,2026-09-02,Bình Thạnh
+80,Vu Thanh Tam,Male,tam.vu49@hồngbàng.edu.vn,'0918083974,Hồng Bàng,Weekly Rescuer,2026-10-04,Bình Thạnh
+81,Hoang Thi Huy,Female,huy.hoang80@gmail.com,'0910359129,HUTECH,Occasional Snack Lover,2026-07-17,Bình Thạnh
+82,Vu Thanh Bao,Male,bao.vu46@hutech.edu.vn,'0970939053,HUTECH,Weekly Rescuer,2026-10-11,Quận 1
+83,Bui Quoc Phuc,Male,phuc.bui38@hutech.edu.vn,'0945652586,HUTECH,VIP Rescuer (High Freq),2026-09-23,Bình Thạnh
+84,Hoang Dinh Vy,Female,vy.hoang46@ftu2.edu.vn,'0972907576,FTU2,Occasional Snack Lover,2026-08-13,Quận 1
+85,Dang Anh Quan,Male,quan.dang15@hutech.edu.vn,'0953261270,HUTECH,VIP Rescuer (High Freq),2026-08-26,Bình Thạnh
+86,Do Dinh Tam,Male,tam.do96@hồngbàng.edu.vn,'0987342561,Hồng Bàng,Weekly Rescuer,2026-10-19,Bình Thạnh
+87,Do Anh Linh,Female,linh.do84@hutech.edu.vn,'0975998319,HUTECH,Occasional Snack Lover,2026-10-06,Bình Thạnh
+88,Huynh Hoang Thu,Female,thu.huynh30@hutech.edu.vn,'0976500726,HUTECH,Occasional Snack Lover,2026-08-17,Bình Thạnh
+89,Dang Van Quan,Male,quan.dang42@hutech.edu.vn,'0964247457,HUTECH,VIP Rescuer (High Freq),2026-06-20,Bình Thạnh
+90,Dang Anh Phuc,Male,phuc.dang76@hutech.edu.vn,'0976906611,HUTECH,VIP Rescuer (High Freq),2026-07-08,Bình Thạnh
+91,Dang Minh Mai,Female,mai.dang99@uef.edu.vn,'0913874790,UEF,Weekly Rescuer,2026-08-29,Bình Thạnh
+92,Nguyen Duc Phuc,Male,phuc.nguyen24@hutech.edu.vn,'0925766039,HUTECH,Occasional Snack Lover,2026-09-20,Phú Nhuận
+93,Dang Thanh Phuc,Male,phuc.dang70@gmail.com,'0983989546,FTU2,Occasional Snack Lover,2026-09-22,Bình Thạnh
+94,Bui Duc Vy,Female,vy.bui18@gmail.com,'0965692629,Văn Lang,Budget Hunter,2026-08-03,Bình Thạnh
+95,Hoang Thanh Tam,Male,tam.hoang94@uef.edu.vn,'0929944139,UEF,Occasional Snack Lover,2026-07-07,Bình Thạnh
+96,Dang Duc Phong,Male,phong.dang51@uef.edu.vn,'0942051937,UEF,Occasional Snack Lover,2026-06-05,Bình Thạnh
+97,Phan Van Nam,Male,nam.phan58@uth.edu.vn,'0999078806,UTH,Occasional Snack Lover,2026-09-21,Thủ Đức
+98,Dang Dinh Nam,Male,nam.dang66@gmail.com,'0971327848,Văn Lang,Weekly Rescuer,2026-10-26,Bình Thạnh
+99,Do Minh Chau,Female,chau.do43@uef.edu.vn,'0963349308,UEF,Budget Hunter,2026-10-09,Quận 1
+100,Phan Hoang Thinh,Male,thinh.phan72@uth.edu.vn,'0914818295,UTH,Weekly Rescuer,2026-10-12,Bình Thạnh
+101,Hoang Quoc Vy,Female,vy.hoang22@hutech.edu.vn,'0923489853,HUTECH,Weekly Rescuer,2026-07-08,Bình Thạnh
+102,Nguyen Van Nam,Male,nam.nguyen47@ftu2.edu.vn,'0967805802,FTU2,Weekly Rescuer,2026-09-22,Bình Thạnh
+103,Bui Minh Huy,Male,huy.bui88@hutech.edu.vn,'0993176117,HUTECH,Occasional Snack Lover,2026-08-29,Thủ Đức
+104,Pham Anh Thinh,Male,thinh.pham42@hutech.edu.vn,'0972445234,HUTECH,Weekly Rescuer,2026-08-17,Bình Thạnh
+105,Huynh Dinh Mai,Female,mai.huynh64@uth.edu.vn,'0971315464,UTH,Weekly Rescuer,2026-08-13,Phú Nhuận
+106,Tran Quoc Phong,Male,phong.tran83@gmail.com,'0949625201,UEF,Occasional Snack Lover,2026-10-24,Bình Thạnh
+107,Bui Van Thao,Female,thao.bui46@uth.edu.vn,'0940885967,UTH,Weekly Rescuer,2026-07-31,Bình Thạnh
+108,Bui Thanh Thu,Female,thu.bui94@ftu2.edu.vn,'0928358198,FTU2,VIP Rescuer (High Freq),2026-10-05,Bình Thạnh
+109,Vu Van Tam,Male,tam.vu26@gmail.com,'0949609054,UEF,Occasional Snack Lover,2026-08-07,Bình Thạnh
+110,Le Duc Ngan,Female,ngan.le44@uef.edu.vn,'0944489940,UEF,Budget Hunter,2026-06-28,Bình Thạnh
+111,Huynh Thi Quan,Female,quan.huynh28@hồngbàng.edu.vn,'0940281491,Hồng Bàng,Budget Hunter,2026-07-20,Bình Thạnh
+112,Phan Van Linh,Female,linh.phan68@uef.edu.vn,'0945186708,UEF,Occasional Snack Lover,2026-06-02,Bình Thạnh
+113,Huynh Thi Thu,Female,thu.huynh13@hutech.edu.vn,'0985350823,HUTECH,Weekly Rescuer,2026-08-07,Bình Thạnh
+114,Do Anh Tuan,Male,tuan.do62@gmail.com,'0916086345,HUTECH,Budget Hunter,2026-10-20,Thủ Đức
+115,Tran Quoc Son,Male,son.tran68@hutech.edu.vn,'0982503409,HUTECH,Weekly Rescuer,2026-07-14,Quận 1
+116,Tran Anh Thao,Female,thao.tran45@gmail.com,'0959731689,UEF,Occasional Snack Lover,2026-09-04,Bình Thạnh
+117,Pham Hoang Dung,Male,dung.pham57@hồngbàng.edu.vn,'0996547189,Hồng Bàng,VIP Rescuer (High Freq),2026-07-30,Bình Thạnh
+118,Pham Thi Quan,Female,quan.pham37@hutech.edu.vn,'0990147573,HUTECH,VIP Rescuer (High Freq),2026-10-24,Bình Thạnh
+119,Pham Minh Tam,Male,tam.pham80@gmail.com,'0938984499,HUTECH,Budget Hunter,2026-08-31,Bình Thạnh
+120,Bui Van Linh,Female,linh.bui28@vănlang.edu.vn,'0982506491,Văn Lang,Weekly Rescuer,2026-08-26,Bình Thạnh

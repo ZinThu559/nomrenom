@@ -1,0 +1,17 @@
+﻿ProductID,ProductName,Category,Brand,UnitWeightKg,OriginalPriceVND,RescueDiscountRate,RescueReason,ShelfLifeRemainingDays,StorageRequirement,DiscountedPriceVND
+101,Glico Pocky Strawberry Biscuit Sticks (Box 38g),Confectionery & Biscuits,Glico,0.038,16000,0.5,Dented Outer Box Packaging,25,Ambient,8000
+102,Oreo Vanilla Creme Sandwich Cookies (133g),Confectionery & Biscuits,Mondelez,0.133,19000,0.47,Near Best-Before (20 Days),20,Ambient,10100
+103,Nestle KitKat Chunky Milk Chocolate Bar (Box of 4),Chocolates,Nestle,0.152,36000,0.5,Discontinued Promo Batch,30,Cool Air-Conditioned,18000
+104,Lay's Magic Masala Crispy Potato Chips (52g),Savory Snacks & Chips,PepsiCo Lay's,0.052,15000,0.47,Near Best-Before (18 Days),18,Dry Ambient,8000
+105,Meiji Meltykiss Creamy Milk Chocolate (56g),Chocolates,Meiji,0.056,52000,0.52,Minor Exterior Scratch on Tin,35,Cool Air-Conditioned,25000
+106,Nongshim Shin Red Super Spicy Ramyun (Pack of 5),Instant Noodles & Meals,Nongshim,0.6,65000,0.46,Torn Outer Bundling Film,45,Ambient,35100
+107,Orion ChocoPie Dark Cacao (Box of 6),Confectionery & Biscuits,Orion,0.198,32000,0.5,Corner Bumped on Carton,28,Ambient,16000
+108,Vinamilk 100% Fresh Milk Pure Pasteurized 1L,Dairy & Beverages,Vinamilk,1.03,38000,0.47,Near Best-Before (7 Days),7,Refrigerated (2-6°C),20100
+109,TH true MILK UHT Milk with Strawberry (180ml x 4),Dairy & Beverages,TH true MILK,0.76,34000,0.5,Displaced Multipack Straw,22,Ambient,17000
+110,Hao Hao Instant Noodles Satay Shrimp (Box of 30),Instant Noodles & Meals,Acecook,2.25,135000,0.44,Bulk Carton Overstock,40,Ambient,75600
+111,Cadbury Dairy Milk Roast Almond Bar (90g),Chocolates,Mondelez Cadbury,0.09,42000,0.5,Near Best-Before (15 Days),15,Cool Air-Conditioned,21000
+112,Oishi Pillows Chocolate Filled Sponge Snacks (85g),Savory Snacks & Chips,Liwayway Oishi,0.085,14000,0.5,Seasonal Promotional Graphic,30,Ambient,7000
+113,Indomie Mi Goreng Fried Noodles (Pack of 5),Instant Noodles & Meals,Indofood,0.425,30000,0.5,Near Best-Before (21 Days),21,Ambient,15000
+114,Chupa Chups Melody Pops & Assorted Lollipops (120g),Confectionery & Biscuits,Perfetti Van Melle,0.12,24000,0.5,Display Stand Clearance,60,Ambient,12000
+115,Lotte Koala's March Chocolate Biscuits (37g),Confectionery & Biscuits,Lotte,0.037,16000,0.5,Creased Box Corners,25,Ambient,8000
+116,Milo Active-Go Chocolate Malt Drink (180ml x 4),Dairy & Beverages,Nestle Milo,0.78,32000,0.47,Multipack Plastic Overwrap Rip,20,Ambient,17000

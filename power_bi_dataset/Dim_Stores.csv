@@ -1,0 +1,6 @@
+﻿StoreID,StoreName,StoreCode,Address,District,NearestCampus,Latitude,Longitude,PartnerType,CommissionRate,ContactManager,PartnerSince
+1,Siêu thị Luxy – Điện Biên Phủ Hub,HUB-LUXY-01,"475A Điện Biên Phủ, Phường 25, Bình Thạnh",Bình Thạnh,HUTECH & UEF,10.8018,106.7142,Supermarket,0.15,Nguyen Van Binh,2026-03-01
+2,Hashiko Mart – Ung Văn Khiêm Hub,HUB-HASHIKO-02,"128 Ung Văn Khiêm, Phường 25, Bình Thạnh",Bình Thạnh,UTH & FTU2,10.8055,106.7188,Mini Mart,0.18,Tran Thi My Linh,2026-03-15
+3,Siêu thị Genshai – Bình Thạnh Hub,HUB-GENSHAI-03,"215 Điện Biên Phủ, Phường 15, Bình Thạnh",Bình Thạnh,Hồng Bàng & Văn Lang,10.7965,106.7082,Supermarket,0.15,Le Hoang Nam,2026-04-01
+4,Co.op Food – Bạch Đằng Hub,HUB-COOP-04,"284 Bạch Đằng, Phường 14, Bình Thạnh",Bình Thạnh,UEF Campus 2,10.8031,106.7025,Grocery Store,0.16,Pham Van Hai,2026-05-10
+5,GS25 – Xô Viết Nghệ Tĩnh Hub,HUB-GS25-05,"480 Xô Viết Nghệ Tĩnh, Phường 25, Bình Thạnh",Bình Thạnh,HUTECH Block E,10.808,106.712,Convenience Chain,0.2,Vu Thi Thuy,2026-06-01

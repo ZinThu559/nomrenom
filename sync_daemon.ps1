@@ -50,7 +50,7 @@ while ($true) {
                 $total = $o.total_amount
                 $payMethod = if ($o.payment_method) { $o.payment_method } else { "VietQR" }
                 $status = if ($o.reservation_status) { $o.reservation_status } else { "Ready for Inspection" }
-                $date = if ($o.created_at) { $o.created_at.Substring(0, 16) } else { (Get-Date).ToString("yyyy-MM-dd HH:mm") }
+                $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date"
                 gsheets mutate append $sheetId "Orders" $row | Out-Null
@@ -68,7 +68,7 @@ while ($true) {
                 $phone = if ($w.phone) { 
                     if ($w.phone.StartsWith('0')) { "'$($w.phone)" } else { $w.phone }
                 } else { "N/A" }
-                $date = if ($w.created_at) { $w.created_at.Substring(0, 16) } else { (Get-Date).ToString("yyyy-MM-dd HH:mm") }
+                $date = if ($w.created_at) { "'$($w.created_at.Substring(0, 16))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$name,$phone,$email,$date"
                 gsheets mutate append $sheetId "Waitlist" $row | Out-Null

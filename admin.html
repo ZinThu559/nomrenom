@@ -187,8 +187,16 @@
         $('#whoEmail').textContent = user.email;
 
         // Ask the database whether this session is an admin (RLS uses the same function).
+        let isAdmin = false;
         const check = await NRNApi.db.rpc('is_admin');
-        if (!check.ok || check.data !== true) { stopTimer(); show('denied'); return; }
+        if (check.ok) isAdmin = check.data === true;
+        else if (check.status === 404) {
+            // is_admin() not installed yet: read this account's role flag. This only gates the UI;
+            // until the RLS migration runs, the database itself does not restrict these tables.
+            const me = await NRNApi.db.select('users', 'select=role&email=eq.' + encodeURIComponent(user.email.toLowerCase()) + '&limit=1');
+            isAdmin = me.ok && Array.isArray(me.data) && me.data[0] && me.data[0].role === 'admin';
+        }
+        if (!isAdmin) { stopTimer(); show('denied'); return; }
         show('dash');
         $('#sheetLink').hidden = false;
         await load();

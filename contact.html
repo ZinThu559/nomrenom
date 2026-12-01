@@ -125,6 +125,16 @@
             notes: form.notes.value.trim() || null
         });
         NRN.busy(btn, false);
+        if (!r.ok && r.status === 404) {
+            // partner_leads table not created yet: hand the details to the user's mail app instead.
+            const body = ['Store / Business Name: ' + form.store.value.trim(), 'Location / District: ' + form.district.value.trim(),
+                'Contact Person: ' + form.contact.value.trim(), 'Phone / Zalo: ' + form.phone.value.trim(),
+                'Snacks Usually Available: ' + form.types.value.trim(), 'Notes: ' + form.notes.value.trim()].join('\n');
+            location.href = 'mailto:support@nomrenom.vn?subject=' + encodeURIComponent('List Your Store – ' + form.store.value.trim()) + '&body=' + encodeURIComponent(body);
+            $('#formView').hidden = true;
+            $('#doneView').hidden = false;
+            return;
+        }
         if (!r.ok) { NRN.showAlert(alertEl, 'error', "We couldn't send that. Please try again, or message us on Zalo."); return; }
         $('#formView').hidden = true;
         $('#doneView').hidden = false;

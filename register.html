@@ -171,6 +171,15 @@
             NRN.showAlert(alertEl, 'error', msg); return;
         }
         try { localStorage.setItem('nrn_pref_hub', form.hub.value); } catch (e) { /* ignore */ }
+        // Customer profile for the admin list (no credentials — the password lives only in Supabase Auth).
+        // Once the migration's auth trigger exists this duplicate insert is simply rejected; that's fine.
+        NRNApi.db.insert('users', {
+            full_name: form.name.value.trim(),
+            email: form.email.value.trim().toLowerCase(),
+            phone: form.phone.value.replace(/\s+/g, '') || null,
+            role: 'customer',
+            created_at: new Date().toISOString()
+        }).catch(() => {});
         if (!r.needsConfirmation) { location.replace(next); return; }
         $('#sentTo').textContent = form.email.value.trim().toLowerCase();
         $('#formView').hidden = true;

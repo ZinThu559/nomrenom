@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Sign in — NomReNom</title>
+    <title>Sign In – NomReNom</title>
     <meta name="description" content="Sign in to your NomReNom account to reserve snacks and track pickups.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .auth-mascot { width: 64px; height: 64px; margin-bottom: 16px; }
         .pw-toggle { height: 34px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font-size: 13px; font-weight: 600; color: var(--ink-2); }
@@ -26,39 +26,40 @@
             <img class="auth-mascot" src="assets/img/nommy.svg?v=5" alt="" width="64" height="64">
 
             <section id="signinView">
-                <h1>Welcome back</h1>
-                <p class="muted">Sign in to reserve snacks and see your pickups.</p>
+                <h1>Welcome Back</h1>
+                <p class="muted">Sign in with your real email to manage your snack reservations &amp; campus pickups.</p>
                 <div class="card">
                     <form id="signinForm" novalidate>
                         <div class="field">
-                            <label for="email">Email</label>
-                            <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120">
+                            <label for="email">Real Email Address</label>
+                            <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Enter your email address">
+                            <span class="hint">Use your real personal or university email.</span>
                         </div>
                         <div class="field">
                             <div class="label-row">
                                 <label for="password">Password</label>
-                                <button class="text-btn" type="button" id="forgotBtn">Forgot password?</button>
+                                <button class="text-btn" type="button" id="forgotBtn">Forgot?</button>
                             </div>
                             <div class="input-wrap">
-                                <input class="input has-suffix" id="password" name="password" type="password" autocomplete="current-password" required>
+                                <input class="input has-suffix" id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
                                 <button class="pw-toggle input-suffix" type="button" data-toggle="password" aria-controls="password" aria-pressed="false">Show</button>
                             </div>
                         </div>
                         <div class="alert" id="signinAlert" hidden role="alert" style="margin-top:14px"></div>
-                        <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:18px">Sign in</button>
+                        <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:18px">Sign In to NomReNom</button>
                     </form>
                 </div>
-                <p class="auth-foot">New to NomReNom? <a class="link" href="register.html" id="registerLink">Create an account</a></p>
+                <p class="auth-foot">Don't have an account yet? <a class="link" href="register.html" id="registerLink">Create an Account</a></p>
             </section>
 
             <section id="resetView" hidden>
                 <h1>Reset password</h1>
-                <p class="muted">Enter your account email and we'll send you a link to set a new password.</p>
+                <p class="muted">Password reset link will be sent to your real email address.</p>
                 <div class="card">
                     <form id="resetForm" novalidate>
                         <div class="field">
-                            <label for="resetEmail">Email</label>
-                            <input class="input" id="resetEmail" name="email" type="email" autocomplete="email" required maxlength="120">
+                            <label for="resetEmail">Real Email Address</label>
+                            <input class="input" id="resetEmail" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Enter your email address">
                         </div>
                         <div class="alert" id="resetAlert" hidden role="status" style="margin-top:14px"></div>
                         <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:18px">Send reset link</button>
@@ -71,9 +72,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
     const { $, qs } = NRN;
@@ -104,14 +105,13 @@
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         alertEl.hidden = true;
-        if (!form.email.value.trim() || !form.email.validity.valid) { NRN.showAlert(alertEl, 'error', 'Enter a valid email address.'); form.email.focus(); return; }
-        if (!form.password.value) { NRN.showAlert(alertEl, 'error', 'Enter your password.'); form.password.focus(); return; }
+        if (!form.email.value.trim() || !form.password.value) { NRN.showAlert(alertEl, 'error', 'Please enter both your email and password.'); (form.email.value.trim() ? form.password : form.email).focus(); return; }
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Signing in');
+        NRN.busy(btn, true, 'Checking Supabase Database...');
         const r = await NRNApi.auth.signIn(form.email.value, form.password.value);
         NRN.busy(btn, false);
         if (r.ok) { location.replace(next); return; }
-        NRN.showAlert(alertEl, 'error', r.error);
+        NRN.showAlert(alertEl, 'error', /network/i.test(r.error || '') ? 'Failed to connect to database. Please check your internet connection.' : r.error);
     });
 
     const signinView = $('#signinView');
@@ -133,7 +133,7 @@
         await NRNApi.auth.resetPassword(resetForm.email.value);
         NRN.busy(btn, false);
         // Same message either way, so the form can't be used to discover accounts.
-        NRN.showAlert(resetAlert, 'success', "If an account exists for that email, we've sent a reset link. Check your inbox and spam folder.");
+        NRN.showAlert(resetAlert, 'success', 'Password reset link will be sent to your real email address.');
     });
 })();
 </script>

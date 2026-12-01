@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Create account — NomReNom</title>
-    <meta name="description" content="Create a NomReNom account to reserve discounted snacks for pickup in Bình Thạnh.">
+    <title>Create Account – NomReNom</title>
+    <meta name="description" content="Sign up with your real email to rescue delicious snacks at student-friendly prices.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .auth-mascot { width: 64px; height: 64px; margin-bottom: 16px; }
         .pw-toggle { height: 34px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font-size: 13px; font-weight: 600; color: var(--ink-2); }
@@ -17,6 +17,8 @@
         .done { text-align: center; }
         .done img { width: 96px; height: 96px; margin: 0 auto 18px; }
         .done h1 { margin-bottom: 8px; }
+            .pw-grid { margin-top: 14px; }
+        .auth-card { max-width: 520px; }
     </style>
 </head>
 <body>
@@ -26,49 +28,63 @@
         <div class="auth-card">
             <section id="formView">
                 <img class="auth-mascot" src="assets/img/nommy.svg?v=5" alt="" width="64" height="64">
-                <h1>Create your account</h1>
-                <p class="muted">Reserve snacks and keep track of your pickups.</p>
+                <h1>Create Student Account</h1>
+                <p class="muted">Sign up with your real email to rescue delicious snacks at student-friendly prices.</p>
                 <div class="card">
                     <form id="registerForm" novalidate>
                         <div class="field">
-                            <label for="name">Full name</label>
-                            <input class="input" id="name" name="name" autocomplete="name" required maxlength="80">
+                            <label for="name">Full Name</label>
+                            <input class="input" id="name" name="name" autocomplete="name" required maxlength="80" placeholder="Enter your full name">
                         </div>
                         <div class="field">
-                            <label for="email">Email</label>
-                            <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120">
+                            <label for="email">Real Email Address</label>
+                            <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Enter your email address">
+                            <span class="hint">You can use your real Gmail, Yahoo, or University email.</span>
                         </div>
                         <div class="field">
-                            <label for="phone">Phone <span class="optional">(optional)</span></label>
-                            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +]{9,15}" aria-describedby="phoneHint">
-                            <span class="hint" id="phoneHint">Stores use it only if there's a problem with your order.</span>
+                            <label for="phone">Phone Number (For Counter Pickup SMS/Zalo)</label>
+                            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}" placeholder="Enter your phone number">
                         </div>
                         <div class="field">
-                            <label for="password">Password</label>
-                            <div class="input-wrap">
-                                <input class="input has-suffix" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="pwHint">
-                                <button class="pw-toggle input-suffix" type="button" data-toggle="password" aria-controls="password" aria-pressed="false">Show</button>
+                            <label for="hub">Preferred Campus Store Hub (Bình Thạnh)</label>
+                            <select class="select" id="hub" name="hub">
+                                <option value="1">Siêu thị Luxy (Điện Biên Phủ – near HUTECH &amp; UEF)</option>
+                                <option value="2">Hashiko Mart (Ung Văn Khiêm – near UTH &amp; FTU2)</option>
+                                <option value="3">Siêu thị Genshai (near Hồng Bàng &amp; Văn Lang)</option>
+                            </select>
+                        </div>
+                        <div class="form-grid pw-grid">
+                            <div class="field">
+                                <label for="password">Create Password</label>
+                                <div class="input-wrap">
+                                    <input class="input has-suffix" id="password" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="Min. 6 characters" aria-describedby="pwHint">
+                                    <button class="pw-toggle input-suffix" type="button" data-toggle="password" aria-controls="password" aria-pressed="false">Show</button>
+                                </div>
+                                <span class="hint" id="pwHint">Choose your own secret password.</span>
                             </div>
-                            <span class="hint" id="pwHint">At least 8 characters.</span>
-                        </div>
-                        <div class="field">
-                            <label for="confirm">Confirm password</label>
-                            <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8">
+                            <div class="field">
+                                <label for="confirm">Confirm Password</label>
+                                <div class="input-wrap">
+                                    <input class="input has-suffix" id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="Repeat your password">
+                                    <button class="pw-toggle input-suffix" type="button" data-toggle="confirm" aria-controls="confirm" aria-pressed="false">Show</button>
+                                </div>
+                                <span class="hint">Must match password on left.</span>
+                            </div>
                         </div>
                         <label class="check" style="margin-top:16px">
                             <input type="checkbox" id="terms" name="terms" required>
-                            <span class="muted">I agree to the pickup terms: reservations are held for the chosen window, and I can refuse any item that doesn't match its listing.</span>
+                            <span class="muted">I understand NomReNom is <strong style="color:var(--ink);font-weight:500">Store Pickup Only</strong> with in-person inspection before taking snacks home.</span>
                         </label>
                         <div class="alert" id="regAlert" hidden role="alert" style="margin-top:14px"></div>
-                        <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:18px">Create account</button>
+                        <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:18px">Complete Registration</button>
                     </form>
                 </div>
-                <p class="auth-foot">Already have an account? <a class="link" href="login.html" id="loginLink">Sign in</a></p>
+                <p class="auth-foot">Already have an account? <a class="link" href="login.html" id="loginLink">Sign In Here</a></p>
             </section>
 
             <section id="confirmView" class="done" hidden>
                 <img src="assets/img/nommy-happy.svg?v=5" alt="" width="96" height="96">
-                <h1>Check your email</h1>
+                <h1>Account Created!</h1>
                 <p class="muted">We sent a confirmation link to <strong id="sentTo"></strong>. Open it to activate your account, then sign in.</p>
                 <a class="btn btn-primary btn-lg" href="login.html" style="margin-top:22px">Go to sign in</a>
             </section>
@@ -77,9 +93,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
     const { $, qs } = NRN;
@@ -107,12 +123,12 @@
     const alertEl = $('#regAlert');
 
     function check() {
-        if (!form.name.value.trim()) return [form.name, 'Enter your name.'];
-        if (!form.email.value.trim() || !form.email.validity.valid) return [form.email, 'Enter a valid email address.'];
-        if (form.phone.value.trim() && !form.phone.validity.valid) return [form.phone, 'Phone number should be 9–15 digits.'];
-        if (form.password.value.length < 8) return [form.password, 'Password needs at least 8 characters.'];
-        if (form.password.value !== form.confirm.value) return [form.confirm, "Passwords don't match."];
-        if (!form.terms.checked) return [form.terms, 'Please accept the pickup terms to continue.'];
+        if (!form.name.value.trim()) return [form.name, 'Enter your full name'];
+        if (!form.email.value.trim() || !form.email.validity.valid) return [form.email, 'Enter your email address'];
+        if (!form.phone.value.trim() || !form.phone.validity.valid) return [form.phone, 'Enter your phone number'];
+        if (form.password.value !== form.confirm.value) return [form.confirm, 'Passwords do not match. Please verify.'];
+        if (form.password.value.length < 6) return [form.password, 'Password must be at least 6 characters.'];
+        if (!form.terms.checked) return [form.terms, 'I understand NomReNom is Store Pickup Only with in-person inspection before taking snacks home.'];
         return null;
     }
 
@@ -122,7 +138,7 @@
         const bad = check();
         if (bad) { NRN.showAlert(alertEl, 'error', bad[1]); bad[0].focus(); return; }
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Creating account');
+        NRN.busy(btn, true, 'Saving to Supabase Database...');
         const r = await NRNApi.auth.signUp({
             name: form.name.value,
             email: form.email.value,
@@ -130,7 +146,12 @@
             password: form.password.value
         });
         NRN.busy(btn, false);
-        if (!r.ok) { NRN.showAlert(alertEl, 'error', r.error); return; }
+        if (!r.ok) {
+            const msg = /already exists/i.test(r.error || '') ? 'This email is already registered in the database. Please sign in instead.'
+                : /network/i.test(r.error || '') ? 'Failed to reach Supabase database. Please check your internet connection.' : r.error;
+            NRN.showAlert(alertEl, 'error', msg); return;
+        }
+        try { localStorage.setItem('nrn_pref_hub', form.hub.value); } catch (e) { /* ignore */ }
         if (!r.needsConfirmation) { location.replace(next); return; }
         $('#sentTo').textContent = form.email.value.trim().toLowerCase();
         $('#formView').hidden = true;

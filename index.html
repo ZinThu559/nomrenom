@@ -3,47 +3,95 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>NomReNom — Snacks at half price, picked up near campus</title>
-    <meta name="description" content="Reserve near-expiry and imperfect-pack snacks from partner stores in Bình Thạnh. Check them at the counter, pay up to 60% less.">
+    <title>NomReNom – Near-Expiry &amp; Imperfect Snacks Marketplace</title>
+    <meta name="description" content="Enjoy quality chips, noodles, cookies &amp; chocolates at half price (40%–50% off). Reserve with VietQR, inspect at your Bình Thạnh store counter &amp; save!">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
-        .hero { padding: 40px 0 28px; }
-        .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
-        .hero h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.05; letter-spacing: -0.035em; }
-        .hero h1 em { font-style: normal; color: var(--brand); }
-        .hero-lead { font-size: 18px; color: var(--ink-2); margin: 18px 0 26px; max-width: 520px; }
-        .hero-search { display: flex; gap: 6px; background: var(--surface); padding: 5px; border-radius: 10px; border: 1px solid var(--line-2); max-width: 540px; box-shadow: var(--shadow); }
-        .hero-search .input-wrap { flex: 1; }
-        .hero-search .input { border: 0; height: 40px; background: transparent; box-shadow: none; }
-        .hero-facts { display: flex; gap: 22px; margin-top: 22px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
-        .hero-facts b { color: var(--ink); font-weight: 600; }
-        .hero-art { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; border: 1px solid var(--line); background: var(--surface) radial-gradient(#E2E2E2 1px, transparent 1px) 0 0 / 18px 18px; overflow: hidden; }
-        .hero-art img.nommy { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); width: 66%; animation: bob 4s ease-in-out infinite; }
-        @keyframes bob { 50% { transform: translate(-50%, calc(-50% - 8px)) rotate(2deg); } }
-        .hero-deal { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: var(--r); padding: 10px; box-shadow: var(--shadow-lg); }
-        .hero-deal img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
-        .hero-deal div { min-width: 0; flex: 1; }
-        .hero-deal strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .hero-deal div span { font-size: 13px; color: var(--ink-3); }
-        @media (max-width: 860px) {
-            .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-            .hero-art { max-width: 420px; width: 100%; margin: 0 auto; aspect-ratio: 5 / 4; }
-            .hero-art img.nommy { width: 48%; }
-        }
+        /* hero */
+        .hero { padding: 48px 0 40px; }
+        .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+        .hero h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.05; letter-spacing: -0.035em; }
+        .hero h1 em { font-style: normal; color: var(--brand); display: block; }
+        .nommy-intro { display: flex; align-items: flex-start; gap: 14px; margin: 24px 0 26px; }
+        .nommy-intro img { width: 72px; height: 72px; flex-shrink: 0; }
+        .nommy-intro .bubble { position: relative; background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 12px 14px; font-size: 15px; color: var(--ink-2); line-height: 1.55; max-width: 520px; box-shadow: var(--shadow); }
+        .nommy-intro .bubble::before { content: ''; position: absolute; left: -6px; top: 22px; width: 10px; height: 10px; background: var(--surface); border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); transform: rotate(45deg); }
+        .nommy-intro .bubble strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+        .nommy-intro .bubble b { color: var(--brand-ink); font-weight: 500; }
+        .hero-search { display: flex; gap: 6px; background: var(--surface); padding: 5px; border-radius: 10px; border: 1px solid var(--line-2); box-shadow: var(--shadow); max-width: 560px; }
+        .hero-search .input-wrap { flex: 1; min-width: 0; }
+        .hero-search .input { border: 0; height: 40px; box-shadow: none; }
+
+        /* showcase card */
+        .showcase { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden; }
+        .showcase-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+        .showcase-head h3 { font-size: 14px; font-weight: 600; }
+        .showcase-head small { display: block; font-size: 12.5px; color: var(--ink-3); }
+        .showcase-media { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); }
+        .showcase-media img { width: 100%; height: 100%; object-fit: cover; }
+        .showcase-media .defect { position: absolute; left: 12px; bottom: 12px; background: rgba(23, 23, 23, .82); color: #fff; border: 0; }
+        .showcase-body { padding: 16px; display: grid; gap: 12px; }
+        .showcase-body h4 { font-size: 16px; font-weight: 600; }
+        .showcase-body .subtle { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+        .showcase-body .subtle svg { width: 13px; height: 13px; }
+        .showcase-price { display: flex; align-items: baseline; gap: 8px; }
+        .showcase-price .price { font-size: 22px; }
+        @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } .showcase { max-width: 460px; } }
+        @media (max-width: 600px) { .hero { padding: 28px 0 24px; } .showcase { display: none; } }
+
+        /* value props */
+        .values { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+        .value { padding: 22px; border-left: 1px solid var(--line); }
+        .value:first-child { border-left: 0; }
+        .value h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .value p { font-size: 13.5px; color: var(--ink-2); }
+        .value .k { font-family: var(--mono); font-size: 12px; color: var(--brand); margin-bottom: 12px; display: block; }
+        @media (max-width: 860px) { .values { grid-template-columns: 1fr 1fr; } .value:nth-child(3) { border-left: 0; } .value:nth-child(n+3) { border-top: 1px solid var(--line); } }
+        @media (max-width: 480px) { .values { grid-template-columns: 1fr; } .value { border-left: 0; } .value + .value { border-top: 1px solid var(--line); } }
+
+        /* categories */
+        .cats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+        .cat { display: flex; flex-direction: column; gap: 2px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); transition: border-color .15s, background .15s; }
+        .cat:hover { border-color: #9FDFC0; background: var(--brand-soft); }
+        .cat strong { font-size: 14px; font-weight: 500; }
+        .cat span { font-size: 12px; color: var(--ink-3); }
+        @media (max-width: 960px) { .cats { display: flex; overflow-x: auto; scrollbar-width: none; } .cats::-webkit-scrollbar { display: none; } .cat { flex: 0 0 140px; } }
+
+        .featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        @media (max-width: 860px) { .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+        /* stores */
         .store-card { display: flex; flex-direction: column; overflow: hidden; }
-        .store-card img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+        .store-card img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; border-bottom: 1px solid var(--line); }
         .store-card .card-pad { display: flex; flex-direction: column; gap: 8px; flex: 1; }
-        .store-card h3 { font-size: 17px; font-family: var(--font); }
-        .meta { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--ink-2); }
+        .store-card h3 { font-size: 15px; font-weight: 600; }
+        .meta { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink-2); }
         .meta svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; color: var(--ink-3); }
-        .band { background: #1C1C1C; border: 1px solid #2E2E2E; color: #fff; border-radius: 12px; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
-        .band h2 { font-size: clamp(26px, 3.4vw, 36px); }
-        .band p { color: rgba(255,255,255,.72); margin-top: 10px; }
-        .band .input { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: #fff; }
-        .band .input::placeholder { color: rgba(255,255,255,.45); }
-        .band .field label { color: rgba(255,255,255,.85); }
-        @media (max-width: 760px) { .band { grid-template-columns: 1fr; padding: 26px 20px; border-radius: 12px; } }
+        .store-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+        .store-foot .hours { font-family: var(--mono); font-size: 12px; color: var(--brand-ink); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; }
+        .store-foot a { font-weight: 500; font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
+        .store-foot a svg { width: 14px; height: 14px; }
+        .store-foot a:hover { color: var(--brand); }
+
+        /* reviews */
+        .review { display: flex; flex-direction: column; gap: 12px; }
+        .review p { font-size: 14px; color: var(--ink-2); line-height: 1.65; flex: 1; }
+        .review-foot { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
+        .review-foot strong { font-size: 13.5px; font-weight: 600; display: block; }
+        .review-foot span { font-size: 12px; color: var(--ink-3); }
+
+        /* waitlist */
+        .band { background: #1C1C1C radial-gradient(#2A2A2A 1px, transparent 1px) 0 0 / 18px 18px; border: 1px solid #2E2E2E; color: #EDEDED; border-radius: 12px; padding: 44px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; }
+        .band h2 { font-size: clamp(26px, 3.2vw, 36px); color: #fff; }
+        .band > div > p { color: #A1A1A1; margin-top: 12px; line-height: 1.7; }
+        .band ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+        .band li { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #D4D4D4; }
+        .band li svg { width: 16px; height: 16px; color: var(--accent); }
+        .band .card { background: var(--surface); color: var(--ink); border-color: transparent; }
+        .band .card h3 { font-size: 16px; font-weight: 600; }
+        .band .card small { display: block; color: var(--ink-3); font-size: 13px; margin: 4px 0 18px; }
+        @media (max-width: 860px) { .band { grid-template-columns: 1fr; padding: 28px 20px; } }
     </style>
 </head>
 <body>
@@ -52,55 +100,69 @@
     <section class="hero">
         <div class="container hero-grid">
             <div>
-                <p class="eyebrow">Bình Thạnh pilot · store pickup</p>
-                <h1 style="margin-top:12px">Good snacks.<br><em>Half the price.</em></h1>
-                <p class="hero-lead">Near-expiry and dented-pack snacks from supermarkets near HUTECH, UEF and Văn Lang. Reserve in a minute, check it at the counter, pick it up on your way home.</p>
+                <h1>Delicious Snacks,<em>Student-Friendly Prices!</em></h1>
+
+                <div class="nommy-intro">
+                    <img src="assets/img/nommy.svg?v=5" alt="Nommy, the NomReNom mascot" width="72" height="72">
+                    <div class="bubble">
+                        <strong>Hi! I'm Nommy</strong>
+                        Enjoy quality chips, noodles, cookies &amp; chocolates at half price (40%–50% off).
+                        <b>Reserve with VietQR, inspect at your Bình Thạnh store counter &amp; save!</b>
+                    </div>
+                </div>
+
                 <form class="hero-search" action="boxes.html" role="search">
-                    <label class="sr-only" for="heroQ">Search snacks</label>
                     <div class="input-wrap">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                        <input class="input" id="heroQ" name="q" type="search" placeholder="Search Pocky, Oreo, chips…" autocomplete="off">
+                        <label class="sr-only" for="heroQ">Search</label>
+                        <input class="input" id="heroQ" name="q" type="search" placeholder="Search Pocky, Oreo, KitKat, chips..." autocomplete="off">
                     </div>
-                    <button class="btn btn-primary" type="submit">Search</button>
+                    <button class="btn btn-primary" type="submit">Browse Snacks</button>
                 </form>
-                <div class="hero-facts">
-                    <span><b>40–65%</b> off shelf price</span>
-                    <span><b>3</b> partner stores</span>
-                    <span><b>Refund</b> at the counter if it doesn't match</span>
-                </div>
             </div>
-            <div class="hero-art" aria-hidden="true">
-                <a class="hero-deal" id="heroDeal" href="boxes.html" tabindex="-1"></a>
-                <img class="nommy" src="assets/img/nommy.svg?v=5" alt="" width="210" height="210">
+
+            <aside class="showcase" id="showcase" aria-label="Real Photo Guarantee"></aside>
+        </div>
+    </section>
+
+    <section class="section-tight" style="padding-top:0">
+        <div class="container">
+            <div class="values">
+                <div class="value"><span class="k">01</span><h3>40%–70% Off</h3><p>Imperfect packaging &amp; near-expiry snacks at student-budget pricing.</p></div>
+                <div class="value"><span class="k">02</span><h3>Real Photos Only</h3><p>Stores photograph actual items so you inspect exact defects upfront.</p></div>
+                <div class="value"><span class="k">03</span><h3>Counter Inspection</h3><p>Inspect at the counter. If it doesn't match the photo, instant full refund.</p></div>
+                <div class="value"><span class="k">04</span><h3>Zero Shipping</h3><p>No shipping fees, no delivery melt, pick up right across campus.</p></div>
             </div>
         </div>
     </section>
 
-    <section class="section-tight">
+    <section class="section">
         <div class="container">
-            <nav class="chips" aria-label="Browse by condition">
-                <a class="chip" href="boxes.html">All deals</a>
-                <a class="chip" href="boxes.html?grade=near_expiry">Near expiry</a>
-                <a class="chip" href="boxes.html?grade=dented_box">Dented packaging</a>
-                <a class="chip" href="boxes.html?grade=crumbled_biscuits">Broken biscuits</a>
-                <a class="chip" href="boxes.html?grade=melted_reset">Melted &amp; re-set</a>
-                <a class="chip" href="boxes.html?cat=2">Chocolate</a>
-                <a class="chip" href="boxes.html?cat=3">Chips</a>
-                <a class="chip" href="boxes.html?cat=4">Asian imports</a>
+            <div class="section-head" style="margin-bottom:14px;align-items:center">
+                <p class="eyebrow">Browse by Category</p>
+                <a class="link" href="boxes.html">See All</a>
+            </div>
+            <nav class="cats" aria-label="Browse by Category">
+                <a class="cat" href="boxes.html"><strong>All Deals</strong><span>Up to 70% Off</span></a>
+                <a class="cat" href="boxes.html?cat=1"><strong>Biscuits</strong><span>From 12.000 ₫</span></a>
+                <a class="cat" href="boxes.html?cat=2"><strong>Chocolates</strong><span>Melted &amp; Reset</span></a>
+                <a class="cat" href="boxes.html?cat=3"><strong>Chips</strong><span>Dented Box</span></a>
+                <a class="cat" href="boxes.html?q=ramyun"><strong>Ramyun</strong><span>Near Expiry</span></a>
+                <a class="cat" href="boxes.html?q=seaweed"><strong>Seaweed</strong><span>Crispy Sheets</span></a>
+                <a class="cat" href="boxes.html?cat=5"><strong>Breads</strong><span>Bakery Items</span></a>
             </nav>
-        </div>
-    </section>
 
-    <section class="section" style="padding-top:20px">
-        <div class="container">
-            <div class="section-head">
+            <div class="section-head" style="margin-top:48px">
                 <div>
-                    <h2>Ending soon</h2>
-                    <p>Closest best-before dates first. Once they're gone, they're gone.</p>
+                    <h2>Today's Featured Snacks</h2>
+                    <p>Freshly listed by partner convenience stores near university campuses</p>
                 </div>
-                <a class="btn btn-secondary btn-sm" href="boxes.html">See all deals</a>
+                <a class="btn btn-secondary btn-sm hide-mobile" href="boxes.html">View All Snacks</a>
             </div>
-            <div class="products" id="endingSoon"></div>
+            <div class="featured" id="featured"></div>
+            <div style="text-align:center;margin-top:28px">
+                <a class="btn btn-dark btn-lg" href="boxes.html" id="browseAll">Browse All 10 Rescued Snacks</a>
+            </div>
         </div>
     </section>
 
@@ -108,16 +170,15 @@
         <div class="container">
             <div class="section-head">
                 <div>
-                    <h2>How pickup works</h2>
-                    <p>No delivery, no waiting around. You see it before you pay for it.</p>
+                    <h2>How NomReNom Works</h2>
+                    <p>No delivery waiting, zero delivery fees, and 100% money-back guarantee if an item doesn't match the photo.</p>
                 </div>
-                <a class="link" href="how_it_works.html">Full details</a>
             </div>
             <ol class="steps" style="list-style:none;padding:0;margin:0">
-                <li class="step"><h3>Pick your snacks</h3><p>Every listing shows the real pack and what's wrong with it — dent, crumbs or date.</p></li>
-                <li class="step"><h3>Reserve a slot</h3><p>Choose a pickup window today or tomorrow. We hold the stock for you.</p></li>
-                <li class="step"><h3>Check at the counter</h3><p>Show your pickup code. Look at the item before you take it.</p></li>
-                <li class="step"><h3>Pay or walk away</h3><p>Pay by VietQR or cash. If it doesn't match the photo, you don't pay.</p></li>
+                <li class="step"><h3>Browse</h3><p>Check real stock photos, printed dates, condition grade, and discounted price.</p></li>
+                <li class="step"><h3>Reserve</h3><p>Pay online by VietQR in seconds and instantly receive your 6-digit pickup code.</p></li>
+                <li class="step"><h3>Check at Store</h3><p>Show code to store cashier. Inspect condition against photo before accepting.</p></li>
+                <li class="step"><h3>Pick Up</h3><p>Happy with it? Take it home! Doesn't match photo? Refuse for an instant refund.</p></li>
             </ol>
         </div>
     </section>
@@ -126,11 +187,24 @@
         <div class="container">
             <div class="section-head">
                 <div>
-                    <h2>Pickup points</h2>
-                    <p>All within a 10-minute ride of the Điện Biên Phủ campus cluster.</p>
+                    <h2>Partner Supermarkets in Bình Thạnh</h2>
+                    <p>Convenient pickup counters near HUTECH, UEF, Hồng Bàng, UTH &amp; Văn Lang</p>
                 </div>
             </div>
             <div class="grid grid-3" id="stores"></div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:8px">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Verified Counter Inspection Reviews</h2>
+                    <p>Real ratings from university students who inspected and picked up snacks in person.</p>
+                </div>
+                <a class="link hide-mobile" href="reviews.html">Customer Reviews</a>
+            </div>
+            <div class="grid grid-3" id="reviews"></div>
         </div>
     </section>
 
@@ -138,50 +212,74 @@
         <div class="container">
             <div class="band">
                 <div>
-                    <h2>Get first dibs on new drops</h2>
-                    <p>Stores restock surplus a few times a week. Join the list and we'll text you when a batch lands near you — no spam, unsubscribe anytime.</p>
+                    <h2>Join the Waitlist to Secure Food at Half Price!</h2>
+                    <p>Be the first to claim quality snacks, noodles, and treats at 50% off (half price) before they sell out at our partner stores in Bình Thạnh District. Real photos, 7-day expiry hard minimum, and instant refund on counter inspection.</p>
+                    <ul>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>50% off quality food &amp; snacks</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Bình Thạnh campus corridor</li>
+                    </ul>
                 </div>
-                <form id="waitlistForm" novalidate>
-                    <div class="form-grid">
-                        <div class="field"><label for="wlName">Name</label><input class="input" id="wlName" name="name" autocomplete="name" required maxlength="80"></div>
-                        <div class="field"><label for="wlPhone">Phone</label><input class="input" id="wlPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}"></div>
-                        <div class="field span-2"><label for="wlEmail">Email</label><input class="input" id="wlEmail" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+                <div class="card card-pad">
+                    <form id="waitlistForm" novalidate>
+                        <h3>Join Early Bird Waitlist</h3>
+                        <small>Get notified the second fresh half-price drops land</small>
+                        <div class="field"><label for="wlName">Your Full Name</label><input class="input" id="wlName" name="name" placeholder="Enter your full name" autocomplete="name" required maxlength="80"></div>
+                        <div class="field"><label for="wlPhone">Phone Number</label><input class="input" id="wlPhone" name="phone" type="tel" inputmode="tel" placeholder="Enter your phone number" autocomplete="tel" required pattern="[0-9 +]{9,15}"></div>
+                        <div class="field"><label for="wlEmail">Email Address</label><input class="input" id="wlEmail" name="email" type="email" placeholder="Enter your email address" autocomplete="email" required maxlength="120"></div>
+                        <div class="alert" id="wlAlert" hidden style="margin-top:14px"></div>
+                        <button class="btn btn-primary btn-block" type="submit" style="margin-top:16px">Secure Food at Half Price</button>
+                    </form>
+                    <div id="wlDone" hidden style="text-align:center;padding:12px 0">
+                        <img src="assets/img/nommy-happy.svg?v=5" alt="" width="72" height="72" style="margin:0 auto 12px">
+                        <h3>You're on the Priority Waitlist!</h3>
+                        <p class="muted" style="margin-top:6px;font-size:14px">We saved your spot in the database. You'll be the first to secure food at half price in Bình Thạnh!</p>
                     </div>
-                    <div class="alert" id="wlAlert" hidden style="margin-top:14px"></div>
-                    <button class="btn btn-primary btn-block" type="submit" style="margin-top:16px">Join the list</button>
-                </form>
+                </div>
             </div>
         </div>
     </section>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, icon, productCard, pctOff, $ } = NRN;
 
-    const soon = DATA.snacks.slice().sort((a, b) => a.expiry_date.localeCompare(b.expiry_date)).slice(0, 4);
-    $('#endingSoon').innerHTML = soon.map(productCard).join('');
+    // Hero showcase: the original featured the Pocky family pack.
+    const p = NRN.snack(1);
+    const off = pctOff(p.original_value, p.price);
+    $('#showcase').innerHTML =
+        '<div class="showcase-head"><div><h3>Real Photo Guarantee</h3><small>What you see is what you inspect</small></div><span class="tag tag-deal">-' + off + '% OFF</span></div>' +
+        '<div class="showcase-media"><img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '"><span class="tag defect">Dented Corner on Outer Box</span></div>' +
+        '<div class="showcase-body">' +
+            '<div><h4>Glico Pocky Strawberry (Family Pack)</h4><div class="subtle">' + icon('pin') + esc(p.store_name) + '</div></div>' +
+            '<div class="showcase-price"><span class="price">' + vnd(p.price) + '</span><span class="price-was">' + vnd(p.original_value) + '</span></div>' +
+            '<a class="btn btn-primary btn-block" href="box_details.html?id=' + p.id + '">Inspect &amp; Reserve Deal</a>' +
+        '</div>';
 
-    const best = DATA.snacks.slice().sort((a, b) => pctOff(b.original_value, b.price) - pctOff(a.original_value, a.price))[0];
-    const deal = $('#heroDeal');
-    deal.href = 'box_details.html?id=' + best.id;
-    deal.innerHTML = '<img src="' + esc(best.image_url) + '" alt=""><div><strong>' + esc(best.name) + '</strong><span>' + vnd(best.price) + ' · was ' + vnd(best.original_value) + '</span></div><span class="tag tag-deal">−' + pctOff(best.original_value, best.price) + '%</span>';
+    $('#featured').innerHTML = DATA.snacks.slice(0, 6).map(productCard).join('');
+    $('#browseAll').textContent = 'Browse All ' + DATA.snacks.length + ' Rescued Snacks';
 
-    $('#stores').innerHTML = DATA.stores.map((s) => {
-        const n = DATA.snacks.filter((x) => x.bakery_id === s.id).length;
-        return '<article class="card store-card">' +
-            '<img src="' + esc(s.image_url) + '" alt="" loading="lazy">' +
+    $('#stores').innerHTML = DATA.stores.map((s) =>
+        '<article class="card store-card">' +
+            '<img src="' + esc(s.image_url) + '" alt="' + esc(s.name) + '" loading="lazy">' +
             '<div class="card-pad">' +
-                '<h3>' + esc(NRN.shortStore(s.name)) + '</h3>' +
+                '<h3>' + esc(s.name) + '</h3>' +
                 '<div class="meta">' + icon('pin') + '<span>' + esc(s.address) + '</span></div>' +
-                '<div class="meta">' + icon('clock') + '<span>Open ' + esc(s.opening_time) + '–' + esc(s.closing_time) + '</span></div>' +
-                '<div class="row-between" style="margin-top:auto;padding-top:10px"><span class="subtle">' + n + ' deals live</span><a class="link" href="boxes.html?store=' + s.id + '">Shop this store</a></div>' +
-            '</div></article>';
-    }).join('');
+                '<div class="store-foot"><span class="hours">' + esc(s.opening_time) + ' – ' + esc(s.closing_time) + '</span><a href="boxes.html?store=' + s.id + '">View Stock ' + icon('arrow') + '</a></div>' +
+            '</div></article>'
+    ).join('');
+
+    const stars = (n) => '<span class="stars" aria-label="' + n + ' out of 5">' + Array.from({ length: 5 }, (_, i) => i < n ? icon('star') : '').join('') + '</span>';
+    $('#reviews').innerHTML = DATA.reviews.map((r) =>
+        '<article class="card card-pad review">' + stars(r.rating) +
+            '<p>"' + esc(r.comment) + '"</p>' +
+            '<div class="review-foot"><div><strong>' + esc(r.customer_name) + '</strong><span>' + esc(r.snack_name) + '</span></div><span>' + esc(r.date) + '</span></div>' +
+        '</article>'
+    ).join('');
 
     const form = $('#waitlistForm');
     const alertEl = $('#wlAlert');
@@ -189,16 +287,12 @@
         e.preventDefault();
         if (!form.checkValidity()) { NRN.showAlert(alertEl, 'error', 'Please fill in your name, a valid phone number and email.'); return; }
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Joining');
-        const row = { full_name: form.name.value.trim(), name: form.name.value.trim(), phone: form.phone.value.replace(/\s+/g, ''), email: form.email.value.trim().toLowerCase() };
-        const r = await NRNApi.db.insert('waitlist', row);
+        NRN.busy(btn, true, 'Reserving your VIP spot...');
+        const name = form.name.value.trim();
+        const r = await NRNApi.db.insert('waitlist', { name, full_name: name, phone: form.phone.value.replace(/\s+/g, ''), email: form.email.value.trim().toLowerCase() });
         NRN.busy(btn, false);
-        if (r.ok || r.status === 409) {
-            form.reset();
-            NRN.showAlert(alertEl, 'success', r.status === 409 ? "You're already on the list — we'll be in touch." : "You're on the list. We'll text you when the next drop lands.");
-        } else {
-            NRN.showAlert(alertEl, 'error', "We couldn't add you right now. Please try again in a minute.");
-        }
+        if (r.ok || r.status === 409) { form.hidden = true; $('#wlDone').hidden = false; }
+        else NRN.showAlert(alertEl, 'error', "We couldn't add you right now. Please try again in a minute.");
     });
 })();
 </script>

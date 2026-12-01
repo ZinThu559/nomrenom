@@ -3,27 +3,35 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>How pickup works — NomReNom</title>
-    <meta name="description" content="Reserve online, check the item at the store counter, then pay. Here's how NomReNom pickup works and what each condition grade means.">
+    <title>How It Works &amp; Snack Standards – NomReNom</title>
+    <meta name="description" content="A pickup marketplace for near-expiry and damaged packaging food &amp; snacks in Bình Thạnh District.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
-        .grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        .grade { padding: 20px; }
-        .grade h3 { font-size: 16px; margin: 12px 0 6px; }
-        .grade p { font-size: 14px; color: var(--ink-2); }
-        .grade .example { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
-        @media (max-width: 700px) { .grades { grid-template-columns: 1fr; } }
-        .faq { border-top: 1px solid var(--line); }
+        .step .note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+        .step .note strong { color: var(--ink); font-weight: 500; }
+        .code-head { max-width: 760px; }
+        .code-head p strong { color: var(--ink); font-weight: 600; }
+        .criteria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+        .criterion { padding: 20px; }
+        .criterion h3 { font-size: 15px; font-weight: 500; margin: 12px 0 6px; }
+        .criterion p { font-size: 14px; color: var(--ink-2); }
+        @media (max-width: 860px) { .criteria { grid-template-columns: 1fr; } }
+        .banned { margin-top: 20px; padding: 20px; border: 1px solid #F6CFCF; background: var(--danger-soft); border-radius: var(--r-lg); }
+        .banned h3 { font-size: 15px; font-weight: 600; color: var(--danger); }
+        .banned > p { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+        .banned ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+        .banned li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-2); }
+        .banned li strong { color: var(--ink); font-weight: 500; }
+        .banned li svg { width: 16px; height: 16px; color: var(--danger); flex-shrink: 0; margin-top: 2px; }
+        @media (max-width: 600px) { .banned ul { grid-template-columns: 1fr; } }
+        .faq { border-top: 1px solid var(--line); margin-top: 8px; }
         .faq details { border-bottom: 1px solid var(--line); }
-        .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 600; font-size: 16px; }
+        .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 500; font-size: 15px; }
         .faq summary::-webkit-details-marker { display: none; }
         .faq summary svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--ink-3); transition: transform .2s; }
         .faq details[open] summary svg { transform: rotate(45deg); }
-        .faq details p { padding: 0 0 18px; color: var(--ink-2); max-width: 680px; }
-        .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px; }
-        .cta h2 { font-size: 24px; }
-        @media (max-width: 600px) { .cta { flex-direction: column; align-items: flex-start; } }
+        .faq details p { padding: 0 0 18px; color: var(--ink-2); max-width: 720px; }
     </style>
 </head>
 <body>
@@ -31,96 +39,86 @@
 <main id="main">
     <div class="container">
         <header class="page-head">
-            <p class="eyebrow">Pickup only</p>
-            <h1 style="margin-top:8px">How pickup works</h1>
-            <p>You reserve online, look at the item at the store counter, and only pay for what you're happy with. No delivery, no surprises.</p>
+            <p class="eyebrow">Bình Thạnh Pilot Hub • Zero Shipping</p>
+            <h1 style="margin-top:8px">How NomReNom Works</h1>
+            <p>A pickup marketplace for near-expiry and damaged packaging food &amp; snacks in Bình Thạnh District. Browse real photos, reserve with VietQR, inspect at the store counter, and take it home!</p>
         </header>
     </div>
 
     <section class="section-tight">
         <div class="container">
             <ol class="steps" style="list-style:none;padding:0;margin:0">
-                <li class="step"><h3>Pick your snacks</h3><p>Every listing shows a photo of the actual stock and a note on what's wrong with it: a dented box, broken biscuits, or a close date.</p></li>
-                <li class="step"><h3>Reserve a pickup window</h3><p>Choose a store and a window today or tomorrow. The store sets your items aside and you get a pickup code.</p></li>
-                <li class="step"><h3>Check it at the counter</h3><p>Show your code. Staff bring out your items so you can check the pack, seal and date before you take anything.</p></li>
-                <li class="step"><h3>Pay, or leave it</h3><p>Pay by VietQR or cash. If something doesn't match the listing, hand it back — you're not charged for it.</p></li>
+                <li class="step"><h3>1. Browse Real Photos</h3><p>Partner convenience stores upload real photos of each specific snack item, showing the exact packaging condition, printed expiry date, condition grade, and steep discount.</p><p class="note">No generic stock photos: you see the exact defect before ordering.</p></li>
+                <li class="step"><h3>2. Reserve &amp; Pay VietQR</h3><p>Lock in your snack item instantly by scanning the dynamic VietQR code with any Vietnamese banking app. You immediately receive a 6-digit digital pickup code.</p><p class="note">Instant verification, zero payment fees, no double booking.</p></li>
+                <li class="step"><h3>3. Check at the Store</h3><p>Walk into the partner store counter near your campus. Show your pickup code and physically inspect the snack before accepting it.</p><p class="note"><strong>Doesn't match photo?</strong> Tap "Refuse" on your phone for an immediate full refund!</p></li>
+                <li class="step"><h3>4. Pick Up &amp; Enjoy</h3><p>Satisfied with the condition? Confirm the pickup and take your items home! You just saved 40%–50% (half price!) and helped eliminate retail food waste in Bình Thạnh.</p><p class="note"><strong>No shipping:</strong> 100% store pickup means zero delivery delays and zero courier fees.</p></li>
             </ol>
         </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="safety">
         <div class="container">
-            <div class="section-head">
-                <div>
-                    <h2>What the condition tags mean</h2>
-                    <p>Every item carries one tag. None of them affect what's inside a sealed pack.</p>
-                </div>
+            <div class="code-head">
+                <p class="eyebrow">Our Strict Quality Code</p>
+                <h2 style="margin-top:8px;font-size:clamp(24px,3vw,32px)">What Stores Can List</h2>
+                <p class="muted" style="margin-top:10px">We strictly distinguish between <strong>cosmetically imperfect snacks</strong> and <strong>unsafe food</strong>. Every item listed on NomReNom must meet these rigid criteria:</p>
             </div>
-            <div class="grades">
-                <article class="card grade">
-                    <span class="tag tag-near_expiry">Near expiry</span>
-                    <h3>Best-before is 7–30 days away</h3>
-                    <p>Perfect condition, just close to the printed date. Stores clear it early because they can't sell it at full price in time.</p>
-                    <p class="example">Typical: imported crackers, noodles, chips.</p>
+            <div class="criteria">
+                <article class="card criterion">
+                    <span class="tag tag-near_expiry">Near-Expiry</span>
+                    <h3>Near-Expiry Food (1 Month down to 7 Days Left)</h3>
+                    <p>Food with 1 month down to 7 days left before the printed expiry date. Completely fresh, safe, and packaged.</p>
                 </article>
-                <article class="card grade">
-                    <span class="tag tag-dented_box">Dented packaging</span>
-                    <h3>Outer box or bag is damaged</h3>
-                    <p>Crushed corners, creased foil, torn sleeves. The inner seal is intact — we check that before listing.</p>
-                    <p class="example">Typical: Pocky, chip canisters, gift boxes.</p>
+                <article class="card criterion">
+                    <span class="tag tag-dented_box">Dented Box</span>
+                    <h3>Dented or Damaged Packaging</h3>
+                    <p>Outer box corners squished from shipping pallets, crumpled cartons, or minor aesthetic creases while inner factory seal is 100% airtight.</p>
                 </article>
-                <article class="card grade">
-                    <span class="tag tag-crumbled_biscuits">Broken biscuits</span>
-                    <h3>Some pieces cracked in transit</h3>
-                    <p>Same taste, less pretty. The listing says roughly how much is broken so you know what to expect.</p>
-                    <p class="example">Typical: Oreos, wafers, cookies.</p>
+                <article class="card criterion">
+                    <span class="tag tag-crumbled_biscuits">Crumbled / Melted</span>
+                    <h3>Imperfect Shapes (Crumbled Biscuits &amp; Melted Chocolate)</h3>
+                    <p>Wafers and cookies that cracked in transit, or chocolate bars that melted and solidified again in air-conditioned storage.</p>
                 </article>
-                <article class="card grade">
-                    <span class="tag tag-melted_reset">Melted &amp; re-set</span>
-                    <h3>Chocolate softened and hardened again</h3>
-                    <p>You may see a pale bloom or an uneven surface. It's a cosmetic change — the chocolate is safe and stored cold since.</p>
-                    <p class="example">Typical: KitKat, Meltykiss, bars.</p>
-                </article>
+            </div>
+            <div class="banned">
+                <h3>Strictly Prohibited on NomReNom</h3>
+                <p>To safeguard student health, stores face permanent platform delisting if they attempt to list:</p>
+                <ul id="bannedList">
+                    <li data-x><span><strong>Nothing with fewer than 7 days left</strong> before printed date</span></li>
+                    <li data-x><span><strong>Nothing expired. Period.</strong> Past-date items are banned automatically</span></li>
+                    <li data-x><span><strong>No punctured or broken inner seals</strong> on food wraps</span></li>
+                    <li data-x><span><strong>No homemade or unlabelled goods</strong> without factory packaging</span></li>
+                </ul>
             </div>
         </div>
     </section>
 
-    <section class="section" style="padding-top:8px">
+    <section class="section" id="refunds" style="background:var(--surface);border-block:1px solid var(--line)">
         <div class="container container-narrow" style="margin-left:auto;margin-right:auto">
-            <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:18px">Questions</h2>
-            <div class="faq" id="faq"></div>
-        </div>
-    </section>
-
-    <section class="section" style="padding-top:0">
-        <div class="container">
-            <div class="card cta">
-                <div>
-                    <h2>Ready to grab something?</h2>
-                    <p class="muted" style="margin-top:6px">New surplus is listed a few times a week at all three stores.</p>
-                </div>
-                <a class="btn btn-primary btn-lg" href="boxes.html">Browse deals</a>
+            <h2 style="font-size:clamp(24px,3vw,32px)">Frequently Asked Questions</h2>
+            <div class="faq" id="faq">
+                <details open>
+                    <summary>Why is there no delivery shipping?<span data-plus></span></summary>
+                    <p>Delivery shipping costs 25,000–35,000 ₫, which ruins the savings on a 15,000 ₫ snack! Furthermore, delicate chocolates melt and cookies crumble further inside courier bags. Counter pickup is free, fast, and right across your campus dorm.</p>
+                </details>
+                <details open>
+                    <summary>How does the counter refund work?<span data-plus></span></summary>
+                    <p>When you arrive at the store counter, you inspect the item before taking it. If the dent is larger than shown, or the chocolate bloom looks unacceptable, simply tap "Refuse at Counter" on your order tracking page. Your money is refunded automatically to your bank account via VietQR.</p>
+                </details>
             </div>
         </div>
     </section>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
-    const { esc, icon, $ } = NRN;
-    const faq = [
-        ['Is near-expiry food safe?', 'Yes. "Best before" is about peak quality, not safety, and everything we list is still before its printed date. We never list anything past its best-before date, and stores pull items from the app before that date arrives.'],
-        ["What if the item doesn't match the photo?", "Don't take it. Tell the counter staff and they'll remove it from your order. If you already paid by VietQR, the store refunds that item on the spot or within 24 hours to the same account."],
-        ['How do I pay?', 'At the counter, after you have checked your items. You can scan the store\'s VietQR code or pay cash. Nothing is charged when you reserve.'],
-        ['What if I miss my pickup window?', 'Your items are held until the end of the window. After that they go back on sale.  If you know you can\'t make it, reserve again for a later window.'],
-        ['Can I get it delivered?', "Not right now. Pickup keeps prices low and lets you check the condition yourself. We're focused on the Bình Thạnh pilot first."],
-        ['Can I change or cancel a reservation?', "Nothing is charged until pickup, so if your plans change you can simply not collect it — the items go back on sale after your window. To change items or time, place a new reservation."]
-    ];
-    $('#faq').innerHTML = faq.map((q) => '<details><summary>' + esc(q[0]) + icon('plus') + '</summary><p>' + esc(q[1]) + '</p></details>').join('');
+    const { icon, $$ } = NRN;
+    $$('[data-plus]').forEach((el) => { el.outerHTML = icon('plus'); });
+    $$('#bannedList [data-x]').forEach((li) => li.insertAdjacentHTML('afterbegin', icon('x')));
 })();
 </script>
 </body>

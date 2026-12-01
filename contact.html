@@ -3,15 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Partner with us — NomReNom</title>
-    <meta name="description" content="List your surplus and near-expiry stock on NomReNom. Free during the Bình Thạnh pilot.">
+    <title>Contact &amp; Store Partnership – NomReNom</title>
+    <meta name="description" content="Have questions about counter pickup? Or are you a convenience store owner or importer looking to liquidate near-expiry stock?">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
-        .help h3 { font-size: 16px; margin-bottom: 6px; }
-        .help dl { margin: 14px 0 0; display: grid; gap: 10px; font-size: 14px; }
-        .help dt { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
-        .help dd { margin: 2px 0 0; font-weight: 500; }
+        .contact-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; align-items: start; }
+        @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; } .contact-grid > aside { order: 2; } }
+        .help h2, .help h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+        .partners { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; font-size: 14px; color: var(--ink-2); }
+        .partners strong { color: var(--ink); font-weight: 500; }
+        .help dl { margin: 14px 0 0; display: grid; gap: 14px; font-size: 14px; }
+        .help dt { color: var(--ink-3); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
+        .help dd { margin: 4px 0 0; font-size: 14px; color: var(--ink); line-height: 1.5; }
         .done { text-align: center; padding: 20px 0; }
         .done img { width: 88px; margin: 0 auto 14px; }
     </style>
@@ -21,69 +25,66 @@
 <main id="main">
     <div class="container">
         <header class="page-head">
-            <p class="eyebrow">For stores</p>
-            <h1 style="margin-top:8px">Sell your surplus instead of binning it</h1>
-            <p>Dented packs, near-date stock, broken biscuits — students nearby will buy them at a discount and collect from your counter. Listing is free during the Bình Thạnh pilot.</p>
+            <p class="eyebrow">Get In Touch</p>
+            <h1 style="margin-top:8px">Contact &amp; Store Partnerships</h1>
+            <p>Have questions about counter pickup? Or are you a convenience store owner or importer looking to liquidate near-expiry stock?</p>
         </header>
 
-        <div class="layout-aside" style="padding-bottom:40px">
+        <div class="contact-grid" style="padding-bottom:40px">
+            <aside class="stack">
+                <div class="card card-pad help">
+                    <h2>Student Support Hub</h2>
+                    <dl>
+                        <div><dt>Campus Operations Center</dt><dd>Điện Biên Phủ Corridor, Ward 25, Bình Thạnh District, Ho Chi Minh City</dd></div>
+                        <div><dt>Email Support</dt><dd><a class="link" href="mailto:support@nomrenom.vn">support@nomrenom.vn</a> / <a class="link" href="mailto:partners@nomrenom.vn">partners@nomrenom.vn</a></dd></div>
+                        <div><dt>Store Hotline</dt><dd>0901 234 567 (8:00 AM – 9:30 PM Daily)</dd></div>
+                        <div><dt>Counter Pickup Hours</dt><dd>Monday – Sunday: 07:00 – 23:00 at all partner hubs</dd></div>
+                    </dl>
+                </div>
+                <div class="card card-pad help">
+                    <h3>Our Partner Network (Bình Thạnh)</h3>
+                    <ul class="partners">
+                        <li><strong>Siêu thị Luxy:</strong> Điện Biên Phủ Hub (near HUTECH &amp; UEF)</li>
+                        <li><strong>Hashiko Mart:</strong> Ung Văn Khiêm Hub (near UTH &amp; FTU2)</li>
+                        <li><strong>Siêu thị Genshai:</strong> Bình Thạnh Hub (near Hồng Bàng &amp; Văn Lang)</li>
+                    </ul>
+                </div>
+            </aside>
+
             <div class="card card-pad">
                 <div id="formView">
-                    <h2 style="font-size:20px">Tell us about your store</h2>
-                    <p class="subtle" style="margin:4px 0 18px">We'll reply within two working days, usually by Zalo.</p>
+                    <p class="eyebrow">For Stores &amp; Importers</p>
+                    <h2 style="font-size:22px;margin-top:8px">List Your Store on NomReNom</h2>
+                    <p class="muted" style="margin:8px 0 20px">Turn your near-expiry (7–30 days) and cosmetically imperfect snacks into immediate revenue instead of write-offs. We connect you with thousands of hungry students!</p>
                     <form id="partnerForm" novalidate>
                         <div class="form-grid">
-                            <div class="field"><label for="store">Store name</label><input class="input" id="store" name="store" autocomplete="organization" required maxlength="100"></div>
-                            <div class="field"><label for="district">District</label><input class="input" id="district" name="district" required maxlength="80" placeholder="Bình Thạnh"></div>
-                            <div class="field"><label for="contact">Your name</label><input class="input" id="contact" name="contact" autocomplete="name" required maxlength="80"></div>
-                            <div class="field"><label for="phone">Phone / Zalo</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}"></div>
-                            <div class="field span-2"><label for="email">Email <span class="subtle">(optional)</span></label><input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="120"></div>
-                            <div class="field span-2"><label for="types">What kind of surplus do you usually have?</label><input class="input" id="types" name="types" maxlength="200" placeholder="Biscuits, chocolate, chips, instant noodles…"></div>
-                            <div class="field span-2"><label for="notes">Anything else</label><textarea class="textarea" id="notes" name="notes" maxlength="1000" placeholder="Opening hours, roughly how much stock per week, questions…"></textarea></div>
+                            <div class="field"><label for="store">Store / Business Name:</label><input class="input" id="store" name="store" autocomplete="organization" required maxlength="100" placeholder="Convenience store or mart name"></div>
+                            <div class="field"><label for="district">Store Location / District:</label><input class="input" id="district" name="district" required maxlength="80" placeholder="Bình Thạnh District, HCMC"></div>
+                            <div class="field"><label for="contact">Contact Person Name:</label><input class="input" id="contact" name="contact" autocomplete="name" required maxlength="80" placeholder="Manager Name"></div>
+                            <div class="field"><label for="phone">Phone / Zalo Number:</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}" placeholder="0987 654 321"></div>
+                            <div class="field span-2"><label for="types">Types of Snacks Usually Available:</label><input class="input" id="types" name="types" maxlength="200" placeholder="Biscuits, chocolates, chips, instant noodles, etc."></div>
+                            <div class="field span-2"><label for="notes">Additional Notes:</label><textarea class="textarea" id="notes" name="notes" maxlength="1000" placeholder="Tell us about your store or question..."></textarea></div>
                         </div>
                         <div class="alert" id="pAlert" hidden role="alert" style="margin-top:14px"></div>
-                        <button class="btn btn-primary btn-lg" type="submit" style="margin-top:18px">Send</button>
+                        <button class="btn btn-primary btn-lg" type="submit" style="margin-top:18px">Submit Store Application</button>
                     </form>
                 </div>
                 <div id="doneView" class="done" hidden>
                     <img src="assets/img/nommy-happy.svg?v=5" alt="" width="88" height="88">
-                    <h2 style="font-size:22px">Thanks — we've got it</h2>
-                    <p class="muted" style="margin-top:6px">Someone from the team will contact you within two working days.</p>
+                    <p style="margin:6px auto 0;max-width:440px">Thank you for applying! Our Campus Partnership Team will reach out via Zalo/Phone within 24 hours to schedule an onboarding visit.</p>
                 </div>
             </div>
-
-            <aside class="stack">
-                <div class="card card-pad help">
-                    <h3>What you get</h3>
-                    <ul class="list-check">
-                        <li>We photograph and list your items</li>
-                        <li>Students reserve, you hold stock for their window</li>
-                        <li>They pay at your counter after checking</li>
-                        <li>A weekly summary of what sold</li>
-                    </ul>
-                </div>
-                <div class="card card-pad help">
-                    <h3>Customer help</h3>
-                    <p class="muted" style="font-size:14px">Problem with an order? Have your pickup code ready.</p>
-                    <dl>
-                        <div><dt>Email</dt><dd><a class="link" href="mailto:support@nomrenom.vn">support@nomrenom.vn</a></dd></div>
-                        <div><dt>Zalo</dt><dd>NomReNom Support · 8:00–22:00</dd></div>
-                    </dl>
-                    <a class="btn btn-secondary btn-sm" href="track.html" style="margin-top:16px">Track an order</a>
-                </div>
-            </aside>
         </div>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
-    const { $, $$, icon } = NRN;
-    $$('.list-check li').forEach((li) => li.insertAdjacentHTML('afterbegin', icon('check')));
+    const { $ } = NRN;
 
     const form = $('#partnerForm');
     const alertEl = $('#pAlert');
@@ -93,7 +94,6 @@
         if (!form.district.value.trim()) return [form.district, 'Enter the district.'];
         if (!form.contact.value.trim()) return [form.contact, 'Enter your name.'];
         if (!form.phone.value.trim() || !form.phone.validity.valid) return [form.phone, 'Enter a phone or Zalo number (9–15 digits).'];
-        if (form.email.value.trim() && !form.email.validity.valid) return [form.email, 'That email address looks wrong.'];
         return null;
     }
 
@@ -103,13 +103,12 @@
         const bad = check();
         if (bad) { NRN.showAlert(alertEl, 'error', bad[1]); bad[0].focus(); return; }
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Sending');
+        NRN.busy(btn, true, 'Submitting');
         const r = await NRNApi.db.insert('partner_leads', {
             store_name: form.store.value.trim(),
             district: form.district.value.trim(),
             contact_name: form.contact.value.trim(),
             phone: form.phone.value.replace(/\s+/g, ''),
-            email: form.email.value.trim().toLowerCase() || null,
             snack_types: form.types.value.trim() || null,
             notes: form.notes.value.trim() || null
         });

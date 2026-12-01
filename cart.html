@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Your bag — NomReNom</title>
+    <title>Your Snack Cart – NomReNom</title>
     <meta name="description" content="Review the snacks you're reserving for counter pickup.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .group + .group { margin-top: 18px; }
         .group-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
@@ -19,6 +19,32 @@
         .remove { width: 36px; height: 36px; border: 0; background: none; border-radius: 50%; color: var(--ink-3); display: grid; place-items: center; }
         .remove:hover { background: var(--surface-2); color: var(--danger); }
         .remove svg { width: 18px; height: 18px; }
+        .cart-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+        .cart-head .count { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin-left: 10px; vertical-align: middle; }
+        .clear-btn { border: 0; background: none; color: var(--ink-2); font-size: 13px; padding: 6px 0; }
+        .clear-btn:hover { color: var(--danger); }
+        .col-head { display: grid; grid-template-columns: minmax(0, 1fr) 132px 92px 100px 36px; gap: 14px; padding: 0 0 10px; margin-top: 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+        .col-head span:nth-child(n+3) { text-align: right; }
+        .cart-line { display: grid; grid-template-columns: 64px minmax(0, 1fr) 132px 92px 100px 36px; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+        .cart-line:last-child { border-bottom: 0; }
+        .cart-line img { width: 64px; height: 64px; border-radius: var(--r); object-fit: cover; background: var(--surface-2); }
+        .cart-line h3 { font-size: 14px; font-weight: 500; line-height: 1.35; }
+        .cart-line .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+        .cart-line .num.sub { font-weight: 600; }
+        .assurances { margin-top: 16px; }
+        @media (max-width: 760px) {
+            .col-head { display: none; }
+            .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "img name name" "img qty sub" ; row-gap: 10px; }
+            .cart-line > a { grid-area: img; align-self: start; }
+            .cart-line > .name { grid-area: name; }
+            .cart-line > .qty-cell { grid-area: qty; }
+            .cart-line > .price-cell { display: none; }
+            .cart-line > .sub { grid-area: sub; }
+            .cart-line > .remove { position: absolute; }
+            .cart-line { position: relative; }
+            .cart-line > .remove { right: -8px; top: 6px; }
+            .cart-line > .name { padding-right: 32px; }
+        }
         @media (max-width: 600px) {
             .line-right { flex-direction: row-reverse; justify-content: space-between; align-items: center; width: 100%; }
         }
@@ -29,84 +55,93 @@
 <main id="main">
     <div class="container">
         <header class="page-head">
-            <h1>Your bag</h1>
-            <p id="lede">Items are held for you once you reserve a pickup slot.</p>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Snack Cart</span></nav>
+            <div class="cart-head">
+                <h1>Your Snack Cart<span class="count" id="countLbl">0 items</span></h1>
+                <button type="button" class="clear-btn" id="clearCart" hidden>Clear Cart</button>
+            </div>
         </header>
         <div id="view"></div>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
-    const { esc, vnd, icon, $, cart, store, conditionTag, shortStore } = NRN;
+    const { esc, vnd, icon, $, cart, store, conditionTag } = NRN;
     const view = $('#view');
 
     function render() {
         const items = cart.items();
+        const count = cart.count();
+        $('#countLbl').textContent = count + (count === 1 ? ' item' : ' items');
+        $('#clearCart').hidden = !items.length;
         if (!items.length) {
-            $('#lede').hidden = true;
             view.innerHTML = '<div class="card empty"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
-                '<h3>Your bag is empty</h3><p>New surplus lands most days. Grab it before it\'s gone.</p>' +
-                '<a class="btn btn-primary" href="boxes.html">Browse deals</a></div>';
+                '<h3>Your Snack Cart is Empty</h3><p>Browse rescued near-expiry and imperfect snacks at 40%–70% off with real photo inspection at the store counter!</p>' +
+                '<div class="row" style="justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="boxes.html">Browse Snacks Marketplace</a><a class="btn btn-secondary" href="index.html">Back to Homepage</a></div></div>';
             return;
         }
-        $('#lede').hidden = false;
 
         const groups = {};
         items.forEach((i) => { (groups[i.bakery_id] = groups[i.bakery_id] || []).push(i); });
         const ids = Object.keys(groups);
         const t = cart.totals();
-        const count = cart.count();
 
         view.innerHTML = '<div class="layout-aside">' +
             '<div>' +
-                (ids.length > 1 ? '<div class="alert alert-info" style="margin-bottom:16px">Your bag has items from ' + ids.length + ' stores. Each store is a separate pickup.</div>' : '') +
+                (ids.length > 1 ? '<div class="alert alert-info" style="margin-bottom:16px">Your cart has items from ' + ids.length + ' stores. Each store is a separate counter pickup.</div>' : '') +
                 ids.map((id) => {
                     const st = store(id) || {};
                     const list = groups[id];
                     return '<section class="card card-pad group">' +
-                        '<div class="group-head"><h2>' + icon('pin') + 'Pickup at ' + esc(shortStore(st.name || list[0].store_name)) + '</h2>' +
-                        (st.opening_time ? '<span class="subtle">Open ' + esc(st.opening_time) + '–' + esc(st.closing_time) + '</span>' : '') + '</div>' +
+                        '<div class="group-head"><h2>' + icon('pin') + esc(st.name || list[0].store_name) + '</h2>' +
+                        (st.opening_time ? '<span class="subtle">Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span>' : '') + '</div>' +
+                        '<div class="col-head" aria-hidden="true"><span>Snack Item</span><span>Quantity</span><span>Price</span><span>Subtotal</span><span></span></div>' +
                         list.map((i) =>
-                            '<div class="line-item">' +
+                            '<div class="cart-line">' +
                                 '<a href="box_details.html?id=' + i.id + '"><img src="' + esc(i.image_url) + '" alt=""></a>' +
-                                '<div style="min-width:0">' +
+                                '<div class="name" style="min-width:0">' +
                                     '<h3><a href="box_details.html?id=' + i.id + '">' + esc(i.name) + '</a></h3>' +
                                     '<div class="line-meta">' + conditionTag(i.condition_grade, i.condition_label) +
-                                        '<span class="subtle">' + vnd(i.price) + ' each</span></div>' +
+                                        '<span class="subtle">' + esc(i.store_name) + ' • ' + esc(i.district) + '</span></div>' +
                                 '</div>' +
-                                '<div class="line-right">' +
-                                    '<div><div class="price" style="text-align:right">' + vnd(i.price * i.qty) + '</div><div class="price-was" style="text-align:right">' + vnd(i.original_value * i.qty) + '</div></div>' +
-                                    '<div class="line-controls">' +
-                                        '<div class="qty" role="group" aria-label="Quantity for ' + esc(i.name) + '">' +
-                                            '<button type="button" data-dec="' + i.id + '" aria-label="Decrease">' + icon('minus') + '</button>' +
-                                            '<output>' + i.qty + '</output>' +
-                                            '<button type="button" data-inc="' + i.id + '" aria-label="Increase"' + (i.qty >= i.available_qty ? ' disabled style="opacity:.35"' : '') + '>' + icon('plus') + '</button>' +
-                                        '</div>' +
-                                        '<button type="button" class="remove" data-remove="' + i.id + '" aria-label="Remove ' + esc(i.name) + '">' + icon('trash') + '</button>' +
-                                    '</div>' +
-                                '</div>' +
+                                '<div class="qty-cell"><div class="qty" role="group" aria-label="Quantity for ' + esc(i.name) + '">' +
+                                    '<button type="button" data-dec="' + i.id + '" aria-label="Decrease">' + icon('minus') + '</button>' +
+                                    '<output>' + i.qty + '</output>' +
+                                    '<button type="button" data-inc="' + i.id + '" aria-label="Increase"' + (i.qty >= i.available_qty ? ' disabled style="opacity:.35"' : '') + '>' + icon('plus') + '</button>' +
+                                '</div></div>' +
+                                '<div class="num price-cell">' + vnd(i.price) + '</div>' +
+                                '<div class="num sub">' + vnd(i.price * i.qty) + '</div>' +
+                                '<button type="button" class="remove" data-remove="' + i.id + '" aria-label="Remove ' + esc(i.name) + '">' + icon('trash') + '</button>' +
                             '</div>'
                         ).join('') +
                     '</section>';
                 }).join('') +
-                '<a class="link" href="boxes.html" style="display:inline-block;margin-top:18px">Continue shopping</a>' +
+                '<a class="btn btn-secondary" href="boxes.html" style="margin-top:18px">Add More Snacks</a>' +
             '</div>' +
-            '<aside class="card card-pad sticky" aria-label="Order summary">' +
-                '<h2 style="font-size:20px;margin-bottom:12px">Summary</h2>' +
-                '<div class="summary-row"><span>Shelf price (' + count + (count === 1 ? ' item' : ' items') + ')</span><span>' + vnd(t.retail) + '</span></div>' +
-                '<div class="summary-row"><span>Discount</span><span class="save">−' + vnd(t.saved) + '</span></div>' +
-                '<div class="summary-row"><span>Delivery</span><span>Pickup only</span></div>' +
-                '<div class="summary-row total"><span>Total</span><span>' + vnd(t.subtotal) + '</span></div>' +
-                '<a class="btn btn-primary btn-lg btn-block" href="checkout.html" style="margin-top:16px">Checkout</a>' +
-                '<p class="subtle" style="margin-top:12px;text-align:center">You pay at the counter after checking your items.</p>' +
+            '<aside class="card card-pad sticky" aria-label="Reservation Summary">' +
+                '<h2 style="font-size:20px;margin-bottom:12px">Reservation Summary</h2>' +
+                '<div class="summary-row"><span>Items Subtotal (' + count + ' items)</span><span>' + vnd(t.subtotal) + '</span></div>' +
+                '<div class="summary-row"><span>Store Pickup Fee</span><span style="color:var(--brand)">FREE (0 ₫)</span></div>' +
+                '<div class="summary-row"><span>Shipping</span><span style="color:var(--brand)">Zero (Counter Pickup)</span></div>' +
+                '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
+                '<a class="btn btn-primary btn-lg btn-block" href="checkout.html" style="margin-top:16px">Proceed to Reserve</a>' +
+                '<ul class="list-check assurances">' +
+                    '<li>' + icon('check') + '<span>Inspect at store counter before taking home</span></li>' +
+                    '<li>' + icon('check') + '<span>Pay by VietQR with 6-digit pickup code</span></li>' +
+                    '<li>' + icon('check') + '<span>Instant refund if item doesn\'t match photo</span></li>' +
+                '</ul>' +
             '</aside>' +
         '</div>';
     }
+
+    $('#clearCart').addEventListener('click', () => {
+        if (confirm('Clear all items from your snack cart?')) { cart.clear(); render(); }
+    });
 
     view.addEventListener('click', (e) => {
         const b = e.target.closest('button');

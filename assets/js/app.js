@@ -77,7 +77,7 @@
             if (hit) hit.qty = Math.min(hit.qty + (qty || 1), s.available_qty);
             else items.push({ ...s, qty: Math.min(qty || 1, s.available_qty) });
             cart.save(items);
-            toast('Added to bag', s.name, { href: 'cart.html', label: 'View bag' });
+            toast('Added to Cart!', s.name, { href: 'cart.html', label: 'View Cart' });
         },
         setQty(id, qty) {
             let items = cart.items();
@@ -128,22 +128,34 @@
     }
 
     /* ---------------- product card ---------------- */
+    // Original condition-badge wording.
+    const GRADE_LABEL = {
+        dented_box: 'Dented Box',
+        crumbled_biscuits: 'Crumbled / Broken',
+        melted_reset: 'Melted & Re-set',
+        near_expiry: 'Near-Expiry (7–30d)'
+    };
+
     function productCard(s) {
         const off = pctOff(s.original_value, s.price);
-        const low = s.available_qty <= 5;
+        const grade = s.condition_grade in GRADE_LABEL ? s.condition_grade : 'near_expiry';
         return '<article class="product">' +
             '<div class="product-media">' +
-                '<img src="' + esc(s.image_url) + '" alt="" loading="lazy" width="400" height="300">' +
-                (off ? '<span class="tag tag-deal">−' + off + '%</span>' : '') +
-                (low ? '<span class="tag stock-low">Only ' + s.available_qty + ' left</span>' : '') +
+                '<img src="' + esc(s.image_url) + '" alt="' + esc(s.name) + '" loading="lazy" width="400" height="300">' +
+                '<span class="tag tag-' + grade + ' product-grade">' + esc(GRADE_LABEL[grade]) + '</span>' +
+                (off ? '<span class="tag tag-deal product-off">-' + off + '%</span>' : '') +
+                '<span class="product-exp">Exp: ' + esc(s.expiry_date) + '</span>' +
             '</div>' +
             '<div class="product-body">' +
-                '<span class="tag tag-' + esc(s.condition_grade) + '" style="align-self:flex-start">' + esc(s.condition_label) + '</span>' +
+                '<div class="product-store"><span>' + esc(s.store_name) + ' • ' + esc(s.district) + '</span></div>' +
                 '<h3 class="product-name"><a href="box_details.html?id=' + s.id + '">' + esc(s.name) + '</a></h3>' +
-                '<div class="product-store">' + icon('pin') + '<span>' + esc(shortStore(s.store_name)) + '</span></div>' +
+                '<p class="product-desc">' + esc(s.description) + '</p>' +
                 '<div class="product-foot">' +
-                    '<div><div class="price">' + vnd(s.price) + '</div><div class="price-was">' + vnd(s.original_value) + '</div></div>' +
-                    '<button class="add-btn" type="button" data-add="' + s.id + '" aria-label="Add ' + esc(s.name) + ' to bag">' + icon('plus') + '</button>' +
+                    '<div><div class="price">' + vnd(s.price) + '</div><div><span class="price-was">' + vnd(s.original_value) + '</span>' + (off ? ' <span class="price-off">-' + off + '%</span>' : '') + '</div></div>' +
+                    '<div class="product-actions">' +
+                        '<button class="btn btn-secondary btn-sm" type="button" data-add="' + s.id + '" aria-label="Add ' + esc(s.name) + ' to cart">Add</button>' +
+                        '<a class="btn btn-primary btn-sm" href="box_details.html?id=' + s.id + '">Reserve</a>' +
+                    '</div>' +
                 '</div>' +
             '</div>' +
         '</article>';
@@ -156,11 +168,10 @@
 
     /* ---------------- shell ---------------- */
     const NAV = [
-        { href: 'boxes.html', label: 'Shop' },
-        { href: 'how_it_works.html', label: 'How it works' },
-        { href: 'about.html', label: 'About' },
-        { href: 'reviews.html', label: 'Reviews' },
-        { href: 'contact.html', label: 'For stores' }
+        { href: 'boxes.html', label: 'Browse Snacks' },
+        { href: 'how_it_works.html', label: 'How It Works' },
+        { href: 'track.html', label: 'Track Pickup' },
+        { href: 'reviews.html', label: 'Reviews' }
     ];
     const page = (location.pathname.split('/').pop() || 'index.html').replace(/^$/, 'index.html');
     const isPage = (href) => page === href || page + '.html' === href || (page === '' && href === 'index.html');
@@ -172,36 +183,61 @@
         const account = user
             ? '<details class="account-menu"><summary class="icon-btn" aria-label="Account"><span class="avatar">' + esc(initials) + '</span></summary>' +
                 '<div class="menu-panel"><div class="menu-head"><strong>' + esc(user.name || 'Your account') + '</strong><span>' + esc(user.email) + '</span></div>' +
-                '<a href="track.html">' + icon('receipt') + 'My orders</a>' +
-                '<button type="button" data-signout>' + icon('logout') + 'Sign out</button></div></details>'
-            : '<a class="btn btn-secondary btn-sm hide-mobile" href="login.html">Sign in</a><a class="icon-btn hide-desktop" href="login.html" aria-label="Sign in">' + icon('user') + '</a>';
+                '<a href="track.html">' + icon('receipt') + 'Track Pickups</a>' +
+                '<a href="cart.html">' + icon('bag') + 'My Cart</a>' +
+                '<button type="button" data-signout>' + icon('logout') + 'Log Out</button></div></details>'
+            : '<a class="btn btn-secondary btn-sm hide-mobile" href="login.html">Sign In</a><a class="icon-btn hide-desktop" href="login.html" aria-label="Sign In">' + icon('user') + '</a>';
+        const msgs = [
+            ['Bình Thạnh District Pilot • Store Pickup', 'how_it_works.html'],
+            ['40%–50% Off Surplus Food', 'boxes.html'],
+            ['Join Waitlist (50% Off)', 'index.html#waitlist'],
+            ['Inspect at Counter • Zero Shipping • Full Money-Back Guarantee', 'how_it_works.html#refunds']
+        ];
+        const run = msgs.map((m) => '<a href="' + m[1] + '">' + m[0] + '</a><span class="dot" aria-hidden="true"></span>').join('');
         return '<a class="skip-link" href="#main">Skip to content</a>' +
+            '<div class="announce" role="region" aria-label="Announcements"><div class="announce-track"><div class="announce-run">' + run + '</div><div class="announce-run" aria-hidden="true">' + run.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></div>' +
             '<header class="site-header"><div class="container">' +
                 '<a class="brand" href="index.html" aria-label="NomReNom home">' + BRAND_MARK + '<span>NomReNom</span></a>' +
                 '<nav class="nav-links" aria-label="Main">' + NAV.map((n) => '<a href="' + n.href + '"' + current(n.href) + '>' + n.label + '</a>').join('') + '</nav>' +
                 '<div class="nav-actions">' +
-                    '<a class="icon-btn" href="boxes.html#search" aria-label="Search">' + icon('search') + '</a>' +
-                    '<a class="icon-btn hide-mobile" href="track.html" aria-label="Track an order">' + icon('receipt') + '</a>' +
-                    '<a class="icon-btn" href="cart.html" aria-label="Bag">' + icon('bag') + '<span class="count-badge" data-cart-count hidden></span></a>' +
+                    
+                    '<a class="icon-btn" href="cart.html" aria-label="Cart">' + icon('bag') + '<span class="count-badge" data-cart-count hidden></span></a>' +
                     account +
+                    '<a class="btn btn-primary btn-sm hide-mobile" href="boxes.html">Reserve Snacks</a>' +
                 '</div>' +
             '</div></header>';
     }
 
     function tabbar() {
         const t = (href, ic, label, badge) => '<a href="' + href + '"' + current(href) + '>' + icon(ic) + label + (badge ? '<span class="count-badge" data-cart-count hidden></span>' : '') + '</a>';
-        return '<nav class="tabbar" aria-label="Quick">' + t('index.html', 'home', 'Home') + t('boxes.html', 'grid', 'Shop') + t('cart.html', 'bag', 'Bag', true) + t('track.html', 'receipt', 'Orders') + '</nav>';
+        return '<nav class="tabbar" aria-label="Quick">' + t('index.html', 'home', 'Home') + t('boxes.html', 'grid', 'Browse') + t('cart.html', 'bag', 'Cart', true) + t('track.html', 'receipt', 'Track') + t(NRNApi.auth.current() ? 'track.html#orders' : 'login.html', 'user', 'Account') + '</nav>';
     }
 
     function footer() {
+        const col = (title, links) => '<div class="footer-col"><h4>' + title + '</h4><ul>' + links.map((l) => '<li><a href="' + l[0] + '">' + l[1] + '</a></li>').join('') + '</ul></div>';
         return '<footer class="site-footer"><div class="container">' +
-            '<div class="footer-grid">' +
-                '<div><a class="brand" href="index.html">' + BRAND_MARK + '<span>NomReNom</span></a><p style="margin-top:12px;max-width:320px">Near-expiry and imperfect-pack snacks from partner stores in Bình Thạnh. Reserve online, check it at the counter, pay less.</p></div>' +
-                '<div><h4>Shop</h4><a href="boxes.html">All deals</a><a href="boxes.html?grade=near_expiry">Near expiry</a><a href="boxes.html?grade=dented_box">Dented packs</a><a href="cart.html">Your bag</a></div>' +
-                '<div><h4>Help</h4><a href="how_it_works.html">How pickup works</a><a href="track.html">Track an order</a><a href="reviews.html">Reviews</a></div>' +
-                '<div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Partner with us</a></div>' +
+            '<div class="footer-top">' +
+                '<div class="footer-brand">' +
+                    '<a class="brand" href="index.html">' + BRAND_MARK + '<span>NomReNom</span></a>' +
+                    '<p>A pickup marketplace for near-expiry and damaged snacks (dented packs, crumbled biscuits, melted-and-set chocolate). Reserve by VietQR, inspect at partner store counters, and take home with zero shipping!</p>' +
+                    '<p class="footer-motto">"Inspect at Counter • Zero Shipping • Full Money-Back Guarantee"</p>' +
+                    '<div class="footer-social">' +
+                    '<a href="#" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.5V7c0-.8.5-1 1-1h2V3h-2.8C11.3 3 10.5 5 10.5 6.9v1.6H8V12h2.5v9H14v-9h2.6l.4-3.5H14Z" fill="currentColor" stroke="none"/></svg></a>' +
+                    '<a href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>' +
+                    '<a href="#" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.8 2.2 4.5 5 4.8"/></svg></a>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="footer-cols">' +
+                    col('Quick Menu', [['boxes.html', 'Snacks Marketplace'], ['cart.html', 'Shopping Cart'], ['track.html', 'Live Order Tracking'], ['how_it_works.html', 'How It Works'], ['about.html', 'About Us'], ['reviews.html', 'Customer Reviews']]) +
+                    col('Policies &amp; Trust', [['how_it_works.html#safety', 'Food Safety Standards'], ['how_it_works.html#refunds', 'Instant Refund Policy'], ['about.html', 'Team 4 University Pilot'], ['contact.html', 'List Your Store']]) +
+                    '<div class="footer-col"><h4>Customer Support</h4><ul class="footer-contact">' +
+                        '<li>' + icon('pin') + '<span>Ho Chi Minh City, Vietnam</span></li>' +
+                        '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg><a href="mailto:support@nomrenom.vn">support@nomrenom.vn</a></li>' +
+                        '<li>' + icon('phone') + '<span>0901 234 567 <small>(8:00 AM – 9:30 PM Daily)</small></span></li>' +
+                    '</ul></div>' +
+                '</div>' +
             '</div>' +
-            '<div class="footer-base"><span>© ' + new Date().getFullYear() + ' NomReNom · Bình Thạnh pilot, Ho Chi Minh City</span><span>Pickup only · no delivery</span></div>' +
+            '<div class="footer-base"><span>© 2026 NomReNom – Near-Expiry &amp; Imperfect Snack Marketplace. All Rights Reserved.</span></div>' +
         '</div></footer>';
     }
 
@@ -229,9 +265,10 @@
         if (add) {
             e.preventDefault();
             cart.add(add.getAttribute('data-add'), 1);
+            const label = add.innerHTML;
             add.classList.add('added');
-            add.innerHTML = icon('check');
-            setTimeout(() => { add.classList.remove('added'); add.innerHTML = icon('plus'); }, 1200);
+            add.innerHTML = add.classList.contains('btn') ? 'Added!' : icon('check');
+            setTimeout(() => { add.classList.remove('added'); add.innerHTML = label; }, 1200);
             return;
         }
         if (e.target.closest('[data-signout]')) {

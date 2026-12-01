@@ -4,23 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow">
-    <title>Operations — NomReNom</title>
+    <title>NomReNom – Live Operations &amp; Admin Dashboard</title>
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .admin-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
         .admin-bar .container { height: 60px; display: flex; align-items: center; gap: 14px; }
         .admin-bar .who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); min-width: 0; }
         .admin-bar .who[hidden] { display: none; }
         .admin-bar .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
+        .pill { font-size: 11px; font-weight: 500; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
         .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 20px; }
         .stat { padding: 16px 18px; }
         .stat span { font-size: 13px; color: var(--ink-3); }
         .stat strong { display: block; font-size: 26px; font-family: var(--display); letter-spacing: -0.02em; margin-top: 2px; }
         @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
         .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
-        .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+        .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 500; font-size: 14px; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
         .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brand); }
         .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .table td .sub { display: block; font-size: 12px; color: var(--ink-3); }
@@ -28,6 +28,19 @@
         .gate { max-width: 400px; margin: 64px auto; padding: 0 16px; }
         .gate .card { padding: 26px; margin-top: 18px; }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 28px 0 20px; flex-wrap: wrap; }
+        .dash-head h1 { font-size: 26px; }
+        .dash-head p { margin-top: 4px; }
+        .stat small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+        .sheet-card { padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+        .sheet-card h2 { font-size: 15px; font-weight: 500; }
+        .sheet-card p { font-size: 13px; margin-top: 2px; }
+        .sheet-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .toolbar h2 { font-size: 16px; font-weight: 500; }
+        .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--brand); white-space: nowrap; }
+        .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(62, 207, 142, .2); }
+        @media (max-width: 600px) { .live { display: none; } }
+        .stats { margin: 0 0 16px !important; }
     </style>
 </head>
 <body data-no-shell>
@@ -40,8 +53,8 @@
 <header class="admin-bar">
     <div class="container">
         <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span></a>
-        <span class="pill">Ops</span>
-        <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn btn-secondary btn-sm" type="button" id="signOut">Sign out</button></div>
+        <span class="pill">Admin Portal</span>
+        <div class="who" id="who" hidden><span class="live"><i></i>Live Cloud Connected</span><span id="whoEmail" class="hide-mobile"></span><a class="btn btn-secondary btn-sm hide-mobile" id="sheetLink" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689" target="_blank" rel="noopener noreferrer" hidden>Open Google Sheet</a><a class="btn btn-ghost btn-sm" href="index.html">View Site</a><button class="btn btn-secondary btn-sm" type="button" id="signOut">Sign out</button></div>
     </div>
 </header>
 
@@ -66,21 +79,45 @@
     </section>
 
     <div class="container" id="dashView" hidden style="padding-bottom:48px">
-        <div class="stats" id="stats"></div>
-        <div class="tabs" role="tablist" id="tabs">
-            <button role="tab" data-tab="orders" aria-selected="true">Orders</button>
-            <button role="tab" data-tab="waitlist" aria-selected="false">Waitlist</button>
-            <button role="tab" data-tab="customers" aria-selected="false">Customers</button>
-            <button role="tab" data-tab="reviews" aria-selected="false">Reviews</button>
+        <div class="dash-head">
+            <div>
+                <h1>Live Operations Dashboard</h1>
+                <p class="muted">Real-time orders, customer waitlist, and feedback for Bình Thạnh pilot</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh Live Data</button>
         </div>
-        <div class="toolbar"><span class="subtle" id="tabMeta"></span><button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh</button></div>
+        <div class="stats">
+            <div class="card stat"><span>Total Orders</span><strong id="statOrders">0</strong><small>Saved in Database &amp; Sheet</small></div>
+            <div class="card stat"><span>Total Revenue</span><strong id="statRevenue">0 ₫</strong><small>VietQR counter pickup</small></div>
+            <div class="card stat"><span>Waitlist VIPs</span><strong id="statWaitlist">0</strong><small>Early-bird student leads</small></div>
+            <div class="card stat"><span>Partner Stores</span><strong>3 Hubs</strong><small>Bình Thạnh District</small></div>
+        </div>
+        <div class="card sheet-card">
+            <div>
+                <h2>Google Sheet Tabs Quick Switcher</h2>
+                <p class="muted">Click any tab below to jump straight to that tab in your Google Sheet:</p>
+            </div>
+            <div class="sheet-links">
+                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689">Orders Tab (Sheet ID: 1628576689)</a>
+                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714">Waitlist Tab (Sheet ID: 361628714)</a>
+                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=0">Customers Tab (Sheet ID: 0)</a>
+                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=2047902884">Feedback Tab (Sheet ID: 2047902884)</a>
+            </div>
+        </div>
+        <div class="tabs" role="tablist" id="tabs">
+            <button role="tab" data-tab="orders" aria-selected="true">Customer Orders (<span id="cntOrders">0</span>)</button>
+            <button role="tab" data-tab="waitlist" aria-selected="false">VIP Waitlist (<span id="cntWaitlist">0</span>)</button>
+            <button role="tab" data-tab="customers" aria-selected="false">Registered Customers (<span id="cntCustomers">0</span>)</button>
+            <button role="tab" data-tab="reviews" aria-selected="false">Reviews &amp; Feedback</button>
+        </div>
+        <div class="toolbar"><h2 id="tabTitle">Recent Customer Reservations</h2><span class="subtle" id="tabMeta"></span></div>
         <div class="table-wrap" id="tablePanel" role="tabpanel"></div>
     </div>
 </main>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
     const { esc, vnd, $, $$ } = NRN;
@@ -103,35 +140,52 @@
 
         // Ask the database whether this session is an admin (RLS uses the same function).
         const check = await NRNApi.db.rpc('is_admin');
-        if (!check.ok || check.data !== true) { show('denied'); return; }
+        if (!check.ok || check.data !== true) { stopTimer(); show('denied'); return; }
         show('dash');
+        $('#sheetLink').hidden = false;
         await load();
+        startTimer();
     }
 
+    const TITLES = {
+        orders: ['Recent Customer Reservations', 'Auto-refreshing every 5 seconds'],
+        waitlist: ['VIP Snack Drop Waitlist Sign-ups', ''],
+        customers: ['Registered Student Accounts', ''],
+        reviews: ['Counter Inspection Ratings & Feedback', '']
+    };
+    const LOADING = { orders: 'Loading live orders...', waitlist: 'Loading waitlist entries...', customers: 'Loading customer accounts...', reviews: 'Loading feedback...' };
+    let loadedOnce = false;
+    let timer = null;
+    const stamp = (iso) => (iso ? String(iso).substring(0, 16).replace('T', ' ') : '');
+
     async function load() {
-        $('#tablePanel').innerHTML = '<div style="padding:24px" class="subtle">Loading…</div>';
+        if (!loadedOnce) $('#tablePanel').innerHTML = '<div style="padding:24px" class="subtle">' + esc(LOADING[tab]) + '</div>';
         const [o, w, c, f] = await Promise.all([
-            NRNApi.db.select('reservations', 'select=reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,total_amount,payment_status,reservation_status,created_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('reservations', 'select=reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,total_amount,payment_method,payment_status,reservation_status,created_at&order=created_at.desc&limit=500'),
             NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=500'),
-            NRNApi.db.select('users', 'select=full_name,email,phone,role,created_at,last_login_at&order=created_at.desc&limit=500'),
-            NRNApi.db.select('feedback', 'select=customer_name,rating,comment,is_public,created_at&order=created_at.desc&limit=500')
+            // Only whitelisted columns are requested and rendered — never credentials.
+            NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=500')
         ]);
-        if ([o, w, c, f].some(denied)) { show('denied'); return; }
+        if ([o, w, c, f].some(denied)) { stopTimer(); show('denied'); return; }
         data = {
             orders: o.ok ? o.data : [],
             waitlist: w.ok ? w.data : [],
             customers: c.ok ? c.data : [],
             reviews: f.ok ? f.data : []
         };
+        loadedOnce = true;
         const revenue = data.orders.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
-        $('#stats').innerHTML = [
-            ['Orders', data.orders.length],
-            ['Order value', vnd(revenue)],
-            ['Waitlist', data.waitlist.length],
-            ['Customers', data.customers.length]
-        ].map((s) => '<div class="card stat"><span>' + esc(s[0]) + '</span><strong>' + esc(s[1]) + '</strong></div>').join('');
+        $('#statOrders').textContent = data.orders.length;
+        $('#statRevenue').textContent = vnd(revenue);
+        $('#statWaitlist').textContent = data.waitlist.length;
+        $('#cntOrders').textContent = data.orders.length;
+        $('#cntWaitlist').textContent = data.waitlist.length;
+        $('#cntCustomers').textContent = data.customers.length;
         render();
     }
+    function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden) load(); }, 5000); }
+    function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 
     const empty = (cols, msg) => '<tr><td colspan="' + cols + '" class="subtle" style="padding:28px;text-align:center">' + esc(msg) + '</td></tr>';
 
@@ -139,28 +193,29 @@
         let head = '', rows = '';
         const list = data[tab] || [];
         if (tab === 'orders') {
-            head = '<th>Code</th><th>Customer</th><th>Store</th><th>Pickup</th><th style="text-align:right">Total</th><th>Status</th><th>Created</th>';
+            head = '<th>Order Code</th><th>Customer Details</th><th>Store &amp; Window</th><th>Items Ordered</th><th style="text-align:right">Total VND</th><th>Payment</th><th>Status</th><th>Action</th>';
             rows = list.map((r) => '<tr>' +
-                '<td><strong>' + esc(r.reservation_code) + '</strong></td>' +
-                '<td>' + esc(r.customer_name) + '<span class="sub">' + esc(r.customer_phone || r.customer_email || '') + '</span></td>' +
-                '<td>' + esc(NRN.shortStore(r.store_name)) + '</td>' +
-                '<td>' + esc(r.pickup_slot) + '</td>' +
+                '<td><strong class="mono">' + esc(r.reservation_code) + '</strong><span class="sub">' + esc(stamp(r.created_at)) + '</span></td>' +
+                '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub">' + esc(r.customer_phone || '') + '</span></td>' +
+                '<td>' + esc(r.store_name || 'Bình Thạnh') + '<span class="sub">' + esc(r.pickup_slot || 'Today') + '</span></td>' +
+                '<td class="wrap">' + esc(r.items_summary || 'Snacks') + '</td>' +
                 '<td class="num">' + vnd(r.total_amount) + '</td>' +
-                '<td>' + esc(r.reservation_status || '') + '<span class="sub">' + esc(r.payment_status || '') + '</span></td>' +
-                '<td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(7, 'No orders yet.');
+                '<td>' + esc(r.payment_method || 'VietQR') + '<span class="sub">' + esc(r.payment_status || '') + '</span></td>' +
+                '<td><span class="tag tag-ok">' + esc(r.reservation_status || 'Ready for Inspection') + '</span></td>' +
+                '<td><a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="track.html?code=' + encodeURIComponent(r.reservation_code || '') + '">View Ticket</a></td></tr>').join('') || empty(8, 'No orders found yet.');
         } else if (tab === 'waitlist') {
-            head = '<th>Name</th><th>Phone</th><th>Email</th><th>Joined</th>';
-            rows = list.map((r) => '<tr><td>' + esc(r.full_name || r.name) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.email) + '</td><td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(4, 'Nobody on the waitlist yet.');
+            head = '<th>#</th><th>Student Name</th><th>Phone Number</th><th>Email Address</th><th>Joined At</th>';
+            rows = list.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.name || r.full_name || 'Student') + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.email) + '</td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(5, 'No waitlist entries yet.');
         } else if (tab === 'customers') {
-            // Only whitelisted columns are requested and rendered — never credentials.
-            head = '<th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Last sign-in</th>';
-            rows = list.map((r) => '<tr><td>' + esc(r.full_name) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.role) + '</td><td>' + esc(when(r.created_at)) + '</td><td>' + esc(when(r.last_login_at)) + '</td></tr>').join('') || empty(6, 'No customers yet.');
+            head = '<th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Campus Hub</th><th>Role</th><th>Joined At</th>';
+            rows = list.map((r) => '<tr><td class="subtle">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.preferred_hub || 'Bình Thạnh') + '</td><td><span class="tag tag-neutral">' + esc(r.role || 'customer') + '</span></td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(7, 'No registered users yet.');
         } else {
-            head = '<th>From</th><th>Rating</th><th>Comment</th><th>Public</th><th>Posted</th>';
-            rows = list.map((r) => '<tr><td>' + esc(r.customer_name) + '</td><td class="num">' + esc(r.rating) + ' / 5</td><td class="wrap">' + esc(r.comment) + '</td><td>' + (String(r.is_public) === '1' || r.is_public === true ? 'Yes' : 'No') + '</td><td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(5, 'No reviews yet.');
+            head = '<th>#</th><th>Customer &amp; Snack</th><th>Rating</th><th>Comment</th><th>Date</th>';
+            rows = list.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.customer_name || 'Student') + '</td><td class="num">' + esc(r.rating || 5) + '/5</td><td class="wrap"><em>"' + esc(r.comment || '') + '"</em></td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(5, 'No feedback entries yet.');
         }
         $('#tablePanel').innerHTML = '<table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
-        $('#tabMeta').textContent = list.length + ' row' + (list.length === 1 ? '' : 's');
+        $('#tabTitle').textContent = TITLES[tab][0];
+        $('#tabMeta').textContent = TITLES[tab][1];
     }
 
     $('#tabs').addEventListener('click', (e) => {
@@ -172,7 +227,7 @@
     });
     $('#refresh').addEventListener('click', load);
 
-    const signOut = async () => { await NRNApi.auth.signOut(); boot(); };
+    const signOut = async () => { stopTimer(); $('#sheetLink').hidden = true; loadedOnce = false; await NRNApi.auth.signOut(); boot(); };
     $('#signOut').addEventListener('click', signOut);
     $('#deniedSignOut').addEventListener('click', signOut);
 

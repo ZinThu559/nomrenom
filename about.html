@@ -3,63 +3,76 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>About — NomReNom</title>
-    <meta name="description" content="NomReNom helps stores in Bình Thạnh sell near-expiry and imperfect-pack snacks to students at a discount, instead of throwing them away.">
+    <title>About Us – NomReNom Snack Marketplace</title>
+    <meta name="description" content="A pickup marketplace for near-expiry and damaged food &amp; snacks across partner supermarkets in Bình Thạnh District.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
-        .intro { display: grid; grid-template-columns: 1.3fr .7fr; gap: 48px; align-items: center; }
-        .intro-art { aspect-ratio: 1; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; }
-        .intro-art img { width: 55%; }
-        @media (max-width: 860px) { .intro { grid-template-columns: 1fr; gap: 28px; } .intro-art { max-width: 280px; } }
-        .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .number { padding: 22px; }
-        .number strong { display: block; font-family: var(--display); font-size: 34px; letter-spacing: -0.03em; line-height: 1; }
-        .number span { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14px; }
-        @media (max-width: 600px) { .numbers { grid-template-columns: 1fr; } }
-        .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-        .principles h3 { font-size: 17px; margin-bottom: 8px; }
-        .principles p { color: var(--ink-2); font-size: 15px; }
-        @media (max-width: 760px) { .principles { grid-template-columns: 1fr; gap: 20px; } }
-        .store-row { display: grid; grid-template-columns: 120px 1fr auto; gap: 18px; align-items: center; padding: 16px; }
-        .store-row img { width: 120px; height: 80px; object-fit: cover; border-radius: var(--r); }
-        .store-row h3 { font-size: 16px; margin-bottom: 4px; }
-        .store-row p { font-size: 14px; color: var(--ink-2); }
-        .stores-list { display: grid; gap: 12px; }
-        @media (max-width: 600px) { .store-row { grid-template-columns: 80px 1fr; } .store-row img { width: 80px; height: 64px; } .store-row > :last-child { grid-column: 1 / -1; } }
+        .hero-about { padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
+        .hero-about h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.035em; margin-top: 14px; max-width: 820px; }
+        .hero-about .lead { font-size: 17px; color: var(--ink-2); margin-top: 18px; max-width: 720px; line-height: 1.65; }
+
+        .story { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: start; }
+        .story h2 { font-size: clamp(26px, 3.2vw, 36px); margin-top: 10px; }
+        .story .prose { margin-top: 18px; }
+        .story .prose strong { color: var(--ink); font-weight: 600; }
+        .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+        .stat { padding: 16px 18px; }
+        .stat strong { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+        .stat span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+        .story-figure { margin: 0; overflow: hidden; }
+        .story-figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 1px solid var(--line); }
+        .story-figure figcaption { padding: 16px 18px; font-size: 14px; color: var(--ink-2); font-style: italic; }
+        @media (max-width: 860px) { .story { grid-template-columns: 1fr; gap: 28px; } }
+        @media (max-width: 420px) { .stat-row { grid-template-columns: 1fr; } }
+
+        .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .pillar { padding: 20px; }
+        .pillar .num { font-family: var(--mono); font-size: 13px; color: var(--brand); }
+        .pillar h3 { font-size: 15px; font-weight: 500; margin: 12px 0 6px; }
+        .pillar p { font-size: 14px; color: var(--ink-2); }
+        @media (max-width: 960px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .pillars { grid-template-columns: 1fr; } }
+
+        .team { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .member { padding: 22px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .member img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+        .member h3 { font-size: 15px; font-weight: 600; margin-top: 16px; }
+        .member .role { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--brand); margin-top: 4px; }
+        .member p { font-size: 14px; color: var(--ink-2); margin-top: 10px; line-height: 1.6; }
+        @media (max-width: 960px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .team { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <div id="app-header"></div>
 <main id="main">
+    <section class="hero-about">
+        <div class="container">
+            <p class="eyebrow">Bình Thạnh District Pilot • About NomReNom</p>
+            <h1>Save Money on Surplus Food &amp; Snacks in Bình Thạnh</h1>
+            <p class="lead">A pickup marketplace for near-expiry and damaged food &amp; snacks across partner supermarkets in Bình Thạnh District. Browse real photos, reserve with VietQR, inspect at the store counter near your campus, and take it home — with zero shipping fees!</p>
+        </div>
+    </section>
+
     <section class="section">
-        <div class="container intro">
+        <div class="container story">
             <div>
-                <p class="eyebrow">About NomReNom</p>
-                <h1 style="font-size:clamp(32px,5vw,48px);margin-top:10px">Snacks that would have been binned, sold to people who'll eat them.</h1>
-                <div class="prose" style="margin-top:20px">
-                    <p>Supermarkets throw out a surprising amount of perfectly good food — a crushed box, a batch of broken wafers, a pallet that's three weeks from its best-before date. It can't go on the shelf at full price, so it often goes nowhere.</p>
-                    <p>NomReNom lists that stock at a steep discount for students nearby. You reserve it, check it with your own eyes at the counter, and pay only if you're happy. Stores recover some of the cost, and less goes to landfill.</p>
+                <p class="eyebrow">Our Story &amp; Purpose</p>
+                <h2>Eliminating Retail Food &amp; Snack Waste in Bình Thạnh</h2>
+                <div class="prose">
+                    <p>Every month, supermarkets and grocery retailers discard crates of perfectly edible snacks and food because of a creased outer carton, crumbled biscuits, or a best-before date approaching in 1 to 4 weeks. These items are still factory-sealed, delicious, and safe — yet traditional retail systems cannot sell them at full price.</p>
+                    <p><strong>NomReNom</strong> bridges this gap. We created a transparent, student-centric marketplace where partner supermarkets in Bình Thạnh (<strong>Siêu thị Luxy, Hashiko Mart, Siêu thị Genshai</strong>) list quality food and snacks at <strong>40% to 50% off (half price)</strong>. Students at nearby universities (<strong>HUTECH, UEF, Hồng Bàng, UTH, FTU2, Văn Lang</strong>) reserve and pay securely via VietQR, visit the store counter, inspect the item in person, and take it home.</p>
+                </div>
+                <div class="stat-row">
+                    <div class="card stat"><strong>50% Off (Half Price)</strong><span>Student discounts on quality food &amp; snacks</span></div>
+                    <div class="card stat"><strong>Bình Thạnh Pilot</strong><span>Walking distance from university campuses</span></div>
                 </div>
             </div>
-            <div class="intro-art" aria-hidden="true"><img src="assets/img/nommy.svg?v=5" alt="" width="200" height="200"></div>
-        </div>
-    </section>
-
-    <section class="section-tight">
-        <div class="container">
-            <div class="numbers" id="numbers"></div>
-        </div>
-    </section>
-
-    <section class="section">
-        <div class="container">
-            <div class="section-head"><div><h2>How we run it</h2></div></div>
-            <div class="principles">
-                <div><h3>Show the flaw</h3><p>Every listing names what's wrong and shows the actual pack. If we wouldn't buy it after reading the note, we don't list it.</p></div>
-                <div><h3>Check before you pay</h3><p>Payment happens at the counter after you've looked. Anything that doesn't match the listing stays behind, no argument.</p></div>
-                <div><h3>Never past the date</h3><p>Near expiry means close to the best-before date, never past it. Stores remove items from the app before the date arrives.</p></div>
-            </div>
+            <figure class="card story-figure">
+                <img src="assets/img/bakery_pastries_1793872097849.jpg" alt="Snacks Marketplace" loading="lazy">
+                <figcaption>"Every snack has a real photo, condition grade, and counter inspection guarantee."</figcaption>
+            </figure>
         </div>
     </section>
 
@@ -67,48 +80,61 @@
         <div class="container">
             <div class="section-head">
                 <div>
-                    <h2>The Bình Thạnh pilot</h2>
-                    <p>We're starting with three stores along Điện Biên Phủ and Ung Văn Khiêm, close to HUTECH, UEF, UTH, Hồng Bàng and Văn Lang.</p>
+                    <h2>Our Operating Pillars</h2>
+                    <p>Built on radical transparency, food safety standards, and counter inspection trust.</p>
                 </div>
             </div>
-            <div class="stores-list" id="storeList"></div>
+            <div class="pillars">
+                <div class="card pillar"><span class="num">01</span><h3>Real Stock Photos</h3><p>No generic marketing renders. Every listing features actual photos of the specific item and packaging condition.</p></div>
+                <div class="card pillar"><span class="num">02</span><h3>7 to 30 Days Left</h3><p>Strict policy: nothing with fewer than 7 days left, and absolutely nothing expired. Inner seals must be 100% intact.</p></div>
+                <div class="card pillar"><span class="num">03</span><h3>Zero Shipping</h3><p>100% store pickup at partner supermarkets along Điện Biên Phủ and Ung Văn Khiêm near campuses. Collect in under 60 seconds with zero delivery fees.</p></div>
+                <div class="card pillar"><span class="num">04</span><h3>Inspect &amp; Refund</h3><p>Inspect at the counter before taking it home. If it doesn't match the photo, refuse it on your phone for a full refund.</p></div>
+            </div>
         </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="team">
         <div class="container">
-            <div class="card card-pad row-between" style="flex-wrap:wrap">
+            <div class="section-head">
                 <div>
-                    <h2 style="font-size:24px">Run a store with surplus stock?</h2>
-                    <p class="muted" style="margin-top:6px">Listing is free during the pilot. We handle the photos and the student side.</p>
+                    <p class="eyebrow">Leadership &amp; Team</p>
+                    <h2 style="margin-top:8px">Meet Our Team</h2>
+                    <p>The four founders driving technology, operations, and convenience store partnerships at NomReNom.</p>
                 </div>
-                <a class="btn btn-dark btn-lg" href="contact.html">Partner with us</a>
+            </div>
+            <div class="team">
+                <article class="card member">
+                    <img src="assets/img/team/member-1.png" alt="Nguyen Hoang Huyen Tram" width="112" height="112" loading="lazy">
+                    <h3>Nguyen Hoang Huyen Tram</h3>
+                    <span class="role">Founder &amp; CEO</span>
+                    <p>Leads overall company strategy, brand vision, and partner store acquisition across university campus hubs.</p>
+                </article>
+                <article class="card member">
+                    <img src="assets/img/team/member-2.png" alt="Nguyen Duc Tan Loc" width="112" height="112" loading="lazy">
+                    <h3>Nguyen Duc Tan Loc</h3>
+                    <span class="role">Co-Founder &amp; Operations</span>
+                    <p>Manages store pickup logistics, cashier counter integration, and customer support. Ensures seamless 60-second pickups.</p>
+                </article>
+                <article class="card member">
+                    <img src="assets/img/team/member-3.png" alt="Thet Htar San" width="112" height="112" loading="lazy">
+                    <h3>Thet Htar San</h3>
+                    <span class="role">Store Partnerships &amp; Safety</span>
+                    <p>Partners with convenience store networks. Enforces strict 7–30 day expiry rules, inner seal integrity, and condition verification.</p>
+                </article>
+                <article class="card member">
+                    <img src="assets/img/team/member-4.png" alt="Zin Thu Hein Htet" width="112" height="112" loading="lazy">
+                    <h3>Zin Thu Hein Htet</h3>
+                    <span class="role">Lead Platform &amp; UI/UX</span>
+                    <p>Engineered the VietQR reservation engine, digital counter voucher system, instant inspection refund flow, and mobile UI.</p>
+                </article>
             </div>
         </div>
     </section>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
-<script>
-(function () {
-    const { DATA, esc, $, pctOff } = NRN;
-    const avgOff = Math.round(DATA.snacks.reduce((n, s) => n + pctOff(s.original_value, s.price), 0) / DATA.snacks.length);
-    $('#numbers').innerHTML = [
-        [DATA.stores.length, 'partner stores in the pilot'],
-        [DATA.snacks.length, 'items listed right now'],
-        [avgOff + '%', 'average discount off shelf price']
-    ].map((n) => '<div class="card number"><strong>' + esc(n[0]) + '</strong><span>' + esc(n[1]) + '</span></div>').join('');
-
-    $('#storeList').innerHTML = DATA.stores.map((s) =>
-        '<article class="card store-row">' +
-            '<img src="' + esc(s.image_url) + '" alt="" loading="lazy">' +
-            '<div><h3>' + esc(s.name) + '</h3><p>' + esc(s.address) + ' · Open ' + esc(s.opening_time) + '–' + esc(s.closing_time) + '</p></div>' +
-            '<a class="btn btn-secondary btn-sm" href="boxes.html?store=' + s.id + '">View deals</a>' +
-        '</article>').join('');
-})();
-</script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 </body>
 </html>

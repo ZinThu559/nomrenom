@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Shop deals — NomReNom</title>
+    <title>Snacks Marketplace – NomReNom</title>
     <meta name="description" content="Browse near-expiry and imperfect-pack snacks from partner stores in Bình Thạnh. Reserve online, pick up at the counter.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 220px 200px; gap: 10px; margin-bottom: 14px; }
         .toolbar .input-wrap .input { height: 46px; }
@@ -14,6 +14,25 @@
         .result-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 14px; font-size: 14px; color: var(--ink-2); }
         .result-bar button { border: 0; background: none; color: var(--brand); font-weight: 600; font-size: 14px; padding: 4px 0; }
         .result-bar button[hidden] { display: none; }
+        .market-head { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: end; }
+        .head-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-bottom: 14px; }
+        .head-meta a { color: var(--brand); }
+        .head-meta a:hover { text-decoration: underline; }
+        .page-head p + p { margin-top: 6px; }
+        .guarantee { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 18px; background: var(--surface); }
+        .guarantee strong { display: block; font-size: 15px; font-weight: 600; }
+        .guarantee span { font-size: 13px; color: var(--ink-3); }
+        .cat-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+        .cat-tile { text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); transition: border-color .15s, background .15s; }
+        .cat-tile:hover { border-color: var(--line-2); }
+        .cat-tile[aria-pressed="true"] { border-color: #9FDFC0; background: var(--brand-soft); }
+        .cat-tile strong { display: block; font-size: 14px; font-weight: 500; }
+        .cat-tile span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .filter-row { display: flex; align-items: center; gap: 12px; }
+        .filter-row .label { flex-shrink: 0; width: 76px; color: var(--ink-3); font-weight: 500; }
+        .filter-row .chips { flex: 1; min-width: 0; }
+        @media (max-width: 960px) { .market-head { grid-template-columns: 1fr; gap: 16px; } .cat-tiles { display: flex; overflow-x: auto; scrollbar-width: none; } .cat-tile { flex: 0 0 132px; } .cat-tiles::-webkit-scrollbar { display: none; } }
+        @media (max-width: 600px) { .filter-row { flex-direction: column; align-items: stretch; gap: 6px; } .filter-row .label { width: auto; } }
         @media (max-width: 760px) {
             .toolbar { grid-template-columns: 1fr 1fr; }
             .toolbar .search-cell { grid-column: 1 / -1; }
@@ -24,87 +43,122 @@
 <div id="app-header"></div>
 <main id="main">
     <div class="container">
-        <header class="page-head">
-            <h1>Shop deals</h1>
-            <p>Every item is photographed as-is. Check it at the counter before you pay.</p>
+        <header class="page-head market-head">
+            <div>
+                <div class="head-meta">
+                    <span>Store Pickup Only • Zero Shipping</span>
+                    <span>Real Photo Guarantee</span>
+                    <a href="index.html#waitlist">Join Drop Waitlist</a>
+                </div>
+                <h1>Rescued Food &amp; Snacks in Bình Thạnh</h1>
+                <p>Quality food, noodles, and snacks at half price (40%–50% off) across our partner supermarkets in Bình Thạnh District. Inspect your items in person at the store counter before taking them home.</p>
+                <p>If anything does not look like the photo, you get an instant refund.</p>
+            </div>
+            <div class="guarantee">
+                <strong>7 to 30 Days Left</strong>
+                <span>Hard 7-day minimum guarantee.</span>
+            </div>
         </header>
+
+        <div class="cat-tiles" id="catTiles" role="group" aria-label="Quick categories">
+            <button type="button" class="cat-tile" data-cat=""><strong>All Deals</strong><span>Up to 70% Off</span></button>
+            <button type="button" class="cat-tile" data-cat="1"><strong>Biscuits</strong><span>From 12.000 ₫</span></button>
+            <button type="button" class="cat-tile" data-cat="2"><strong>Chocolates</strong><span>Melted &amp; Reset</span></button>
+            <button type="button" class="cat-tile" data-cat="3"><strong>Chips</strong><span>Dented Box</span></button>
+            <button type="button" class="cat-tile" data-q="ramyun"><strong>Ramyun</strong><span>Near Expiry</span></button>
+            <button type="button" class="cat-tile" data-q="seaweed"><strong>Seaweed</strong><span>Crispy Sheets</span></button>
+            <button type="button" class="cat-tile" data-cat="5"><strong>Breads</strong><span>Bakery Items</span></button>
+        </div>
 
         <div class="toolbar" role="search">
             <div class="search-cell">
-                <label class="sr-only" for="search">Search snacks</label>
+                <label class="sr-only" for="search">Search Pocky, Oreo, KitKat, chips...</label>
                 <div class="input-wrap">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                    <input class="input" id="search" type="search" placeholder="Search by name or brand" autocomplete="off">
+                    <input class="input" id="search" type="search" placeholder="Search Pocky, Oreo, KitKat, chips..." autocomplete="off">
                 </div>
             </div>
             <div>
                 <label class="sr-only" for="storeSel">Store</label>
-                <select class="select" id="storeSel"><option value="">All stores</option></select>
+                <select class="select" id="storeSel">
+                    <option value="">All Partner Supermarkets (Bình Thạnh)</option>
+                    <option value="1">Siêu thị Luxy (Điện Biên Phủ – near HUTECH &amp; UEF)</option>
+                    <option value="2">Hashiko Mart (Ung Văn Khiêm – near UTH &amp; FTU2)</option>
+                    <option value="3">Siêu thị Genshai (near Hồng Bàng &amp; Văn Lang)</option>
+                </select>
             </div>
             <div>
                 <label class="sr-only" for="sortSel">Sort</label>
                 <select class="select" id="sortSel">
-                    <option value="soon">Ending soon</option>
-                    <option value="discount">Biggest discount</option>
-                    <option value="price">Price: low to high</option>
+                    <option value="savings">Highest Savings %</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="expiry">Expiry: Soonest</option>
                 </select>
             </div>
         </div>
 
-        <div class="filter-group">
+        <div class="filter-group filter-row">
+            <span class="label">Condition:</span>
             <div class="chips" id="gradeChips" role="group" aria-label="Condition"></div>
         </div>
-        <div class="filter-group">
+        <div class="filter-group filter-row">
+            <span class="label">Category:</span>
             <div class="chips" id="catChips" role="group" aria-label="Category"></div>
         </div>
 
         <div class="result-bar">
             <span id="count" aria-live="polite"></span>
-            <button type="button" id="clearBtn" hidden>Clear filters</button>
+            <button type="button" id="clearBtn" hidden>Reset All Filters</button>
         </div>
 
         <div class="products" id="grid"></div>
         <div class="empty" id="empty" hidden>
             <img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">
-            <h3>Nothing matches that</h3>
-            <p>Try a different search or clear the filters.</p>
-            <button class="btn btn-secondary" type="button" id="emptyClear">Clear filters</button>
+            <h3>No snacks found</h3>
+            <p>Try adjusting your filters, search term, or select "All Conditions".</p>
+            <button class="btn btn-secondary" type="button" id="emptyClear">Reset All Filters</button>
         </div>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
-    const { DATA, esc, $, qs, productCard, pctOff, shortStore } = NRN;
+    const { DATA, esc, $, qs, productCard, pctOff } = NRN;
 
     const GRADES = [
-        ['', 'All conditions'],
-        ['near_expiry', 'Near expiry'],
-        ['dented_box', 'Dented packaging'],
-        ['crumbled_biscuits', 'Broken biscuits'],
-        ['melted_reset', 'Melted & re-set']
+        ['', 'All Conditions'],
+        ['dented_box', 'Dented Packaging'],
+        ['crumbled_biscuits', 'Crumbled / Broken'],
+        ['melted_reset', 'Melted & Re-set'],
+        ['near_expiry', 'Near-Expiry (7–30d)']
     ];
-    const CATS = [['', 'All categories']].concat(
-        DATA.categories.filter((c) => DATA.snacks.some((s) => s.category_id === c.id)).map((c) => [String(c.id), c.name])
-    );
+    const CATS = [
+        ['', 'All Categories'],
+        ['1', 'Biscuits & Cookies'],
+        ['2', 'Chocolates & Sweets'],
+        ['3', 'Chips & Savory'],
+        ['5', 'Packaged Breads']
+    ];
+    const SORTS = ['savings', 'price_asc', 'price_desc', 'expiry'];
 
     const state = {
         q: qs('q') || '',
         grade: qs('grade') || '',
         cat: qs('cat') || '',
         store: qs('store') || '',
-        sort: qs('sort') || 'soon'
+        sort: qs('sort') || 'savings'
     };
 
     const search = $('#search'), storeSel = $('#storeSel'), sortSel = $('#sortSel');
-    storeSel.innerHTML += DATA.stores.map((s) => '<option value="' + s.id + '">' + esc(shortStore(s.name)) + '</option>').join('');
     search.value = state.q;
     storeSel.value = state.store;
-    sortSel.value = ['soon', 'discount', 'price'].includes(state.sort) ? state.sort : 'soon';
+    if (!SORTS.includes(state.sort)) state.sort = 'savings';
+    sortSel.value = state.sort;
 
     function chips(el, list, key) {
         el.innerHTML = list.map(([v, label]) =>
@@ -115,16 +169,35 @@
             if (!b) return;
             state[key] = b.dataset.v;
             el.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
+            syncTiles();
             render();
         });
     }
     chips($('#gradeChips'), GRADES, 'grade');
     chips($('#catChips'), CATS, 'cat');
 
+    const tiles = $('#catTiles');
+    function syncTiles() {
+        tiles.querySelectorAll('.cat-tile').forEach((t) => {
+            const on = t.dataset.q != null ? state.q.trim().toLowerCase() === t.dataset.q : (t.dataset.cat === state.cat && !(state.cat === '' && state.q));
+            t.setAttribute('aria-pressed', on);
+        });
+    }
+    tiles.addEventListener('click', (e) => {
+        const t = e.target.closest('.cat-tile');
+        if (!t) return;
+        if (t.dataset.q != null) { state.q = t.dataset.q; search.value = t.dataset.q; }
+        else { state.cat = t.dataset.cat; if (state.cat === '') { state.q = ''; search.value = ''; } }
+        $('#catChips').querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.v === state.cat));
+        syncTiles();
+        render();
+    });
+    syncTiles();
+
     function syncUrl() {
         const p = new URLSearchParams();
         ['q', 'grade', 'cat', 'store'].forEach((k) => { if (state[k]) p.set(k, state[k]); });
-        if (state.sort !== 'soon') p.set('sort', state.sort);
+        if (state.sort !== 'savings') p.set('sort', state.sort);
         const s = p.toString();
         history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
     }
@@ -132,25 +205,26 @@
     function render() {
         const q = state.q.trim().toLowerCase();
         let list = DATA.snacks.filter((s) =>
-            (!q || (s.name + ' ' + s.category_name + ' ' + s.store_name).toLowerCase().includes(q)) &&
+            (!q || (s.name + ' ' + s.description + ' ' + s.defect_notes).toLowerCase().includes(q)) &&
             (!state.grade || s.condition_grade === state.grade) &&
             (!state.cat || String(s.category_id) === state.cat) &&
             (!state.store || String(s.bakery_id) === state.store)
         );
-        if (state.sort === 'discount') list.sort((a, b) => pctOff(b.original_value, b.price) - pctOff(a.original_value, a.price));
-        else if (state.sort === 'price') list.sort((a, b) => a.price - b.price);
+        if (state.sort === 'savings') list.sort((a, b) => pctOff(b.original_value, b.price) - pctOff(a.original_value, a.price));
+        else if (state.sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+        else if (state.sort === 'price_desc') list.sort((a, b) => b.price - a.price);
         else list.sort((a, b) => a.expiry_date.localeCompare(b.expiry_date));
 
         $('#grid').innerHTML = list.map(productCard).join('');
         $('#grid').style.display = list.length ? '' : 'none';
         $('#empty').hidden = list.length !== 0;
-        $('#count').textContent = list.length + (list.length === 1 ? ' item' : ' items');
+        $('#count').textContent = 'Showing ' + list.length + ' snack' + (list.length === 1 ? '' : 's') + ' available for counter pickup';
         $('#clearBtn').hidden = !(state.q || state.grade || state.cat || state.store);
         syncUrl();
     }
 
     let t;
-    search.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { state.q = search.value; render(); }, 150); });
+    search.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { state.q = search.value; syncTiles(); render(); }, 150); });
     storeSel.addEventListener('change', () => { state.store = storeSel.value; render(); });
     sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
 
@@ -158,6 +232,7 @@
         state.q = state.grade = state.cat = state.store = '';
         search.value = ''; storeSel.value = '';
         document.querySelectorAll('.chips .chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.v === ''));
+        syncTiles();
         render();
     }
     $('#clearBtn').addEventListener('click', clearAll);

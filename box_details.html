@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Product — NomReNom</title>
+    <title>Snack Details &amp; Inspection – NomReNom</title>
     <meta name="description" content="Near-expiry and imperfect-pack snack deal from a NomReNom partner store in Bình Thạnh.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .pdp { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: start; padding: 8px 0 24px; }
         .pdp-media { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--surface-2); aspect-ratio: 1 / 1; }
@@ -30,11 +30,33 @@
         .meta { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink-2); }
         .meta + .meta { margin-top: 6px; }
         .meta svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: var(--ink-3); }
+        .photo-notes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .side-card { margin-top: 16px; padding: 18px; }
+        .side-card h2 { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; margin-bottom: 12px; }
+        .side-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: 14px; }
+        .side-card dt { color: var(--ink-3); }
+        .side-card dd { margin: 0; font-weight: 500; }
+        .safety { margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--brand-soft); border: 1px solid #BDE9D3; font-size: 13px; color: var(--ink-2); }
+        .safety strong { color: var(--brand-ink); }
+        .guarantee-box { margin: 18px 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
+        .guarantee-box h2 { font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 10px; }
+        .guarantee-box ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+        .guarantee-box strong { color: var(--ink); font-weight: 500; }
+        .about h2 { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; margin-bottom: 6px; }
+        .buy-form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+        .buy-form .hint { margin-top: 6px; }
+        .res-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0; padding: 12px 14px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); }
+        .res-total span { display: block; font-size: 14px; font-weight: 500; }
+        .res-total small { font-size: 12px; color: var(--ink-3); }
+        .res-total b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .review { padding: 18px; }
+        .review blockquote { margin: 10px 0; color: var(--ink-2); font-size: 14px; }
+        .review footer { font-size: 12px; color: var(--ink-3); }
         .mobile-buy { display: none; }
         @media (max-width: 860px) {
             .pdp { grid-template-columns: 1fr; gap: 20px; }
             .pdp-media { aspect-ratio: 4 / 3; margin: 0 calc(var(--gutter) * -1); border-radius: 0; }
-            .buy-row .btn-primary { display: none; }
+            .buy-row [data-action="add"] { display: none; }
             .mobile-buy {
                 display: flex; position: fixed; left: 0; right: 0; z-index: 45;
                 bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
@@ -53,75 +75,100 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
-    const { DATA, esc, vnd, pctOff, icon, $, qs, snack, store, cart, productCard, conditionTag, daysUntil, shortStore } = NRN;
+    const { DATA, esc, vnd, pctOff, icon, $, qs, snack, store, cart, conditionTag } = NRN;
     const view = $('#view');
     const s = snack(qs('id'));
 
     if (!s) {
-        document.title = 'Not found — NomReNom';
         view.innerHTML = '<div class="empty" style="padding:72px 20px"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
-            '<h3>This deal isn\'t available</h3><p>It may have sold out or the link is wrong.</p>' +
-            '<a class="btn btn-primary" href="boxes.html">Browse all deals</a></div>';
+            '<h3>No snacks found</h3>' +
+            '<a class="btn btn-primary" href="boxes.html">Snacks Marketplace</a></div>';
         return;
     }
 
-    document.title = s.name + ' — NomReNom';
+    document.title = s.name + ' – NomReNom';
     const st = store(s.bakery_id) || {};
     const off = pctOff(s.original_value, s.price);
-    const days = daysUntil(s.expiry_date);
-    const dateLabel = new Date(s.expiry_date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    const daysLabel = days > 1 ? days + ' days left' : days === 1 ? '1 day left' : days === 0 ? 'Last day' : 'Date passed';
+    const dateLabel = new Date(s.expiry_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const inBag = (cart.items().find((i) => i.id === s.id) || {}).qty || 0;
     const maxAdd = Math.max(0, s.available_qty - inBag);
+    const slots = DATA.pickupSlots.filter((x) => x.bakery_id === s.bakery_id);
+    const stars = (n) => '<span class="stars" aria-label="' + n + ' out of 5">' + icon('star').repeat(n) + '</span>';
 
     view.innerHTML =
-        '<nav class="crumbs" aria-label="Breadcrumb" style="padding-top:20px"><a href="boxes.html">Shop</a><span>/</span><a href="boxes.html?cat=' + s.category_id + '">' + esc(s.category_name) + '</a></nav>' +
+        '<nav class="crumbs" aria-label="Breadcrumb" style="padding-top:20px"><a href="index.html">Home</a><span>/</span><a href="boxes.html">Snacks Marketplace</a><span>/</span><span>' + esc(s.name) + '</span></nav>' +
         '<section class="pdp">' +
-            '<div class="pdp-media"><img src="' + esc(s.image_url) + '" alt="' + esc(s.name) + ', photographed as sold">' +
-                (off ? '<span class="tag tag-deal">−' + off + '%</span>' : '') + '</div>' +
             '<div>' +
-                conditionTag(s.condition_grade, s.condition_label) +
-                '<h1>' + esc(s.name) + '</h1>' +
-                '<div class="product-store">' + icon('pin') + '<span>' + esc(shortStore(s.store_name)) + '</span></div>' +
-                '<div class="pdp-price"><span class="price">' + vnd(s.price) + '</span><span class="price-was">' + vnd(s.original_value) + '</span>' +
-                    (off ? '<span class="save">You save ' + vnd(s.original_value - s.price) + '</span>' : '') + '</div>' +
-                '<div class="facts">' +
-                    '<span class="tag tag-neutral">Best before ' + esc(dateLabel) + ' · ' + esc(daysLabel) + '</span>' +
-                    '<span class="tag ' + (s.available_qty <= 5 ? 'tag-deal' : 'tag-neutral') + '">' + s.available_qty + ' in stock</span>' +
+                '<div class="pdp-media"><img src="' + esc(s.image_url) + '" alt="' + esc(s.name) + '">' +
+                    '<span class="tag tag-deal">-' + off + '% OFF</span></div>' +
+                '<div class="photo-notes"><span class="tag tag-neutral">Real Photo of Actual Stock Item</span><span class="tag tag-ok">Factory Sealed Inside</span></div>' +
+                '<div class="card side-card">' +
+                    '<h2>Condition &amp; Defect Notes</h2>' +
+                    '<dl><dt>Condition Grade:</dt><dd>' + esc(s.condition_label) + '</dd><dt>Printed Expiry Date:</dt><dd>' + esc(dateLabel) + '</dd></dl>' +
+                    '<p class="muted" style="font-size:14px">' + esc(s.defect_notes) + '</p>' +
+                    '<div class="safety"><strong>Food Safety Rule:</strong> All items have at least 7 days before printed expiry date and have intact inner food protection seals.</div>' +
                 '</div>' +
-                '<div class="defect"><h2>What\'s wrong with it</h2><p>' + esc(s.defect_notes) + '</p></div>' +
-                '<p class="muted">' + esc(s.description) + '</p>' +
-                '<div class="buy-row">' +
-                    '<div class="qty" role="group" aria-label="Quantity">' +
-                        '<button type="button" data-step="-1" aria-label="Decrease quantity">' + icon('minus') + '</button>' +
-                        '<output id="qty" aria-live="polite">1</output>' +
-                        '<button type="button" data-step="1" aria-label="Increase quantity">' + icon('plus') + '</button>' +
-                    '</div>' +
-                    '<button class="btn btn-primary btn-lg" type="button" data-action="add">Add to bag</button>' +
-                    '<button class="btn btn-secondary btn-lg" type="button" data-action="reserve">Reserve now</button>' +
-                '</div>' +
-                '<p class="subtle" id="bagNote"' + (inBag ? '' : ' hidden') + '>' + inBag + ' already in your bag.</p>' +
-                '<div class="card pickup" style="margin-top:18px">' +
-                    '<h2>Pickup at ' + esc(shortStore(st.name || s.store_name)) + '</h2>' +
+                '<div class="card side-card">' +
+                    '<h2>Counter Pickup Location</h2>' +
+                    '<p style="font-weight:500;margin-bottom:6px">' + esc(st.name || s.store_name) + '</p>' +
                     '<div class="meta">' + icon('pin') + '<span>' + esc(st.address || s.store_address) + '</span></div>' +
-                    (st.opening_time ? '<div class="meta">' + icon('clock') + '<span>Open daily ' + esc(st.opening_time) + '–' + esc(st.closing_time) + '</span></div>' : '') +
+                    (st.opening_time ? '<div class="meta">' + icon('clock') + '<span>Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span></div>' : '') +
                     '<div class="meta">' + icon('phone') + '<span>' + esc(st.phone || s.store_phone) + '</span></div>' +
-                    '<p class="subtle" style="margin-top:10px">Check the item at the counter. If it doesn\'t match the photo, you don\'t pay.</p>' +
+                '</div>' +
+            '</div>' +
+            '<div>' +
+                '<div class="facts" style="margin-top:0">' + conditionTag(s.condition_grade, s.condition_label) +
+                    '<span class="tag tag-neutral">100% Store Counter Pickup</span>' +
+                    '<span class="tag tag-ok">' + s.available_qty + ' in stock</span></div>' +
+                '<h1>' + esc(s.name) + '</h1>' +
+                '<div class="pdp-price"><span class="price">' + vnd(s.price) + '</span><span class="price-was">' + vnd(s.original_value) + '</span>' +
+                    '<span class="save">Save ' + off + '%</span></div>' +
+                '<div class="guarantee-box"><h2>Our Check &amp; Refund Guarantee: No Risk!</h2><ol>' +
+                    '<li><strong>Reserve &amp; Pay:</strong> Pay via VietQR and receive your 6-digit pickup code.</li>' +
+                    '<li><strong>Inspect at Store:</strong> Show your code at the store counter and inspect the snack.</li>' +
+                    '<li><strong>Doesn\'t match photo?</strong> If it doesn\'t match the photo shown, tap <em>"Refuse at Counter"</em> on your phone for an instant refund.</li>' +
+                    '<li><strong>Happy?</strong> Take your rescued snack home and enjoy the savings!</li>' +
+                '</ol></div>' +
+                '<div class="about"><h2>About This Snack</h2><p class="muted">' + esc(s.description) + '</p></div>' +
+                '<div class="buy-form">' +
+                    '<div class="field"><label for="slotSel">Select Counter Pickup Window:</label><select class="select" id="slotSel">' +
+                        slots.map((x) => '<option value="' + x.id + '">' + esc(x.date) + ' (' + esc(x.timeRange) + ') — ' + x.spots + ' pickup spots available</option>').join('') +
+                    '</select></div>' +
+                    '<div class="field"><span class="label">Quantity:</span>' +
+                        '<div class="qty" role="group" aria-label="Quantity" style="align-self:flex-start">' +
+                            '<button type="button" data-step="-1" aria-label="Decrease quantity">' + icon('minus') + '</button>' +
+                            '<output id="qty" aria-live="polite">1</output>' +
+                            '<button type="button" data-step="1" aria-label="Increase quantity">' + icon('plus') + '</button>' +
+                        '</div>' +
+                        '<span class="hint">Maximum available packs per order to keep deals fair for all students.</span></div>' +
+                    '<div class="res-total"><div><span>Reservation Total:</span><small>Pay via VietQR at Checkout</small></div><b id="resTotal">' + vnd(s.price) + '</b></div>' +
+                    '<div class="buy-row" style="margin:0">' +
+                        '<button class="btn btn-primary btn-lg" type="button" data-action="reserve">Reserve &amp; Pay by VietQR (Buy Now)</button>' +
+                        '<button class="btn btn-secondary btn-lg" type="button" data-action="add">Add to Cart</button>' +
+                    '</div>' +
+                    '<p class="subtle" id="bagNote" style="margin-top:10px"' + (inBag ? '' : ' hidden') + '>' + inBag + ' in cart</p>' +
                 '</div>' +
             '</div>' +
         '</section>' +
-        '<section class="section" id="related" style="padding-top:24px"></section>' +
+        '<section class="section" style="padding-top:24px">' +
+            '<div class="section-head"><h2>Student Pickup Reviews &amp; Ratings</h2></div>' +
+            '<div class="grid grid-3">' + DATA.reviews.map((r) =>
+                '<article class="card review">' + stars(r.rating) +
+                '<blockquote>"' + esc(r.comment) + '"</blockquote>' +
+                '<footer><b style="color:var(--ink);font-weight:500">' + esc(r.customer_name) + '</b><br>Verified Counter Inspection (' + esc(r.date) + ')</footer></article>'
+            ).join('') + '</div>' +
+        '</section>' +
         '<div class="mobile-buy"><div><div class="price">' + vnd(s.price) + '</div><div class="price-was">' + vnd(s.original_value) + '</div></div>' +
-            '<button class="btn btn-primary" type="button" data-action="add">Add to bag</button></div>';
+            '<button class="btn btn-primary" type="button" data-action="add">Add to Cart</button></div>';
 
     let qty = 1;
     const out = $('#qty');
-    const setQty = (n) => { qty = Math.max(1, Math.min(n, Math.max(1, maxAdd))); out.textContent = qty; };
+    const setQty = (n) => { qty = Math.max(1, Math.min(n, Math.max(1, maxAdd))); out.textContent = qty; $('#resTotal').textContent = vnd(s.price * qty); };
     view.addEventListener('click', (e) => {
         const step = e.target.closest('[data-step]');
         if (step) { setQty(qty + Number(step.dataset.step)); return; }
@@ -129,23 +176,16 @@
         if (!act) return;
         const have = (cart.items().find((i) => i.id === s.id) || {}).qty || 0;
         if (have >= s.available_qty) {
-            if (act.dataset.action === 'reserve') { location.href = 'checkout.html'; return; }
-            NRN.toast('Stock limit reached', 'You already have all ' + s.available_qty + ' in your bag.', { href: 'cart.html', label: 'View bag' });
+            if (act.dataset.action === 'reserve') { location.href = 'checkout.html?slot=' + $('#slotSel').value; return; }
+            NRN.toast('Maximum available packs per order', s.available_qty + ' in stock', { href: 'cart.html', label: 'View Cart' });
             return;
         }
         cart.add(s.id, qty);
-        if (act.dataset.action === 'reserve') { location.href = 'checkout.html'; return; }
+        if (act.dataset.action === 'reserve') { location.href = 'checkout.html?slot=' + $('#slotSel').value; return; }
         const now = (cart.items().find((i) => i.id === s.id) || {}).qty || 0;
-        const note = $('#bagNote'); note.hidden = false; note.textContent = now + ' in your bag.';
+        const note = $('#bagNote'); note.hidden = false; note.textContent = now + ' in cart';
     });
 
-    const related = DATA.snacks.filter((x) => x.id !== s.id && x.category_id === s.category_id)
-        .concat(DATA.snacks.filter((x) => x.id !== s.id && x.category_id !== s.category_id && x.bakery_id === s.bakery_id))
-        .slice(0, 4);
-    if (related.length) {
-        $('#related').innerHTML = '<div class="section-head"><div><h2>You might also like</h2></div><a class="link" href="boxes.html">See all</a></div>' +
-            '<div class="products">' + related.map(productCard).join('') + '</div>';
-    }
 })();
 </script>
 </body>

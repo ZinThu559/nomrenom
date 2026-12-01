@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Orders — NomReNom</title>
+    <title>Track Counter Pickup &amp; Inspection – NomReNom</title>
     <meta name="description" content="Find your NomReNom pickup code and order status.">
     <meta name="theme-color" content="#FCFCFC">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <link rel="stylesheet" href="assets/css/app.css?v=8">
     <style>
         .pass { overflow: hidden; }
         .pass-top { background: var(--brand); color: #fff; padding: 26px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
@@ -26,6 +26,22 @@
         .order-row:last-child { border-bottom: 0; }
         .order-row strong { display: block; font-size: 14px; }
         .order-row span { font-size: 13px; color: var(--ink-3); }
+        .pass-badge { display: inline-flex; height: 24px; align-items: center; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.25); margin-top: 8px; }
+        .pass-sub { font-size: 13px; color: rgba(255,255,255,.78); margin-top: 6px; }
+        .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+        .timeline li { padding-top: 12px; border-top: 3px solid var(--line); font-size: 13px; color: var(--ink-3); }
+        .timeline li strong { display: block; font-weight: 500; color: inherit; }
+        .timeline li.done { border-top-color: var(--brand); color: var(--ink); }
+        .timeline li.bad { border-top-color: var(--danger); color: var(--danger); }
+        .decision { padding: 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg); margin-bottom: 20px; }
+        .decision h2, .pass h3 { font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 8px; }
+        .decision p { font-size: 14px; color: var(--ink-2); }
+        .decision .row { margin-top: 14px; flex-wrap: wrap; }
+        .refund-note { padding: 14px 16px; border-radius: var(--r); background: var(--danger-soft); border: 1px solid #F6C9CB; color: var(--danger); font-size: 14px; margin-bottom: 20px; }
+        .refund-note strong { display: block; margin-bottom: 4px; }
+        .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+        .lookup-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; }
+        @media (max-width: 640px) { .lookup-row { grid-template-columns: 1fr; } }
         @media (max-width: 600px) { .pass-top, .pass-body { padding: 20px; } .pass-tear { margin: 0 20px; } .pass-top img { width: 64px; } }
     </style>
 </head>
@@ -34,31 +50,33 @@
 <main id="main">
     <div class="container container-narrow">
         <header class="page-head">
-            <h1 id="heading">Your orders</h1>
-            <p id="lede">Show your pickup code at the counter. Look up an order with its code and the email you used.</p>
+            <h1>Store Pickup Pass</h1>
         </header>
-        <div id="pass"></div>
 
-        <section class="card card-pad" style="margin-top:20px" aria-labelledby="lookupTitle">
-            <h2 id="lookupTitle" style="font-family:var(--font);font-size:17px;letter-spacing:0;margin-bottom:14px">Find an order</h2>
-            <form id="lookup" class="form-grid" novalidate>
-                <div class="field"><label for="code">Pickup code</label><input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NRN-…" maxlength="40"></div>
-                <div class="field"><label for="email">Email used to order</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
-                <div class="span-2"><div class="alert" id="lookupAlert" hidden style="margin-bottom:12px"></div><button class="btn btn-dark" type="submit">Find order</button></div>
+        <section class="card card-pad" style="margin-bottom:20px">
+            <form id="lookup" class="lookup-row" novalidate>
+                <label class="sr-only" for="code">Enter order code (NRN-YYYYMMDD-XXXX)...</label>
+                <input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter order code (NRN-YYYYMMDD-XXXX)..." maxlength="40">
+                <label class="sr-only" for="email">Email (for pickup ticket &amp; refund receipt):</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@student.edu.vn">
+                <button class="btn btn-dark" type="submit">Track Order</button>
             </form>
+            <div class="alert" id="lookupAlert" hidden style="margin-top:12px"></div>
         </section>
 
+        <div id="pass"></div>
+
         <section class="card card-pad" id="recent" style="margin-top:20px" hidden aria-labelledby="recentTitle">
-            <h2 id="recentTitle" style="font-family:var(--font);font-size:17px;letter-spacing:0;margin-bottom:4px">Recent on this device</h2>
+            <h2 id="recentTitle" style="font-family:var(--font);font-size:17px;letter-spacing:0;margin-bottom:4px">Track Pickups</h2>
             <div id="recentList"></div>
         </section>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/data.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders } = NRN;
@@ -71,14 +89,15 @@
         if (clean.length !== l.length) localStorage.setItem(k, JSON.stringify(clean));
     } catch (e) { /* ignore */ }
 
-    const STEPS = ['Reserved', 'Ready for pickup', 'Collected'];
-    function stepIndex(status) {
-        const s = String(status || '').toLowerCase();
-        if (/collect|complete|picked/.test(s)) return 2;
-        if (/ready|inspect/.test(s)) return 1;
-        return 0;
-    }
     const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+    const KEY = 'nomrenom_reservations_v1';
+    function setLocalStatus(code, status, notes) {
+        try {
+            const l = JSON.parse(localStorage.getItem(KEY) || '[]');
+            const o = l.find((x) => x.code === code);
+            if (o) { o.status = status; o.inspectionNotes = notes || ''; o.updatedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(l)); }
+        } catch (e) { /* ignore */ }
+    }
 
     function fromRow(r) {
         const st = DATA.stores.find((s) => s.id === Number(r.bakery_id)) || DATA.stores.find((s) => s.name === r.store_name) || {};
@@ -99,29 +118,69 @@
         };
     }
 
+    function showNotFound() {
+        $('#pass').innerHTML = '<div class="card empty"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
+            '<h3>Order Code Not Found</h3><p>We couldn\'t find a reservation with that code. Check your email receipt.</p>' +
+            '<a class="btn btn-primary" href="boxes.html">Browse Snacks Marketplace</a></div>';
+    }
+
     function showPass(o, isNew) {
-        const step = stepIndex(o.status);
-        $('#heading').textContent = isNew ? 'You\'re all set' : 'Pickup pass';
-        $('#lede').textContent = isNew ? 'Your items are held at the store. Show this code at the counter during your slot.' : 'Show this code at the counter.';
-        $('#pass').innerHTML = '<article class="card pass" aria-label="Pickup pass">' +
-            '<div class="pass-top"><div style="min-width:0"><div class="label">Pickup code</div><div class="pass-code">' + esc(o.code) + '</div></div>' +
-                '<img src="assets/img/' + (isNew ? 'nommy-happy' : 'nommy') + '.svg" alt="" width="84" height="84"></div>' +
+        const refunded = o.status === 'Refunded';
+        const done = o.status === 'Picked Up';
+        const badge = refunded ? '100% Refunded' : done ? 'Picked Up & Completed' : 'Ready for Inspection';
+        const pay = o.paymentMethod || 'VietQR';
+        $('#pass').innerHTML = '<article class="card pass" aria-label="Pickup Verification Pass">' +
+            '<div class="pass-top"><div style="min-width:0">' +
+                '<div class="label">Pickup Verification Pass</div>' +
+                '<div class="pass-code">' + esc(o.code) + '</div>' +
+                '<div class="pass-sub">Show this 6-digit code to store cashier</div>' +
+                '<span class="pass-badge">' + esc(badge) + '</span>' +
+            '</div>' +
+                '<img src="assets/img/' + (isNew || done ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="84" height="84"></div>' +
             '<div class="pass-body">' +
-                '<ol class="status" style="padding:0">' + STEPS.map((s, i) => '<li class="' + (i <= step ? 'done' : '') + '">' + s + '</li>').join('') + '</ol>' +
-                '<dl class="kv">' +
-                    '<dt>Store</dt><dd>' + esc(o.storeName) + (o.storeAddress ? '<div class="subtle" style="font-weight:400">' + esc(o.storeAddress) + '</div>' : '') + '</dd>' +
-                    '<dt>Slot</dt><dd>' + esc(o.slot || '—') + '</dd>' +
-                    '<dt>Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
-                    '<dt>Payment</dt><dd>' + esc(o.paymentMethod || 'Pay at counter') + '</dd>' +
-                '</dl>' +
+                '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' • Zero Shipping</p>' +
+                '<ol class="timeline">' +
+                    '<li class="done"><strong>1. Reserved</strong>' + esc(pay) + '</li>' +
+                    '<li class="' + (done || refunded ? 'done' : '') + '"><strong>2. At Counter</strong>Inspect Package</li>' +
+                    (refunded ? '<li class="bad"><strong>3. Refunded</strong></li>' : '<li class="' + (done ? 'done' : '') + '"><strong>3. Completed</strong>Take Home</li>') +
+                '</ol>' +
+                (!done && !refunded ? '<div class="decision"><h2>Counter Inspection Decision:</h2>' +
+                    '<p>Check your snack package at the counter. If the product condition matches the listed photos, click <b>"Confirm &amp; Take Home"</b>. If it looks worse or different than photographed, click <b>"Refuse at Counter"</b> for an immediate automatic 100% refund!</p>' +
+                    '<div class="row"><button class="btn btn-primary" type="button" id="btnConfirm">Confirm &amp; Take Home</button>' +
+                    '<button class="btn btn-secondary" type="button" id="btnRefuse" style="color:var(--danger)">Refuse at Counter (Instant Refund)</button></div></div>' : '') +
+                (refunded ? '<div class="refund-note"><strong>Refuse at Counter (Instant Refund)</strong>Show this pass to the store cashier to complete your refund. No money lost!</div>' : '') +
+                '<div class="pass-section"><h3>Store Counter Location</h3>' +
+                    '<p style="font-weight:500">' + esc(o.storeName) + '</p>' +
+                    (o.storeAddress ? '<p class="subtle">' + esc(o.storeAddress) + '</p>' : '') +
+                    '<p style="margin-top:8px;font-size:14px"><span class="subtle">Pickup Window:</span> <b style="font-weight:500">' + esc(o.slot || '—') + '</b></p>' +
+                '</div>' +
             '</div>' +
             '<div class="pass-tear"></div>' +
             '<div class="pass-body">' +
-                (o.items || []).map((i) => '<div class="summary-row"><span>' + esc(i.qty) + ' × ' + esc(i.name) + '</span><span>' + vnd((Number(i.price) || 0) * (Number(i.qty) || 0)) + '</span></div>').join('') +
-                '<div class="summary-row total"><span>Pay at pickup</span><span>' + vnd(o.total) + '</span></div>' +
+                '<h3>Snacks in This Pass</h3>' +
+                (o.items || []).map((i) => '<div class="summary-row"><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + esc(i.qty) + '</small></span><span>' + vnd(i.subtotal || (Number(i.price) || 0) * (Number(i.qty) || 0)) + '</span></div>').join('') +
+                '<dl class="kv" style="margin-top:16px">' +
+                    '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
+                    '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
+                    '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
+                '</dl>' +
+                '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
         '</article>' +
-        (isNew ? '<div class="row" style="margin-top:16px;flex-wrap:wrap"><a class="btn btn-primary" href="boxes.html">Keep shopping</a><a class="btn btn-ghost" href="how_it_works.html">What happens at pickup</a></div>' : '');
+        '<div class="row" style="margin-top:16px;flex-wrap:wrap"><a class="btn btn-primary" href="boxes.html">Rescue More Snacks</a></div>';
+
+        const c = $('#btnConfirm');
+        if (c) c.addEventListener('click', () => {
+            if (confirm('Did you inspect your snack at the counter and confirm it matches the listing photo?')) {
+                setLocalStatus(o.code, 'Picked Up'); o.status = 'Picked Up'; showPass(o, false); renderRecent();
+                alert('Inspection confirmed! Enjoy your delicious rescued snack');
+            }
+        });
+        const r = $('#btnRefuse');
+        if (r) r.addEventListener('click', () => {
+            const reason = prompt('Please specify why the snack did not match the photo (damaged packaging, opened seal, or wrong item):', 'Packaging had tears not visible in photos');
+            if (reason) { setLocalStatus(o.code, 'Refunded', reason); o.status = 'Refunded'; showPass(o, false); renderRecent(); }
+        });
     }
 
     function renderRecent() {
@@ -137,7 +196,10 @@
     if (code) {
         const o = orders.find(code);
         if (o) showPass(o, qs('new') === '1');
-        else $('#code').value = code;
+        else { $('#code').value = code; showNotFound(); }
+    } else {
+        const latest = orders.all()[0];
+        if (latest) showPass(latest, false);
     }
     renderRecent();
 
@@ -148,7 +210,7 @@
         alertEl.hidden = true;
         const c = form.code.value.trim().toUpperCase();
         const em = form.email.value.trim().toLowerCase();
-        if (!c || !form.email.checkValidity() || !em) { NRN.showAlert(alertEl, 'error', 'Enter your pickup code and the email you ordered with.'); return; }
+        if (!c || !form.email.checkValidity() || !em) { form.reportValidity(); return; }
 
         const local = orders.find(c);
         if (local && String(local.email || '').toLowerCase() === em) {
@@ -156,7 +218,7 @@
             showPass(local, false); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
         }
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Searching');
+        NRN.busy(btn, true, 'Track Order');
         const r = await NRNApi.db.rpc('get_reservation', { p_code: c, p_email: em });
         NRN.busy(btn, false);
         if (r.ok && Array.isArray(r.data) && r.data.length) {
@@ -169,7 +231,8 @@
         } else if (r.status === 0) {
             NRN.showAlert(alertEl, 'error', 'Network error. Check your connection and try again.');
         } else {
-            NRN.showAlert(alertEl, 'error', 'No order found with that code and email. Check both and try again.');
+            history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(c));
+            showNotFound();
         }
     });
 })();

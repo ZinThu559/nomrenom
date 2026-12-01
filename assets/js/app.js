@@ -312,7 +312,7 @@
     // Interactive mascot (upgrades every <img src="assets/img/nommy.svg">).
     if (!redirecting) {
         const ns = document.createElement('script');
-        ns.src = 'assets/js/nommy.js?v=1';
+        ns.src = 'assets/js/nommy.js?v=2';
         ns.defer = true;
         document.head.appendChild(ns);
     }

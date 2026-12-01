@@ -113,8 +113,18 @@
                 setTimeout(() => c.remove(), 1100);
             }
         }
-        wrap.addEventListener('click', delight);
-        wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); delight(); } });
+        // Ambient loop: the happy moment plays every 3s while Nommy is on screen.
+        // Paused when off-screen, when the tab is hidden, or right after a click.
+        let visible = false, lastDelight = 0;
+        const runDelight = () => { lastDelight = Date.now(); delight(); };
+        if (!reduce) {
+            new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.4 }).observe(wrap);
+            setInterval(() => {
+                if (visible && !document.hidden && Date.now() - lastDelight >= 2900) runDelight();
+            }, 3000);
+        }
+        wrap.addEventListener('click', runDelight);
+        wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runDelight(); } });
     }
 
     function init() { document.querySelectorAll('img[src*="assets/img/nommy.svg"]').forEach(mount); }

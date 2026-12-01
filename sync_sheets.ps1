@@ -39,8 +39,9 @@ try {
             $payMethod = if ($o.payment_method) { $o.payment_method } else { "VietQR" }
             $status = if ($o.reservation_status) { $o.reservation_status } else { "Ready for Inspection" }
             $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
+            $payStatus = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
 
-            $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date"
+            $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date,$payStatus"
             gsheets mutate append $sheetId "Orders" $row | Out-Null
             Write-Host "  -> Appended Order: $code ($name, $total VND)" -ForegroundColor Green
         }

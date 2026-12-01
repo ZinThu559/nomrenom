@@ -193,7 +193,7 @@
             ['Join Waitlist (50% Off)', 'index.html#waitlist'],
             ['Inspect at Counter • Zero Shipping • Full Money-Back Guarantee', 'how_it_works.html#refunds']
         ];
-        const run = msgs.map((m) => '<a href="' + m[1] + '">' + m[0] + '</a><span class="dot" aria-hidden="true"></span>').join('');
+        const run = msgs.map((m) => '<a href="' + m[1] + '">' + m[0] + '</a><svg class="sep" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg>').join('');
         return '<a class="skip-link" href="#main">Skip to content</a>' +
             '<div class="announce" role="region" aria-label="Announcements"><div class="announce-track"><div class="announce-run">' + run + '</div><div class="announce-run" aria-hidden="true">' + run.replace(/<a /g, '<a tabindex="-1" ') + '</div></div></div>' +
             '<header class="site-header"><div class="container">' +
@@ -246,7 +246,19 @@
         $$('[data-cart-count]').forEach((b) => { b.textContent = n > 99 ? '99+' : n; b.hidden = n === 0; });
     }
 
+    // Pages that need an account. Checkout must be signed in (like any real store);
+    // the database enforces the same rule via RLS, this just gives a clean redirect.
+    const AUTH_PAGES = ['checkout.html', 'checkout'];
+    function guard() {
+        if (!AUTH_PAGES.includes(page) || NRNApi.auth.current()) return false;
+        location.replace('login.html?next=' + encodeURIComponent('checkout.html'));
+        return true;
+    }
+
+    const redirecting = guard();
+
     function mountShell() {
+        if (redirecting) return;
         if (document.body.hasAttribute('data-no-shell')) return;
         const top = $('#app-header');
         if (top) top.outerHTML = header();
@@ -296,6 +308,14 @@
     }
 
     window.NRN = { DATA, esc, vnd, pctOff, qs, $, $$, icon, daysUntil, cart, orders, snack, store, toast, productCard, conditionTag, shortStore, busy, showAlert };
+
+    // Interactive mascot (upgrades every <img src="assets/img/nommy.svg">).
+    if (!redirecting) {
+        const ns = document.createElement('script');
+        ns.src = 'assets/js/nommy.js?v=1';
+        ns.defer = true;
+        document.head.appendChild(ns);
+    }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountShell);
     else mountShell();

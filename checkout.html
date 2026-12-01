@@ -6,9 +6,15 @@
     <title>Reserve &amp; VietQR Checkout – NomReNom</title>
     <meta name="description" content="Choose a pickup slot and reserve your snacks.">
     <meta name="theme-color" content="#FCFCFC">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
+        /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
+        main { animation-name: page-fade; }
+        @keyframes page-fade { from { opacity: 0; } }
         .co-section + .co-section { margin-top: 18px; }
         .co-section h2 { font-family: var(--font); font-size: 17px; letter-spacing: 0; margin-bottom: 4px; }
         .co-section > .subtle { display: block; margin-bottom: 16px; }
@@ -42,6 +48,25 @@
         .pay-note svg { width: 20px; height: 20px; color: var(--brand); flex-shrink: 0; margin-top: 1px; }
         .pay-note strong { display: block; font-size: 14px; }
         .pay-note span { font-size: 13px; color: var(--ink-2); }
+        .co-section h2 { display: flex; align-items: center; margin-bottom: 16px; font-size: 16px; font-weight: 600; }
+        .co-section h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); border: 1px solid #BDE9D3; color: var(--brand-ink); font-size: 12px; margin-right: 10px; }
+        .slot-label { margin-bottom: 8px; }
+        .notes-field { margin-top: 20px; }
+        .account-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: #FAFAFA; font-size: 14px; color: var(--ink-2); }
+        .account-box b { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+        .not-you { font-size: 13px; color: var(--ink-3); }
+        .link-btn { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 500; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+        .link-btn:hover { color: var(--brand-ink); }
+        .review-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+        .co-summary .free { color: var(--brand); font-weight: 500; }
+        .co-summary .summary-row span:last-child { text-align: right; }
+        .co-summary .total span:last-child { font-size: 20px; letter-spacing: -0.02em; }
+        .mini-item b { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .mini-item small { font-variant-numeric: tabular-nums; }
+        .co-alert { margin-top: 14px; }
+        .co-submit { margin-top: 16px; }
+        .choice:has(input:checked) .head strong { color: var(--brand-ink); }
+        @media (max-width: 960px) { .co-summary { position: static; } }
     </style>
 </head>
 <body>
@@ -58,9 +83,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, cart, store, orders } = NRN;
@@ -77,7 +102,9 @@
     const groups = {};
     items.forEach((i) => { (groups[i.bakery_id] = groups[i.bakery_id] || []).push(i); });
     const ids = Object.keys(groups);
+    // Checkout requires an account (app.js also redirects signed-out visitors).
     const user = NRNApi.auth.current();
+    if (!user) { location.replace('login.html?next=checkout.html'); return; }
     const t = cart.totals();
     // One pickup code per store, generated up front so it can be used as the transfer content.
     const codes = {};
@@ -98,7 +125,7 @@
         if (def < 0) def = slots.findIndex((s) => s.date === 'Today' && s.timeRange === '17:00 - 21:00');
         return '<div class="store-block">' +
             '<div class="store-line"><strong>' + esc(st.name) + '</strong><span>' + esc(st.address) + '</span></div>' +
-            '<p class="label" style="margin-bottom:8px">Select Pickup Time Window:</p>' +
+            '<p class="label slot-label">Select Pickup Time Window:</p>' +
             '<div class="slots" role="radiogroup" aria-label="Select Pickup Time Window: ' + esc(st.name) + '">' +
             slots.map((s, n) => {
                 const val = s.date + ' (' + s.timeRange + ')';
@@ -120,18 +147,19 @@
             '<section class="card card-pad co-section">' +
                 '<h2><span class="n">1</span>Store Counter Pickup Window</h2>' +
                 storeBlocks +
-                '<div class="field" style="margin-top:16px"><label for="notes">Special Instructions for Counter Staff (Optional):</label><input class="input" id="notes" name="notes" maxlength="300" placeholder="Pickup instructions or special requests (optional)"></div>' +
+                '<div class="field notes-field"><label for="notes">Special Instructions for Counter Staff (Optional):</label><input class="input" id="notes" name="notes" maxlength="300" placeholder="Pickup instructions or special requests (optional)"></div>' +
             '</section>' +
             '<section class="card card-pad co-section">' +
-                '<h2 style="margin-bottom:14px"><span class="n">2</span>Student Contact Information</h2>' +
+                '<h2><span class="n">2</span>Student Contact Information</h2>' +
                 '<div class="form-grid">' +
                     '<div class="field"><label for="name">Full Name:</label><input class="input" id="name" name="name" autocomplete="name" required maxlength="80" placeholder="Enter your full name" value="' + esc(user && user.name) + '"></div>' +
                     '<div class="field"><label for="phone">Phone (for SMS code):</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}" placeholder="0912345678" value="' + esc(user && user.phone) + '"></div>' +
-                    '<div class="field span-2"><label for="email">Email (for pickup ticket &amp; refund receipt):</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@student.edu.vn" value="' + esc(user && user.email) + '"></div>' +
+                    '<div class="field span-2"><span class="label">Email (for pickup ticket &amp; refund receipt):</span>' +
+                        '<div class="account-box"><span>Signed in as <b>' + esc(user.email) + '</b></span><span class="not-you">Not you? <button type="button" class="link-btn" data-signout>Log Out</button></span></div></div>' +
                 '</div>' +
             '</section>' +
             '<section class="card card-pad co-section">' +
-                '<h2 style="margin-bottom:14px"><span class="n">3</span>Payment Method</h2>' +
+                '<h2><span class="n">3</span>Payment Method</h2>' +
                 '<div class="pay-options" role="radiogroup" aria-label="Payment Method">' +
                 PAY.map((m, n) => '<label class="choice"><input type="radio" name="pay" value="' + m.v + '"' + (n === 0 ? ' checked' : '') + '><span class="dot"></span><div>' +
                     '<div class="head"><strong>' + esc(m.name) + '</strong>' + (m.rec ? '<span class="tag tag-ok rec">Recommended</span>' : '') + '</div>' +
@@ -148,16 +176,16 @@
                 '</div>' +
             '</section>' +
         '</div>' +
-        '<aside class="card card-pad sticky" aria-label="Order Review">' +
-            '<h2 style="font-size:20px;margin-bottom:8px">Order Review</h2>' +
+        '<aside class="card card-pad sticky co-summary" aria-label="Order Review">' +
+            '<h2 class="review-title">Order Review</h2>' +
             items.map((i) => '<div class="mini-item"><img src="' + esc(i.image_url) + '" alt=""><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + i.qty + '</small></span><b>' + vnd(i.price * i.qty) + '</b></div>').join('') +
             '<hr class="divider">' +
             '<div class="summary-row"><span>Subtotal</span><span>' + vnd(t.subtotal) + '</span></div>' +
-            '<div class="summary-row"><span>Store Pickup Fee</span><span style="color:var(--brand)">FREE (0 ₫)</span></div>' +
-            '<div class="summary-row"><span>Shipping Fee</span><span style="color:var(--brand)">0 ₫ (Counter Pickup)</span></div>' +
+            '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
+            '<div class="summary-row"><span>Shipping Fee</span><span class="free">0 ₫ (Counter Pickup)</span></div>' +
             '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
-            '<div class="alert" id="coAlert" hidden style="margin-top:14px"></div>' +
-            '<button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:16px">Confirm &amp; Get Pickup Code</button>' +
+            '<div class="alert co-alert" id="coAlert" hidden></div>' +
+            '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit">Confirm &amp; Get Pickup Code</button>' +
             '<div class="guarantee-note"><strong>Real Photo Inspection Guarantee:</strong> If the snack package at the counter differs from the listing photo, tap "Refuse at Counter" for an instant 100% refund.</div>' +
         '</aside>' +
     '</form>';
@@ -173,7 +201,7 @@
         e.preventDefault();
         if (!form.checkValidity()) {
             const bad = form.querySelector(':invalid');
-            NRN.showAlert(alertEl, 'error', 'Please enter your name, a valid phone number and email.');
+            NRN.showAlert(alertEl, 'error', 'Please enter your name and a valid phone number.');
             if (bad) bad.focus();
             return;
         }
@@ -183,13 +211,14 @@
         const contact = {
             name: form.name.value.trim(),
             phone: form.phone.value.replace(/\s+/g, ''),
-            email: form.email.value.trim().toLowerCase(),
+            email: String(user.email || '').trim().toLowerCase(), // must match the signed-in account (enforced by RLS)
             notes: form.notes.value.trim(),
             pay: (form.querySelector('input[name="pay"]:checked') || {}).value || 'VietQR'
         };
         const live = cart.items();
         const placed = [];
         let failed = 0;
+        let authFailed = false;
 
         for (const id of ids) {
             const st = store(id) || {};
@@ -214,7 +243,7 @@
                 reservation_status: 'Reserved',
                 special_instructions: contact.notes
             });
-            if (!r.ok) { failed++; continue; }
+            if (!r.ok) { failed++; if (r.status === 401 || r.status === 403) { authFailed = true; break; } continue; }
             orders.save({
                 code,
                 customerName: contact.name,
@@ -237,6 +266,12 @@
         NRN.busy(btn, false);
         if (!failed) {
             location.href = 'track.html?code=' + encodeURIComponent(placed[0]) + '&new=1';
+            return;
+        }
+        if (authFailed) {
+            alertEl.className = 'alert alert-error';
+            alertEl.innerHTML = '<span>Your session has expired. Please <a class="link" href="login.html?next=checkout.html">sign in again</a> to confirm your reservation — your cart is saved.</span>';
+            alertEl.hidden = false;
             return;
         }
         if (placed.length) {

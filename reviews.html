@@ -6,60 +6,95 @@
     <title>Student Reviews &amp; Ratings – NomReNom</title>
     <meta name="description" content="Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in Bình Thạnh.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
-        .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .stat { padding: 18px; }
-        .stat strong { display: block; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
-        .stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
-        .stat .stat-label { font-weight: 500; color: var(--ink); }
-        .stat .stat-label + span { margin-top: 2px; color: var(--ink-3); }
-        @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
-        .list-title { font-size: 18px; margin: 28px 0 12px; }
-        .review { padding: 18px 0; border-bottom: 1px solid var(--line); }
-        .review:last-child { border-bottom: 0; }
-        .review-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-        .review-head strong { font-size: 15px; }
-        .review p { margin-top: 8px; color: var(--ink-2); }
-        .review .about { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
-        .stars .off { color: var(--line-2); }
-        .verified { font-size: 12px; }
-        .rate { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; border: 0; padding: 0; margin: 0; }
-        .rate input { position: absolute; opacity: 0; pointer-events: none; }
-        .rate label { cursor: pointer; color: var(--line-2); padding: 2px; border-radius: 4px; }
-        .rate label svg { width: 28px; height: 28px; }
-        .rate input:checked ~ label, .rate label:hover, .rate label:hover ~ label { color: var(--amber); }
-        .rate input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 1px; }
-        .count { font-size: 12px; color: var(--ink-3); text-align: right; }
+        .rv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+        .rv-head .page-head { border: 0; margin: 0; padding-bottom: 0; }
+        .rv-head .btn { flex-shrink: 0; margin-bottom: 4px; }
+        @media (max-width: 760px) { .rv-head { flex-direction: column; align-items: stretch; } }
+
+        /* stats: one divided strip */
+        .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 28px 0 40px; }
+        .stat { padding: 20px 22px; }
+        .stat + .stat { border-left: 1px solid var(--line); }
+        .stat .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+        .stat strong { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 500; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+        .stat p { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+        .stat .stars svg { width: 14px; height: 14px; }
+        @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; margin: 20px 0 32px; } .stat { padding: 16px; } .stat strong { font-size: 22px; } .stat:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); } .stat:nth-child(2) { border-left: 0; } }
+
+        /* review wall */
+        .wall-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .wall-head h2 { font-size: 20px; font-weight: 500; }
+        .wall-head small { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+        .wall { columns: 3 300px; column-gap: 16px; }
+        .rcard { break-inside: avoid; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; transition: border-color .15s, box-shadow .2s; }
+        .rcard:hover { border-color: var(--line-2); box-shadow: var(--shadow-lg); }
+        .rcard .stars svg { width: 13px; height: 13px; }
+        .rcard blockquote { margin: 10px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+        .rcard footer { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .rcard .ini { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); flex-shrink: 0; }
+        .rcard .who { min-width: 0; flex: 1; }
+        .rcard .who strong { display: block; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rcard .who span { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rcard .verified { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .02em; color: var(--brand); }
+        .rcard .verified svg { width: 12px; height: 12px; }
+        .stars .off { color: #E2E2E2; }
+        .rv-skel { break-inside: avoid; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; background: var(--surface); }
+        .rv-skel span { height: 10px; }
+
+        /* write a review */
+        .write { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--line); }
+        .write h2 { font-size: 24px; font-weight: 500; }
+        .write .lead { color: var(--ink-2); margin-top: 8px; }
+        .write .card { padding: 24px; }
+        .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+        .seg label { position: relative; display: block; text-align: center; padding: 8px 6px; border-radius: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+        .seg input { position: absolute; opacity: 0; pointer-events: none; }
+        .seg label:has(input:checked) { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+        .seg label:has(input:focus-visible) { box-shadow: var(--ring); }
+        .seg small { display: block; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+        .count { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-align: right; }
+        @media (max-width: 860px) { .write { grid-template-columns: 1fr; gap: 20px; } }
+        @media (max-width: 420px) { .seg { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <div id="app-header"></div>
 <main id="main">
     <div class="container">
-        <header class="page-head">
-            <p class="eyebrow">Verified Feedback</p>
-            <h1 style="margin-top:8px">Student Pickup Reviews</h1>
-            <p>Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in Bình Thạnh.</p>
-        </header>
+        <div class="rv-head">
+            <header class="page-head">
+                <p class="eyebrow">Verified Feedback</p>
+                <h1 style="margin-top:8px">Student Pickup Reviews</h1>
+                <p>Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in Bình Thạnh.</p>
+            </header>
+            <a class="btn btn-secondary" href="#write">Leave a Review</a>
+        </div>
 
-        <div class="layout-aside" style="padding-bottom:40px">
+        <div class="stats">
+            <div class="stat"><span class="k">Rating</span><strong>4.9 / 5.0 <span id="summaryStars"></span></strong><p>Based on 128 student inspections</p></div>
+            <div class="stat"><span class="k">Photo Match Accuracy</span><strong>99.2%</strong><p>Snacks matching photos upfront</p></div>
+            <div class="stat"><span class="k">Shipping Incurred</span><strong>0 ₫</strong><p>Saved 100% on delivery courier fees</p></div>
+        </div>
+
+        <div class="wall-head">
+            <h2>Recent Counter Reviews</h2>
+            <small id="revCount"></small>
+        </div>
+        <div class="wall" id="reviewList" aria-live="polite"></div>
+
+        <section class="write" id="write" aria-labelledby="writeTitle">
             <div>
-                <div class="stats">
-                    <div class="card stat"><strong>4.9 / 5.0</strong><span>Based on 128 student inspections</span></div>
-                    <div class="card stat"><strong>99.2%</strong><span class="stat-label">Photo Match Accuracy</span><span>Snacks matching photos upfront</span></div>
-                    <div class="card stat"><strong>0 ₫</strong><span class="stat-label">Shipping Incurred</span><span>Saved 100% on delivery courier fees</span></div>
-                </div>
-                <h2 class="list-title">Recent Counter Reviews</h2>
-                <div class="card card-pad" style="padding-top:4px;padding-bottom:4px">
-                    <div id="reviewList" aria-live="polite"></div>
-                </div>
+                <h2 id="writeTitle">Leave a Review</h2>
+                <p class="lead">How was the packaging condition vs the photo? Did you save money?</p>
             </div>
-
-            <aside class="sticky">
-                <div class="card card-pad">
-                    <h2 style="font-size:20px;margin-bottom:16px">Leave a Review</h2>
-                    <form id="reviewForm" novalidate>
+            <div class="card">
+                <form id="reviewForm" novalidate>
+                    <div class="form-grid">
                         <div class="field">
                             <label for="revName">Your Name / University:</label>
                             <input class="input" id="revName" name="name" autocomplete="given-name" required maxlength="60" placeholder="Your name or university (optional)">
@@ -68,32 +103,34 @@
                             <label for="revSnack">Snack Item Rescued:</label>
                             <select class="select" id="revSnack" name="snack" required></select>
                         </div>
-                        <div class="field">
-                            <label for="revRating">Rating:</label>
-                            <select class="select" id="revRating" name="rating" required>
-                                <option value="5">(5/5) — Perfect match!</option>
-                                <option value="4">(4/5) — Great value</option>
-                                <option value="3">(3/5) — Acceptable</option>
-                            </select>
+                        <div class="field span-2">
+                            <span class="label" id="ratingLabel">Rating:</span>
+                            <div class="seg" role="radiogroup" aria-labelledby="ratingLabel">
+                                <label><input type="radio" name="rating" value="5" checked>Perfect match!<small>(5/5)</small></label>
+                                <label><input type="radio" name="rating" value="4">Great value<small>(4/5)</small></label>
+                                <label><input type="radio" name="rating" value="3">Acceptable<small>(3/5)</small></label>
+                            </div>
                         </div>
-                        <div class="field">
+                        <div class="field span-2">
                             <label for="revComment">Counter Inspection Feedback:</label>
                             <textarea class="textarea" id="revComment" name="comment" required maxlength="600" placeholder="How was the packaging condition vs the photo? Did you save money?"></textarea>
                             <span class="count" id="charCount">0 / 600</span>
                         </div>
-                        <div class="alert" id="revAlert" hidden role="status" style="margin-top:12px"></div>
-                        <button class="btn btn-primary btn-block" type="submit" style="margin-top:16px">Post Review</button>
-                    </form>
-                </div>
-            </aside>
-        </div>
+                    </div>
+                    <div class="alert" id="revAlert" hidden role="status" style="margin-top:12px"></div>
+                    <div class="row" style="justify-content:flex-end;margin-top:16px">
+                        <button class="btn btn-primary" type="submit">Post Review</button>
+                    </div>
+                </form>
+            </div>
+        </section>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { DATA, esc, icon, $ } = NRN;
@@ -122,16 +159,24 @@
         return { name, snack, rating, comment: String(r.comment || ''), when: relative(r.created_at) };
     }
 
+    const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     function render() {
         const total = reviews.length;
         $('#reviewList').innerHTML = total ? reviews.map((r) =>
-            '<article class="review">' +
-                '<div class="review-head"><div class="row" style="gap:8px;flex-wrap:wrap"><strong>' + esc(r.name) + '</strong><span class="tag tag-ok verified">Verified Counter Pickup</span></div>' + stars(r.rating) + '</div>' +
-                '<p>"' + esc(r.comment) + '"</p>' +
-                '<div class="about row-between">' + (r.snack ? '<span>' + esc(r.snack) + '</span>' : '<span></span>') + '<span>' + esc(r.when || 'Just now') + '</span></div>' +
+            '<article class="rcard">' +
+                stars(r.rating) +
+                '<blockquote>"' + esc(r.comment) + '"</blockquote>' +
+                '<span class="verified">' + CHECK + 'Verified Counter Pickup</span>' +
+                '<footer>' +
+                    '<span class="ini" aria-hidden="true">' + esc((r.name.trim()[0] || '?').toUpperCase()) + '</span>' +
+                    '<div class="who"><strong>' + esc(r.name) + '</strong><span>' + (r.snack ? esc(r.snack) + ' • ' : '') + esc(r.when || 'Just now') + '</span></div>' +
+                '</footer>' +
             '</article>').join('')
             : '<div class="empty"><img src="assets/img/nommy-empty.svg?v=5" alt=""><p>No reviews yet. Be the first to review!</p></div>';
+        $('#reviewList').style.columns = total ? '' : 'auto';
+        $('#revCount').textContent = total ? total + ' shown' : '';
     }
+    $('#summaryStars').innerHTML = stars(5);
 
     async function loadCloud() {
         const r = await NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=50');
@@ -153,7 +198,7 @@
         e.preventDefault();
         const name = form.name.value.trim();
         const snack = form.snack.value;
-        const rating = Number(form.rating.value || 5);
+        const rating = Number((form.querySelector('input[name=rating]:checked') || {}).value || 5);
         const comment = form.comment.value.trim();
         if (!name) { form.name.focus(); form.name.reportValidity(); return; }
         if (!comment) { form.comment.focus(); form.comment.reportValidity(); return; }
@@ -166,12 +211,14 @@
         reviews.unshift({ name, snack, rating, comment, when: 'Just now' });
         render();
         form.reset();
+        form.querySelector('input[name=rating][value="5"]').checked = true;
         $('#charCount').textContent = '0 / 600';
         NRN.showAlert(alertEl, 'success', 'Thank you! Your review has been saved to the database.');
     });
 
     render();
-    loadCloud();
+    $('#reviewList').insertAdjacentHTML('afterbegin', '<div class="rv-skel" id="rvSkel"><span class="skeleton" style="width:40%"></span><span class="skeleton"></span><span class="skeleton" style="width:80%"></span></div>');
+    loadCloud().finally(() => { const k = $('#rvSkel'); if (k) k.remove(); });
 })();
 </script>
 </body>

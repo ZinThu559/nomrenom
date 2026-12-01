@@ -6,7 +6,10 @@
     <title>Create Account – NomReNom</title>
     <meta name="description" content="Sign up with your real email to rescue delicious snacks at student-friendly prices.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
         .auth-mascot { width: 64px; height: 64px; margin-bottom: 16px; }
         .pw-toggle { height: 34px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font-size: 13px; font-weight: 600; color: var(--ink-2); }
@@ -17,8 +20,19 @@
         .done { text-align: center; }
         .done img { width: 96px; height: 96px; margin: 0 auto 18px; }
         .done h1 { margin-bottom: 8px; }
-            .pw-grid { margin-top: 14px; }
+        .pw-grid { margin-top: 16px; }
         .auth-card { max-width: 520px; }
+        #formView > h1, #formView > .muted { text-align: center; }
+        #formView > .auth-mascot { margin: 0 auto 16px; }
+        #formView > .muted { font-size: 14px; max-width: 400px; margin: 0 auto; }
+        .auth-card .card { padding: 24px; box-shadow: var(--shadow-lg); }
+        .auth-card .field + .field { margin-top: 16px; }
+        .pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); height: 32px; }
+        .input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: #F0A8AB; }
+        .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, .18); }
+        .check { padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+        .check[aria-invalid="true"] { border-color: #F0A8AB; }
+        .auth-foot { font-size: 13.5px; }
     </style>
 </head>
 <body>
@@ -93,9 +107,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { $, qs } = NRN;
@@ -121,6 +135,7 @@
 
     const form = $('#registerForm');
     const alertEl = $('#regAlert');
+    form.addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); const c = e.target.closest('.check'); if (c) c.removeAttribute('aria-invalid'); });
 
     function check() {
         if (!form.name.value.trim()) return [form.name, 'Enter your full name'];
@@ -136,7 +151,11 @@
         e.preventDefault();
         alertEl.hidden = true;
         const bad = check();
-        if (bad) { NRN.showAlert(alertEl, 'error', bad[1]); bad[0].focus(); return; }
+        form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+        if (bad) {
+            (bad[0].type === 'checkbox' ? bad[0].closest('.check') : bad[0]).setAttribute('aria-invalid', 'true');
+            NRN.showAlert(alertEl, 'error', bad[1]); bad[0].focus(); return;
+        }
         const btn = form.querySelector('button[type=submit]');
         NRN.busy(btn, true, 'Saving to Supabase Database...');
         const r = await NRNApi.auth.signUp({

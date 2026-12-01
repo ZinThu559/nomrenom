@@ -80,23 +80,31 @@ create policy users_admin_all on public.users
 revoke insert, update, delete on public.users from anon, authenticated;
 grant select on public.users to authenticated;
 
--- 3. reservations: anyone can place one, nobody can list them ------------------
+-- 3. reservations: signed-in customers place and read their OWN orders --------
+-- Checkout requires an account. Guests cannot insert, and nobody can list
+-- other people's orders.
 alter table public.reservations enable row level security;
 alter table public.reservations force row level security;
 drop policy if exists reservations_insert on public.reservations;
+drop policy if exists reservations_own_insert on public.reservations;
+drop policy if exists reservations_own_read on public.reservations;
 drop policy if exists reservations_admin_all on public.reservations;
-create policy reservations_insert on public.reservations
-  for insert to anon, authenticated
+create policy reservations_own_insert on public.reservations
+  for insert to authenticated
   with check (
-    reservation_status = 'Reserved'
+    lower(customer_email) = lower(auth.jwt() ->> 'email')
+    and reservation_status = 'Reserved'
     and coalesce(payment_status, 'Unpaid') = 'Unpaid'
     and total_amount >= 0
   );
+create policy reservations_own_read on public.reservations
+  for select to authenticated
+  using (lower(customer_email) = lower(auth.jwt() ->> 'email'));
 create policy reservations_admin_all on public.reservations
   for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
-revoke select, update, delete on public.reservations from anon;
-grant insert on public.reservations to anon, authenticated;
+revoke insert, select, update, delete on public.reservations from anon;
+grant insert, select on public.reservations to authenticated;
 
 -- Order lookup for track.html: needs the code AND the email used at checkout,
 -- returns one order, no enumeration.

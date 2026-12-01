@@ -6,8 +6,14 @@
     <title>Snacks Marketplace – NomReNom</title>
     <meta name="description" content="Browse near-expiry and imperfect-pack snacks from partner stores in Bình Thạnh. Reserve online, pick up at the counter.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=10">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
+        /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
+        main { animation-name: page-fade; }
+        @keyframes page-fade { from { opacity: 0; } }
         /* page header */
         .market-head { padding: 32px 0 20px; }
         .market-head h1 { font-size: clamp(26px, 3.4vw, 36px); }
@@ -163,9 +169,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=10"></script>
-<script src="assets/js/api.js?v=10"></script>
-<script src="assets/js/app.js?v=10"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { DATA, esc, $, $$, qs, productCard, pctOff, icon } = NRN;

@@ -6,14 +6,20 @@
     <title>Track Counter Pickup &amp; Inspection – NomReNom</title>
     <meta name="description" content="Find your NomReNom pickup code and order status.">
     <meta name="theme-color" content="#FCFCFC">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
+        /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
+        main { animation-name: page-fade; }
+        @keyframes page-fade { from { opacity: 0; } }
         .pass { overflow: hidden; }
-        .pass-top { background: var(--brand); color: #fff; padding: 26px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
+        .pass-top { background: var(--brand) radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 16px 16px; color: #fff; padding: 26px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
         .pass-top .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); }
-        .pass-code { font-family: var(--display); font-size: clamp(20px, 6.4vw, 40px); font-weight: 600; letter-spacing: .01em; margin-top: 4px; white-space: nowrap; }
-        .pass-top img { width: 84px; flex-shrink: 0; background: #F6F3EC; border-radius: 50%; padding: 8px; }
+        .pass-code { font-family: var(--mono); font-size: clamp(20px, 6vw, 36px); font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; margin-top: 4px; white-space: nowrap; }
+        .pass-top img, .pass-top .nommy-live { display: block; width: 76px; flex-shrink: 0; background: #fff; border-radius: 50%; padding: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
         .pass-body { padding: 22px 26px 26px; }
         .pass-tear { height: 0; border-top: 2px dashed var(--line-2); margin: 0 26px; position: relative; }
         .status { display: flex; gap: 0; margin: 4px 0 22px; }
@@ -21,7 +27,8 @@
         .status li::before { content: ''; position: absolute; top: 4px; left: 0; right: 0; height: 4px; background: var(--line); border-radius: 2px; margin-right: 4px; }
         .status li.done { color: var(--ink); font-weight: 600; }
         .status li.done::before { background: var(--brand); }
-        .kv { grid-template-columns: 110px 1fr; }
+        .kv { grid-template-columns: 140px 1fr; }
+        .kv dd { overflow-wrap: anywhere; }
         .order-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
         .order-row:last-child { border-bottom: 0; }
         .order-row strong { display: block; font-size: 14px; }
@@ -41,8 +48,14 @@
         .refund-note strong { display: block; margin-bottom: 4px; }
         .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
         .lookup-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; }
+        .lookup-card { margin-bottom: 20px; }
+        .lookup-alert { margin-top: 12px; }
+        .recent-card { margin-top: 20px; }
+        .recent-title { font-family: var(--font); font-size: 16px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+        .after-pass { display: flex; justify-content: center; margin-top: 16px; }
+        .pass { box-shadow: var(--shadow-lg); }
         @media (max-width: 640px) { .lookup-row { grid-template-columns: 1fr; } }
-        @media (max-width: 600px) { .pass-top, .pass-body { padding: 20px; } .pass-tear { margin: 0 20px; } .pass-top img { width: 64px; } }
+        @media (max-width: 600px) { .pass-top, .pass-body { padding: 20px; } .pass-tear { margin: 0 20px; } .pass-top img, .pass-top .nommy-live { width: 64px; } }
     </style>
 </head>
 <body>
@@ -53,7 +66,7 @@
             <h1>Store Pickup Pass</h1>
         </header>
 
-        <section class="card card-pad" style="margin-bottom:20px">
+        <section class="card card-pad lookup-card">
             <form id="lookup" class="lookup-row" novalidate>
                 <label class="sr-only" for="code">Enter order code (NRN-YYYYMMDD-XXXX)...</label>
                 <input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter order code (NRN-YYYYMMDD-XXXX)..." maxlength="40">
@@ -61,22 +74,22 @@
                 <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@student.edu.vn">
                 <button class="btn btn-dark" type="submit">Track Order</button>
             </form>
-            <div class="alert" id="lookupAlert" hidden style="margin-top:12px"></div>
+            <div class="alert lookup-alert" id="lookupAlert" hidden></div>
         </section>
 
         <div id="pass"></div>
 
-        <section class="card card-pad" id="recent" style="margin-top:20px" hidden aria-labelledby="recentTitle">
-            <h2 id="recentTitle" style="font-family:var(--font);font-size:17px;letter-spacing:0;margin-bottom:4px">Track Pickups</h2>
+        <section class="card card-pad recent-card" id="recent" hidden aria-labelledby="recentTitle">
+            <h2 id="recentTitle" class="recent-title">Track Pickups</h2>
             <div id="recentList"></div>
         </section>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders } = NRN;
@@ -136,7 +149,7 @@
                 '<div class="pass-sub">Show this 6-digit code to store cashier</div>' +
                 '<span class="pass-badge">' + esc(badge) + '</span>' +
             '</div>' +
-                '<img src="assets/img/' + (isNew || done ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="84" height="84"></div>' +
+                '<img src="assets/img/' + (isNew || done ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
             '<div class="pass-body">' +
                 '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' • Zero Shipping</p>' +
                 '<ol class="timeline">' +
@@ -167,7 +180,7 @@
                 '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
         '</article>' +
-        '<div class="row" style="margin-top:16px;flex-wrap:wrap"><a class="btn btn-primary" href="boxes.html">Rescue More Snacks</a></div>';
+        '<div class="after-pass"><a class="btn btn-secondary" href="boxes.html">Rescue More Snacks</a></div>';
 
         const c = $('#btnConfirm');
         if (c) c.addEventListener('click', () => {

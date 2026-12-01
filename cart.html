@@ -6,47 +6,99 @@
     <title>Your Snack Cart – NomReNom</title>
     <meta name="description" content="Review the snacks you're reserving for counter pickup.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
-        .group + .group { margin-top: 18px; }
-        .group-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-        .group-head h2 { font-family: var(--font); font-size: 15px; letter-spacing: 0; display: flex; gap: 8px; align-items: center; }
-        .group-head h2 svg { width: 16px; height: 16px; color: var(--ink-3); }
-        .line-item h3 a:hover { text-decoration: underline; }
-        .line-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
-        .line-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-        .line-controls { display: flex; gap: 6px; align-items: center; }
-        .remove { width: 36px; height: 36px; border: 0; background: none; border-radius: 50%; color: var(--ink-3); display: grid; place-items: center; }
-        .remove:hover { background: var(--surface-2); color: var(--danger); }
-        .remove svg { width: 18px; height: 18px; }
-        .cart-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
-        .cart-head .count { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin-left: 10px; vertical-align: middle; }
-        .clear-btn { border: 0; background: none; color: var(--ink-2); font-size: 13px; padding: 6px 0; }
-        .clear-btn:hover { color: var(--danger); }
-        .col-head { display: grid; grid-template-columns: minmax(0, 1fr) 132px 92px 100px 36px; gap: 14px; padding: 0 0 10px; margin-top: 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
-        .col-head span:nth-child(n+3) { text-align: right; }
-        .cart-line { display: grid; grid-template-columns: 64px minmax(0, 1fr) 132px 92px 100px 36px; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
-        .cart-line:last-child { border-bottom: 0; }
-        .cart-line img { width: 64px; height: 64px; border-radius: var(--r); object-fit: cover; background: var(--surface-2); }
-        .cart-line h3 { font-size: 14px; font-weight: 500; line-height: 1.35; }
-        .cart-line .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
-        .cart-line .num.sub { font-weight: 600; }
-        .assurances { margin-top: 16px; }
-        @media (max-width: 760px) {
-            .col-head { display: none; }
-            .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "img name name" "img qty sub" ; row-gap: 10px; }
-            .cart-line > a { grid-area: img; align-self: start; }
-            .cart-line > .name { grid-area: name; }
-            .cart-line > .qty-cell { grid-area: qty; }
-            .cart-line > .price-cell { display: none; }
-            .cart-line > .sub { grid-area: sub; }
-            .cart-line > .remove { position: absolute; }
-            .cart-line { position: relative; }
-            .cart-line > .remove { right: -8px; top: 6px; }
-            .cart-line > .name { padding-right: 32px; }
+        /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
+        main { animation-name: page-fade; }
+        @keyframes page-fade { from { opacity: 0; } }
+        /* page head */
+        .cart-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+        .cart-head h1 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+        .cart-head .count { font-family: var(--font); font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+        .quiet-btn { white-space: nowrap; flex-shrink: 0; border: 0; background: none; color: var(--ink-3); font-size: 13px; height: 36px; padding: 0 8px; border-radius: var(--r-sm); transition: color .15s, background-color .15s; }
+        .quiet-btn:hover { color: var(--danger); background: var(--danger-soft); }
+
+        /* store group card */
+        .stores-note { margin-bottom: 16px; }
+        .group { overflow: hidden; padding: 0; }
+        .group + .group { margin-top: 16px; }
+        .group-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; background: #FAFAFA; border-bottom: 1px solid var(--line); }
+        .group-head h2 { font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+        .group-head h2 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-3); margin-top: 1px; }
+        .group-head .hours { flex-shrink: 0; font-family: var(--mono); font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+        /* line grid */
+        .cols, .cart-line { display: grid; grid-template-columns: 72px minmax(0, 1fr) 124px 92px 104px 40px; column-gap: 16px; align-items: center; padding: 0 20px; }
+        .cols { height: 36px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+        .cols span:first-child { grid-column: 1 / 3; }
+        .cols .r, .cart-line .r { text-align: right; }
+        .cols .c { text-align: center; }
+        .cart-line { padding-top: 16px; padding-bottom: 16px; }
+        .cart-line + .cart-line { border-top: 1px solid var(--line); }
+        .thumb { display: block; width: 72px; height: 72px; border-radius: var(--r); overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .name { min-width: 0; }
+        .name h3 { font-size: 14px; font-weight: 500; line-height: 1.4; }
+        .name h3 a:hover { color: var(--brand-ink); }
+        .name .tag { margin-top: 8px; }
+        .qty-cell { display: flex; justify-content: center; }
+        .qty button:disabled { opacity: .35; cursor: not-allowed; }
+        .qty button:disabled:hover { background: none; }
+        .unit { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+        .sub { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .unit-m { display: none; }
+        .remove { width: 36px; height: 36px; justify-self: end; border: 0; background: none; border-radius: var(--r-sm); color: var(--ink-3); display: grid; place-items: center; transition: color .15s, background-color .15s; }
+        .remove:hover { background: var(--danger-soft); color: var(--danger); }
+        .remove svg { width: 17px; height: 17px; }
+
+        .after-groups { margin-top: 18px; }
+
+        /* summary */
+        .summary h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 14px; }
+        .summary .summary-row span:last-child { text-align: right; }
+        .summary .free { color: var(--brand); font-weight: 500; }
+        .summary .total span:last-child { font-size: 20px; letter-spacing: -0.02em; }
+        .summary .btn { margin-top: 18px; }
+        .assurances { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); gap: 8px; }
+        .assurances li { font-size: 13px; }
+
+        /* mobile checkout bar */
+        .mobile-bar { display: none; }
+
+        @media (max-width: 960px) {
+            .summary { position: static; }
         }
-        @media (max-width: 600px) {
-            .line-right { flex-direction: row-reverse; justify-content: space-between; align-items: center; width: 100%; }
+        @media (max-width: 760px) {
+            .cols { display: none; }
+            .group-head { padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+            .cart-line {
+                grid-template-columns: 64px minmax(0, 1fr) auto;
+                grid-template-areas: "img name rm" "img qty sub";
+                column-gap: 12px; row-gap: 12px; padding: 14px 16px; align-items: start;
+            }
+            .thumb { grid-area: img; width: 64px; height: 64px; }
+            .name { grid-area: name; }
+            .qty-cell { grid-area: qty; justify-content: flex-start; align-self: center; }
+            .unit { display: none; }
+            .sub { grid-area: sub; align-self: center; }
+            .unit-m { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+            .remove { grid-area: rm; margin: -6px -8px 0 0; width: 40px; height: 40px; }
+            .qty { height: 40px; }
+            .qty button { width: 38px; height: 38px; }
+
+            .mobile-bar {
+                display: flex; align-items: center; gap: 12px; justify-content: space-between;
+                position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 40;
+                padding: 10px var(--gutter); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px);
+                border-top: 1px solid var(--line); box-shadow: 0 -6px 20px -12px rgba(0, 0, 0, .18);
+            }
+            .mobile-bar .lbl { font-size: 12px; color: var(--ink-3); display: block; }
+            .mobile-bar strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+            .mobile-bar .btn { height: 44px; }
+            body.has-bar main { padding-bottom: 76px; }
         }
     </style>
 </head>
@@ -58,7 +110,7 @@
             <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Snack Cart</span></nav>
             <div class="cart-head">
                 <h1>Your Snack Cart<span class="count" id="countLbl">0 items</span></h1>
-                <button type="button" class="clear-btn" id="clearCart" hidden>Clear Cart</button>
+                <button type="button" class="quiet-btn" id="clearCart" hidden>Clear Cart</button>
             </div>
         </header>
         <div id="view"></div>
@@ -66,9 +118,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { esc, vnd, icon, $, cart, store, conditionTag } = NRN;
@@ -79,6 +131,8 @@
         const count = cart.count();
         $('#countLbl').textContent = count + (count === 1 ? ' item' : ' items');
         $('#clearCart').hidden = !items.length;
+        document.body.classList.toggle('has-bar', items.length > 0);
+
         if (!items.length) {
             view.innerHTML = '<div class="card empty"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
                 '<h3>Your Snack Cart is Empty</h3><p>Browse rescued near-expiry and imperfect snacks at 40%–70% off with real photo inspection at the store counter!</p>' +
@@ -90,53 +144,56 @@
         items.forEach((i) => { (groups[i.bakery_id] = groups[i.bakery_id] || []).push(i); });
         const ids = Object.keys(groups);
         const t = cart.totals();
+        // Checkout requires an account: signed-out shoppers are sent to sign in first.
+        const signedIn = !!NRNApi.auth.current();
+        const cta = signedIn ? { href: 'checkout.html', label: 'Proceed to Reserve' } : { href: 'login.html?next=checkout.html', label: 'Sign in to Reserve' };
 
         view.innerHTML = '<div class="layout-aside">' +
             '<div>' +
-                (ids.length > 1 ? '<div class="alert alert-info" style="margin-bottom:16px">Your cart has items from ' + ids.length + ' stores. Each store is a separate counter pickup.</div>' : '') +
+                (ids.length > 1 ? '<div class="alert alert-info stores-note">Your cart has items from ' + ids.length + ' stores. Each store is a separate counter pickup.</div>' : '') +
                 ids.map((id) => {
                     const st = store(id) || {};
                     const list = groups[id];
-                    return '<section class="card card-pad group">' +
-                        '<div class="group-head"><h2>' + icon('pin') + esc(st.name || list[0].store_name) + '</h2>' +
-                        (st.opening_time ? '<span class="subtle">Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span>' : '') + '</div>' +
-                        '<div class="col-head" aria-hidden="true"><span>Snack Item</span><span>Quantity</span><span>Price</span><span>Subtotal</span><span></span></div>' +
+                    return '<section class="card group" aria-label="' + esc(st.name || list[0].store_name) + '">' +
+                        '<div class="group-head"><h2>' + esc(st.name || list[0].store_name) + '<small>' + esc(list[0].district) + (st.address ? ' • ' + esc(st.address) : '') + '</small></h2>' +
+                            (st.opening_time ? '<span class="hours">Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span>' : '') + '</div>' +
+                        '<div class="cols" aria-hidden="true"><span>Snack Item</span><span class="c">Quantity</span><span class="r">Price</span><span class="r">Subtotal</span><span></span></div>' +
                         list.map((i) =>
                             '<div class="cart-line">' +
-                                '<a href="box_details.html?id=' + i.id + '"><img src="' + esc(i.image_url) + '" alt=""></a>' +
-                                '<div class="name" style="min-width:0">' +
+                                '<a class="thumb" href="box_details.html?id=' + i.id + '" tabindex="-1" aria-hidden="true"><img src="' + esc(i.image_url) + '" alt=""></a>' +
+                                '<div class="name">' +
                                     '<h3><a href="box_details.html?id=' + i.id + '">' + esc(i.name) + '</a></h3>' +
-                                    '<div class="line-meta">' + conditionTag(i.condition_grade, i.condition_label) +
-                                        '<span class="subtle">' + esc(i.store_name) + ' • ' + esc(i.district) + '</span></div>' +
+                                    conditionTag(i.condition_grade, i.condition_label) +
                                 '</div>' +
                                 '<div class="qty-cell"><div class="qty" role="group" aria-label="Quantity for ' + esc(i.name) + '">' +
                                     '<button type="button" data-dec="' + i.id + '" aria-label="Decrease">' + icon('minus') + '</button>' +
-                                    '<output>' + i.qty + '</output>' +
-                                    '<button type="button" data-inc="' + i.id + '" aria-label="Increase"' + (i.qty >= i.available_qty ? ' disabled style="opacity:.35"' : '') + '>' + icon('plus') + '</button>' +
+                                    '<output aria-live="polite">' + i.qty + '</output>' +
+                                    '<button type="button" data-inc="' + i.id + '" aria-label="Increase"' + (i.qty >= i.available_qty ? ' disabled' : '') + '>' + icon('plus') + '</button>' +
                                 '</div></div>' +
-                                '<div class="num price-cell">' + vnd(i.price) + '</div>' +
-                                '<div class="num sub">' + vnd(i.price * i.qty) + '</div>' +
+                                '<div class="unit r">' + vnd(i.price) + '</div>' +
+                                '<div class="sub r">' + vnd(i.price * i.qty) + '<span class="unit-m">' + vnd(i.price) + ' each</span></div>' +
                                 '<button type="button" class="remove" data-remove="' + i.id + '" aria-label="Remove ' + esc(i.name) + '">' + icon('trash') + '</button>' +
                             '</div>'
                         ).join('') +
                     '</section>';
                 }).join('') +
-                '<a class="btn btn-secondary" href="boxes.html" style="margin-top:18px">Add More Snacks</a>' +
+                '<div class="after-groups"><a class="btn btn-secondary" href="boxes.html">' + icon('back') + 'Add More Snacks</a></div>' +
             '</div>' +
-            '<aside class="card card-pad sticky" aria-label="Reservation Summary">' +
-                '<h2 style="font-size:20px;margin-bottom:12px">Reservation Summary</h2>' +
+            '<aside class="card card-pad sticky summary" aria-label="Reservation Summary">' +
+                '<h2>Reservation Summary</h2>' +
                 '<div class="summary-row"><span>Items Subtotal (' + count + ' items)</span><span>' + vnd(t.subtotal) + '</span></div>' +
-                '<div class="summary-row"><span>Store Pickup Fee</span><span style="color:var(--brand)">FREE (0 ₫)</span></div>' +
-                '<div class="summary-row"><span>Shipping</span><span style="color:var(--brand)">Zero (Counter Pickup)</span></div>' +
+                '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
+                '<div class="summary-row"><span>Shipping</span><span class="free">Zero (Counter Pickup)</span></div>' +
                 '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
-                '<a class="btn btn-primary btn-lg btn-block" href="checkout.html" style="margin-top:16px">Proceed to Reserve</a>' +
+                '<a class="btn btn-primary btn-lg btn-block" href="' + cta.href + '">' + cta.label + '</a>' +
                 '<ul class="list-check assurances">' +
                     '<li>' + icon('check') + '<span>Inspect at store counter before taking home</span></li>' +
                     '<li>' + icon('check') + '<span>Pay by VietQR with 6-digit pickup code</span></li>' +
                     '<li>' + icon('check') + '<span>Instant refund if item doesn\'t match photo</span></li>' +
                 '</ul>' +
             '</aside>' +
-        '</div>';
+        '</div>' +
+        '<div class="mobile-bar"><div><span class="lbl">Total To Pay</span><strong>' + vnd(t.subtotal) + '</strong></div><a class="btn btn-primary" href="' + cta.href + '">' + cta.label + '</a></div>';
     }
 
     $('#clearCart').addEventListener('click', () => {

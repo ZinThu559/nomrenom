@@ -6,7 +6,10 @@
     <title>How It Works &amp; Snack Standards – NomReNom</title>
     <meta name="description" content="A pickup marketplace for near-expiry and damaged packaging food &amp; snacks in Bình Thạnh District.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
         .step .note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
         .step .note strong { color: var(--ink); font-weight: 500; }
@@ -25,6 +28,17 @@
         .banned li strong { color: var(--ink); font-weight: 500; }
         .banned li svg { width: 16px; height: 16px; color: var(--danger); flex-shrink: 0; margin-top: 2px; }
         @media (max-width: 600px) { .banned ul { grid-template-columns: 1fr; } }
+        .steps .step::before { display: none; }
+        .steps .step { display: flex; flex-direction: column; }
+        .steps .step h3 { font-size: 15px; }
+        .steps .step > p:not(.note) { flex: 1; }
+        .criterion { display: flex; flex-direction: column; }
+        .criterion .tag { align-self: flex-start; }
+        .faq-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
+        @media (max-width: 860px) { .faq-wrap { grid-template-columns: 1fr; gap: 20px; } }
+        .faq details { scroll-margin-top: calc(var(--header-h) + 24px); }
+        .faq summary:hover { color: var(--brand-ink); }
+        .faq summary:focus-visible { box-shadow: var(--ring); }
         .faq { border-top: 1px solid var(--line); margin-top: 8px; }
         .faq details { border-bottom: 1px solid var(--line); }
         .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 500; font-size: 15px; }
@@ -93,15 +107,18 @@
         </div>
     </section>
 
-    <section class="section" id="refunds" style="background:var(--surface);border-block:1px solid var(--line)">
-        <div class="container container-narrow" style="margin-left:auto;margin-right:auto">
-            <h2 style="font-size:clamp(24px,3vw,32px)">Frequently Asked Questions</h2>
+    <section class="section" id="faq-section" style="background:var(--surface);border-block:1px solid var(--line)">
+        <div class="container faq-wrap">
+            <div>
+                <p class="eyebrow">Pickup &amp; Refunds</p>
+                <h2 style="font-size:clamp(24px,3vw,32px);margin-top:8px">Frequently Asked Questions</h2>
+            </div>
             <div class="faq" id="faq">
-                <details open>
+                <details>
                     <summary>Why is there no delivery shipping?<span data-plus></span></summary>
                     <p>Delivery shipping costs 25,000–35,000 ₫, which ruins the savings on a 15,000 ₫ snack! Furthermore, delicate chocolates melt and cookies crumble further inside courier bags. Counter pickup is free, fast, and right across your campus dorm.</p>
                 </details>
-                <details open>
+                <details id="refunds">
                     <summary>How does the counter refund work?<span data-plus></span></summary>
                     <p>When you arrive at the store counter, you inspect the item before taking it. If the dent is larger than shown, or the chocolate bloom looks unacceptable, simply tap "Refuse at Counter" on your order tracking page. Your money is refunded automatically to your bank account via VietQR.</p>
                 </details>
@@ -111,14 +128,22 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { icon, $$ } = NRN;
     $$('[data-plus]').forEach((el) => { el.outerHTML = icon('plus'); });
     $$('#bannedList [data-x]').forEach((li) => li.insertAdjacentHTML('afterbegin', icon('x')));
+    // Footer "Instant Refund Policy" deep-links to #refunds: open that answer.
+    const openHash = () => {
+        const d = location.hash && document.querySelector('details' + location.hash);
+        if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+    };
+    openHash();
+    window.addEventListener('hashchange', openHash);
+    if (!location.hash) document.querySelector('#faq details').open = true;
 })();
 </script>
 </body>

@@ -6,7 +6,10 @@
     <title>Sign In – NomReNom</title>
     <meta name="description" content="Sign in to your NomReNom account to reserve snacks and track pickups.">
     <meta name="theme-color" content="#FCFCFC">
-    <link rel="stylesheet" href="assets/css/app.css?v=9">
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
         .auth-mascot { width: 64px; height: 64px; margin-bottom: 16px; }
         .pw-toggle { height: 34px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font-size: 13px; font-weight: 600; color: var(--ink-2); }
@@ -16,6 +19,15 @@
         .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
         .text-btn { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--brand); }
         .text-btn:hover { text-decoration: underline; }
+        .auth-card > section > h1, .auth-card > section > .muted { text-align: center; }
+        .auth-card .auth-mascot { margin: 0 auto 16px; }
+        .auth-card > section > .muted { font-size: 14px; max-width: 360px; margin: 0 auto; }
+        .auth-card .card { padding: 24px; box-shadow: var(--shadow-lg); }
+        .auth-card .field + .field { margin-top: 16px; }
+        .pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); height: 32px; }
+        .input[aria-invalid="true"] { border-color: #F0A8AB; }
+        .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, .18); }
+        .auth-foot { font-size: 13.5px; }
     </style>
 </head>
 <body>
@@ -72,9 +84,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=8"></script>
-<script src="assets/js/api.js?v=8"></script>
-<script src="assets/js/app.js?v=8"></script>
+<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/api.js?v=14"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script>
 (function () {
     const { $, qs } = NRN;
@@ -102,9 +114,12 @@
 
     const form = $('#signinForm');
     const alertEl = $('#signinAlert');
+    form.addEventListener('input', (e) => { if (e.target.value) e.target.removeAttribute('aria-invalid'); });
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         alertEl.hidden = true;
+        form.email.setAttribute('aria-invalid', String(!form.email.value.trim()));
+        form.password.setAttribute('aria-invalid', String(!form.password.value));
         if (!form.email.value.trim() || !form.password.value) { NRN.showAlert(alertEl, 'error', 'Please enter both your email and password.'); (form.email.value.trim() ? form.password : form.email).focus(); return; }
         const btn = form.querySelector('button[type=submit]');
         NRN.busy(btn, true, 'Checking Supabase Database...');

@@ -43,7 +43,7 @@
       ]
     },
     {
-      "source": "/admin(.html)?",
+      "source": "/admin",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -56,11 +56,15 @@
       ]
     },
     {
-      "source": "/(sync_daemon.ps1|sync_sheets.ps1|supabase/(.*)|power_bi_dataset/(.*))",
+      "source": "/admin.html",
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex"
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
         }
       ]
     }

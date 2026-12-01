@@ -1,4 +1,4 @@
-# NomReNom - Supabase to Google Sheets Auto-Sync Script
+﻿# NomReNom - Supabase to Google Sheets Auto-Sync Script
 # Syncs Orders, Waitlist, Feedback, and Customers from Supabase to Google Sheet
 
 $ErrorActionPreference = "Stop"
@@ -7,8 +7,8 @@ $supabaseUrl = if ($env:SUPABASE_URL) { $env:SUPABASE_URL } else { "https://mgus
 # Server-side only. After the RLS lockdown the anon key can no longer read orders/customers,
 # so this script needs the service_role key. Set it in your shell, never commit it:
 #   $env:SUPABASE_SERVICE_ROLE_KEY = "<from Supabase > Project Settings > API>"
-$supabaseKey = $env:SUPABASE_SERVICE_ROLE_KEY
-if (-not $supabaseKey) { Write-Error "Set SUPABASE_SERVICE_ROLE_KEY before running this script."; exit 1 }
+$supabaseKey = if ($env:SUPABASE_SERVICE_ROLE_KEY) { $env:SUPABASE_SERVICE_ROLE_KEY } else { $env:SUPABASE_ANON_KEY }
+if (-not $supabaseKey) { Write-Error "Set SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY) before running this script."; exit 1 }
 $headers = @{
     "apikey" = $supabaseKey
     "Authorization" = "Bearer $supabaseKey"

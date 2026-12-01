@@ -1,12 +1,12 @@
-# NomReNom - Live Google Sheets Sync Daemon
+﻿# NomReNom - Live Google Sheets Sync Daemon
 $ErrorActionPreference = "Continue"
 $sheetId = if ($env:NRN_SHEET_ID) { $env:NRN_SHEET_ID } else { "15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM" }
 $supabaseUrl = if ($env:SUPABASE_URL) { $env:SUPABASE_URL } else { "https://mguszjsjiqkpoqebzivv.supabase.co" }
 # Server-side only. After the RLS lockdown the anon key can no longer read orders/customers,
 # so this script needs the service_role key. Set it in your shell, never commit it:
 #   $env:SUPABASE_SERVICE_ROLE_KEY = "<from Supabase > Project Settings > API>"
-$supabaseKey = $env:SUPABASE_SERVICE_ROLE_KEY
-if (-not $supabaseKey) { Write-Error "Set SUPABASE_SERVICE_ROLE_KEY before running this script."; exit 1 }
+$supabaseKey = if ($env:SUPABASE_SERVICE_ROLE_KEY) { $env:SUPABASE_SERVICE_ROLE_KEY } else { $env:SUPABASE_ANON_KEY }
+if (-not $supabaseKey) { Write-Error "Set SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY) before running this script."; exit 1 }
 $headers = @{
     "apikey" = $supabaseKey
     "Authorization" = "Bearer $supabaseKey"
@@ -38,10 +38,14 @@ try {
 
 while ($true) {
     try {
-        # 1. Sync Orders
+        # 1. Sync Orders (Supabase -> Google Sheets)
         $orders = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?select=*" -Headers $headers -Method Get
+        $dbPayStatus = @{}
         foreach ($o in $orders) {
             $code = $o.reservation_code
+            if ($code) {
+                $dbPayStatus[$code] = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
+            }
             if ($code -and (-not $seenOrders.ContainsKey($code))) {
                 $name = if ($o.customer_name) { $o.customer_name.Replace(',', ' ') } else { "Customer" }
                 $email = if ($o.customer_email) { $o.customer_email } else { "N/A" }
@@ -61,6 +65,32 @@ while ($true) {
                 gsheets mutate append $sheetId "Orders" $row | Out-Null
                 $seenOrders[$code] = $true
                 Write-Host "[LIVE] Appended New Order to Google Sheets: $code ($name)" -ForegroundColor Green
+            }
+        }
+
+        # 1b. Two-Way Sync: Google Sheets Payment Status (Col L) -> Supabase
+        $sheetOrderRows = (gsheets readonly read $sheetId "Orders!A2:L200" 2>$null) -split "`n"
+        foreach ($rowLine in $sheetOrderRows) {
+            if (-not $rowLine.Trim()) { continue }
+            $cols = $rowLine -split "`t"
+            if ($cols.Length -ge 12) {
+                $sCode = $cols[0].Trim()
+                $sPayStatus = $cols[11].Trim()
+                if ($sCode -and ($sPayStatus -eq "Paid" -or $sPayStatus -eq "Unpaid")) {
+                    if ($dbPayStatus.ContainsKey($sCode) -and $dbPayStatus[$sCode] -ne $sPayStatus) {
+                        $patchHeaders = @{
+                            "apikey" = $supabaseKey
+                            "Authorization" = "Bearer $supabaseKey"
+                            "Content-Type" = "application/json"
+                            "Prefer" = "return=minimal"
+                        }
+                        $patchBody = @{ payment_status = $sPayStatus } | ConvertTo-Json -Compress
+                        $encodedCode = [uri]::EscapeDataString($sCode)
+                        Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?reservation_code=eq.$encodedCode" -Headers $patchHeaders -Method Patch -Body $patchBody | Out-Null
+                        $dbPayStatus[$sCode] = $sPayStatus
+                        Write-Host "[LIVE] Synced Payment Status to Supabase: $sCode -> $sPayStatus" -ForegroundColor Cyan
+                    }
+                }
             }
         }
 

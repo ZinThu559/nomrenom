@@ -1,47 +1,46 @@
-# 🧺 NomReNom – Near-Expiry & Imperfect Snacks Marketplace
+# NomReNom
 
-> **Student Prices • Store Pickup • Zero Shipping • 100% Serverless Frontend**
+Near-expiry and imperfect-pack snacks from partner stores in Bình Thạnh, Ho Chi Minh City. Customers reserve online, check the item at the store counter, and pay there — no delivery.
 
-NomReNom connects convenience stores, bakeries, and importers with university students to purchase near-expiry snacks, dented-box biscuits, and melted chocolate at up to 70% off. Students inspect items in-person at the store counter before taking them home, with instant refunds if items don't match photos.
+Static site (HTML, CSS, vanilla JS) deployed on Vercel, with Supabase for auth and data.
 
----
-
-## 🚀 100% Static Frontend Architecture (Deployable on Vercel)
-
-This application is built with clean HTML5, CSS3, modern Vanilla JavaScript, and Bootstrap 5. It runs entirely in the browser with **zero server dependencies** and connects directly to **Supabase Cloud Database (PostgreSQL)** for user registration and authentication.
+## Structure
 
 ```
-nomrenom/
-├── index.html            # Main Landing Page (Hero showcase, Categories, Mascot)
-├── boxes.html            # Marketplace Catalog with live filters & search
-├── box_details.html      # Individual Snack Details & Defect Photos
-├── cart.html             # Counter Pickup Shopping Cart
-├── checkout.html         # Pickup Slot Selector & Confirmation
-├── track.html            # Digital Pickup Pass & Order Lookup
-├── login.html            # Customer Sign In (Connected to Supabase)
-├── register.html         # Customer Registration (Connected to Supabase)
-├── how_it_works.html     # 4-step workflow & quality standards
-├── about.html            # Mission, Pillars & University Pilot
-├── reviews.html          # Verified student testimonials
-├── contact.html          # Store partner onboarding form
-├── vercel.json           # Vercel Clean URL routing configuration
-└── assets/               # CSS, JavaScript & Snack Images
-    ├── css/style.css     # Brand styling & typography
-    ├── js/data.js        # Snack catalog & store hubs data
-    ├── js/app.js         # Reactive cart, search & Supabase Auth client
-    └── img/              # High-resolution snack photos & Teddy mascot
+index.html          Home
+boxes.html          Catalog: search, filters, sort
+box_details.html    Product page
+cart.html           Bag
+checkout.html       Pickup slot + reservation
+track.html          Pickup pass / order lookup (code + email)
+login.html          Sign in (Supabase Auth)
+register.html       Create account (Supabase Auth)
+how_it_works.html   Pickup flow, condition grades, FAQ
+about.html, reviews.html, contact.html
+admin.html          Operations view — data access enforced by RLS, not by the URL
+
+assets/css/app.css  Design system (single stylesheet, no framework)
+assets/js/api.js    Supabase client — the ONLY place the anon key lives
+assets/js/app.js    App shell (header/footer/tab bar), cart, helpers
+assets/js/data.js   Catalog data
+assets/img/nommy*.svg  Mascot
+
+supabase/migrations/   SQL to run in the Supabase SQL editor
+scripts/check.sh       Static security + link checks (runs in CI)
 ```
 
----
+## Run locally
 
-## ⚡ Live Cloud Database (Supabase)
+```bash
+python3 -m http.server 8000
+```
 
-All customer accounts and activity are stored in real-time in Supabase:
-- **Project Ref:** `mguszjsjiqkpoqebzivv`
-- **Users Table:** `public.users` (stores `full_name`, `email`, `phone`, `password_hash`, `role`, `created_at`, `last_login_at`)
-- **Waitlist Table:** `public.waitlist` (stores early-access student emails & preferred campus hubs)
-- **Feedback Table:** `public.feedback` (stores verified counter inspection reviews & star ratings)
-- **Snack Inventory:** `public.food_boxes` (10 curated snack deals)
-- **Reservations:** `public.reservations` (Store pickup reservations)
+Open http://localhost:8000.
 
-When a customer signs up, joins the waitlist, or submits a review on Vercel, their data is saved directly to your Supabase PostgreSQL database.
+## Security model
+
+- The anon key in `assets/js/api.js` is public by design. It is safe **only** with Row Level Security on — run `supabase/migrations/20261201_lockdown_rls.sql` once.
+- Accounts use Supabase Auth. Passwords are never stored in our tables.
+- Public pages can insert reservations, waitlist sign-ups, reviews and partner leads, read published reviews, and look up one order by code **and** email (`get_reservation`). They cannot list customers or orders.
+- `admin.html` requires a signed-in user whose `public.users.role = 'admin'`; the database refuses everyone else.
+- The Google Sheets sync scripts need `SUPABASE_SERVICE_ROLE_KEY` from the environment. Never commit that key.

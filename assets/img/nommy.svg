@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Nommy, the NomReNom cookie">
+  <defs>
+    <mask id="bite" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="170" cy="58" r="20" fill="#000"/>
+      <circle cx="180" cy="88" r="17" fill="#000"/>
+    </mask>
+  </defs>
+  <g transform="rotate(-10 100 100)">
+    <g mask="url(#bite)">
+      <circle cx="100" cy="102" r="80" fill="#D99A52"/>
+      <circle cx="58" cy="62" r="7" fill="#8A5226"/>
+      <circle cx="52" cy="134" r="8" fill="#8A5226"/>
+      <circle cx="104" cy="160" r="6" fill="#8A5226"/>
+      <circle cx="150" cy="140" r="7" fill="#8A5226"/>
+    </g>
+    <circle cx="86" cy="96" r="14" fill="#fff"/><circle cx="124" cy="96" r="14" fill="#fff"/><circle cx="91" cy="92" r="6.5" fill="#2B1A0E"/><circle cx="129" cy="92" r="6.5" fill="#2B1A0E"/>
+  </g>
+</svg>

@@ -1,422 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NomReNom – Live Operations & Admin Dashboard</title>
-    
-    <!-- Bootstrap 5 CSS & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="assets/css/style.css?v=2.2">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Operations — NomReNom</title>
+    <meta name="theme-color" content="#FCFCFC">
+    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <style>
+        .admin-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+        .admin-bar .container { height: 60px; display: flex; align-items: center; gap: 14px; }
+        .admin-bar .who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+        .admin-bar .who[hidden] { display: none; }
+        .admin-bar .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 20px; }
+        .stat { padding: 16px 18px; }
+        .stat span { font-size: 13px; color: var(--ink-3); }
+        .stat strong { display: block; font-size: 26px; font-family: var(--display); letter-spacing: -0.02em; margin-top: 2px; }
+        @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
+        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
+        .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+        .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brand); }
+        .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .table td .sub { display: block; font-size: 12px; color: var(--ink-3); }
+        .table td.wrap { max-width: 360px; }
+        .gate { max-width: 400px; margin: 64px auto; padding: 0 16px; }
+        .gate .card { padding: 26px; margin-top: 18px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    </style>
 </head>
-<body class="bg-light">
+<body data-no-shell>
+<!--
+    Internal operations view. This page is NOT the security boundary:
+    it is a static file anyone can load. All data access is enforced by
+    Postgres Row Level Security (public.is_admin()) on the Supabase side,
+    so a non-admin session gets no rows no matter what this page does.
+-->
+<header class="admin-bar">
+    <div class="container">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span></a>
+        <span class="pill">Ops</span>
+        <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn btn-secondary btn-sm" type="button" id="signOut">Sign out</button></div>
+    </div>
+</header>
 
-    <!-- Top Admin Header -->
-    <header class="py-3 bg-white border-bottom shadow-xs">
-        <div class="container-xl d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <a href="index.html" class="text-decoration-none d-flex align-items-center gap-2">
-                    <span class="brand-icon"><i class="bi bi-basket2-fill"></i></span>
-                    <span class="fs-4 fw-bold text-dark">NomReNom</span>
-                </a>
-                <span class="badge bg-dark rounded-pill px-3 py-1 ms-2">Admin Portal</span>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 fw-semibold">
-                    <i class="bi bi-broadcast text-success me-1"></i> Live Cloud Connected
-                </span>
-                <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689" target="_blank" class="btn btn-outline-success btn-sm rounded-pill fw-bold px-3">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Open Google Sheet
-                </a>
-                <a href="index.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> View Site
-                </a>
-            </div>
+<main id="main">
+    <section class="gate" id="signinView" hidden>
+        <h1 style="font-size:26px">Staff sign in</h1>
+        <p class="muted" style="margin-top:6px">Use your NomReNom staff account.</p>
+        <div class="card">
+            <form id="signinForm" novalidate>
+                <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
+                <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+                <div class="alert" id="signinAlert" hidden role="alert" style="margin-top:14px"></div>
+                <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Sign in</button>
+            </form>
         </div>
-    </header>
+    </section>
 
-    <main class="py-4">
-        <div class="container-xl">
-            
-            <!-- Dashboard Title & Stats Summary -->
-            <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
-                <div>
-                    <h2 class="fw-bold text-dark mb-1">Live Operations Dashboard</h2>
-                    <p class="text-muted small mb-0">Real-time orders, customer waitlist, and feedback for Bình Thạnh pilot</p>
-                </div>
-                <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-nrn-primary rounded-pill px-3 fw-bold" onclick="loadAllData()">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh Live Data
-                    </button>
-                </div>
-            </div>
+    <section class="gate" id="deniedView" hidden>
+        <h1 style="font-size:26px">No access</h1>
+        <p class="muted" style="margin-top:8px">This account doesn't have admin access. Ask an existing admin to grant your account the admin role.</p>
+        <button class="btn btn-secondary" type="button" id="deniedSignOut" style="margin-top:18px">Sign in with another account</button>
+    </section>
 
-            <!-- 4 Metric Cards -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-3 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small fw-bold text-uppercase">Total Orders</span>
-                            <span class="p-2 rounded-3 bg-success bg-opacity-10 text-success"><i class="bi bi-receipt"></i></span>
-                        </div>
-                        <h3 class="fw-bold text-dark mb-0" id="statOrdersCount">0</h3>
-                        <small class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Saved in Database &amp; Sheet</small>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small fw-bold text-uppercase">Total Revenue</span>
-                            <span class="p-2 rounded-3 bg-primary bg-opacity-10 text-primary"><i class="bi bi-currency-dollar"></i></span>
-                        </div>
-                        <h3 class="fw-bold text-dark mb-0" id="statRevenue">0 ₫</h3>
-                        <small class="text-muted">VietQR counter pickup</small>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small fw-bold text-uppercase">Waitlist VIPs</span>
-                            <span class="p-2 rounded-3 bg-warning bg-opacity-10 text-warning"><i class="bi bi-bell-fill"></i></span>
-                        </div>
-                        <h3 class="fw-bold text-dark mb-0" id="statWaitlistCount">0</h3>
-                        <small class="text-warning fw-semibold">Early-bird student leads</small>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-muted small fw-bold text-uppercase">Partner Stores</span>
-                            <span class="p-2 rounded-3 bg-danger bg-opacity-10 text-danger"><i class="bi bi-shop"></i></span>
-                        </div>
-                        <h3 class="fw-bold text-dark mb-0">3 Hubs</h3>
-                        <small class="text-muted">Bình Thạnh District</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Direct Google Sheet Tabs Quick Access -->
-            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-file-earmark-spreadsheet-fill fs-3 text-success"></i>
-                        <div>
-                            <strong class="d-block text-dark small">Google Sheet Tabs Quick Switcher</strong>
-                            <small class="text-muted">Click any tab below to jump straight to that tab in your Google Sheet:</small>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689" target="_blank" class="btn btn-sm btn-outline-success rounded-pill fw-bold">
-                            🛒 Orders Tab (Sheet ID: 1628576689)
-                        </a>
-                        <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714" target="_blank" class="btn btn-sm btn-outline-warning rounded-pill fw-bold text-dark">
-                            📋 Waitlist Tab (Sheet ID: 361628714)
-                        </a>
-                        <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=0" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill fw-bold">
-                            👥 Customers Tab (Sheet ID: 0)
-                        </a>
-                        <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=2047902884" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold">
-                            ⭐ Feedback Tab (Sheet ID: 2047902884)
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Main Tab Navigation -->
-            <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active rounded-pill fw-bold px-4" id="orders-tab" data-bs-toggle="pill" data-bs-target="#tab-orders" type="button" role="tab">
-                        <i class="bi bi-receipt me-1"></i> Customer Orders (<span id="tabOrderCount">0</span>)
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill fw-bold px-4" id="waitlist-tab" data-bs-toggle="pill" data-bs-target="#tab-waitlist" type="button" role="tab">
-                        <i class="bi bi-bell me-1"></i> VIP Waitlist (<span id="tabWaitlistCount">0</span>)
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill fw-bold px-4" id="customers-tab" data-bs-toggle="pill" data-bs-target="#tab-customers" type="button" role="tab">
-                        <i class="bi bi-people me-1"></i> Registered Customers (<span id="tabCustomerCount">0</span>)
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill fw-bold px-4" id="feedback-tab" data-bs-toggle="pill" data-bs-target="#tab-feedback" type="button" role="tab">
-                        <i class="bi bi-chat-quote me-1"></i> Reviews &amp; Feedback
-                    </button>
-                </li>
-            </ul>
-
-            <!-- Tab Contents -->
-            <div class="tab-content" id="adminTabContent">
-                
-                <!-- 1. Orders Tab -->
-                <div class="tab-pane fade show active" id="tab-orders" role="tabpanel">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold text-dark m-0">Recent Customer Reservations</h5>
-                            <span class="text-muted small">Auto-refreshing every 5 seconds</span>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Order Code</th>
-                                        <th>Customer Details</th>
-                                        <th>Store &amp; Window</th>
-                                        <th>Items Ordered</th>
-                                        <th>Total VND</th>
-                                        <th>Payment</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="ordersTableBody">
-                                    <tr>
-                                        <td colspan="8" class="text-center py-4 text-muted">
-                                            <span class="spinner-border spinner-border-sm me-2"></span> Loading live orders...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Waitlist Tab -->
-                <div class="tab-pane fade" id="tab-waitlist" role="tabpanel">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold text-dark m-0">VIP Snack Drop Waitlist Sign-ups</h5>
-                            <a href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714" target="_blank" class="btn btn-sm btn-outline-success rounded-pill">
-                                View in Google Sheet <i class="bi bi-box-arrow-up-right ms-1"></i>
-                            </a>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Student Name</th>
-                                        <th>Phone Number</th>
-                                        <th>Email Address</th>
-                                        <th>Joined At</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="waitlistTableBody">
-                                    <tr>
-                                        <td colspan="5" class="text-center py-4 text-muted">Loading waitlist entries...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Customers Tab -->
-                <div class="tab-pane fade" id="tab-customers" role="tabpanel">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold text-dark m-0">Registered Student Accounts</h5>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Full Name</th>
-                                        <th>Email</th>
-                                        <th>Phone</th>
-                                        <th>Campus Hub</th>
-                                        <th>Role</th>
-                                        <th>Joined At</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="customersTableBody">
-                                    <tr>
-                                        <td colspan="7" class="text-center py-4 text-muted">Loading customer accounts...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Feedback Tab -->
-                <div class="tab-pane fade" id="tab-feedback" role="tabpanel">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold text-dark m-0">Counter Inspection Ratings &amp; Feedback</h5>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Customer &amp; Snack</th>
-                                        <th>Rating</th>
-                                        <th>Comment</th>
-                                        <th>Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="feedbackTableBody">
-                                    <tr>
-                                        <td colspan="5" class="text-center py-4 text-muted">Loading feedback...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
+    <div class="container" id="dashView" hidden style="padding-bottom:48px">
+        <div class="stats" id="stats"></div>
+        <div class="tabs" role="tablist" id="tabs">
+            <button role="tab" data-tab="orders" aria-selected="true">Orders</button>
+            <button role="tab" data-tab="waitlist" aria-selected="false">Waitlist</button>
+            <button role="tab" data-tab="customers" aria-selected="false">Customers</button>
+            <button role="tab" data-tab="reviews" aria-selected="false">Reviews</button>
         </div>
-    </main>
+        <div class="toolbar"><span class="subtle" id="tabMeta"></span><button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh</button></div>
+        <div class="table-wrap" id="tablePanel" role="tabpanel"></div>
+    </div>
+</main>
 
-    <!-- Bootstrap 5 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/data.js?v=3"></script>
+<script src="assets/js/api.js?v=3"></script>
+<script src="assets/js/app.js?v=3"></script>
+<script>
+(function () {
+    const { esc, vnd, $, $$ } = NRN;
+    const views = { signin: $('#signinView'), denied: $('#deniedView'), dash: $('#dashView') };
+    const show = (name) => Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
+    let data = { orders: [], waitlist: [], customers: [], reviews: [] };
+    let tab = 'orders';
 
-    <!-- Live Data Controller -->
-    <script>
-    const SUPABASE_CONFIG = {
-        url: 'https://mguszjsjiqkpoqebzivv.supabase.co',
-        key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ndXN6anNqaXFrcG9xZWJ6aXZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0MDAwMDcsImV4cCI6MjEwOTk3NjAwN30.YnX9b_wxLVqyQ7WH2rQ3Wyhosi_oT4oSv3_qEEBZ0Ro'
+    const when = (iso) => {
+        const d = new Date(iso);
+        return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     };
+    const denied = (r) => !r.ok && (r.status === 401 || r.status === 403 || /permission|jwt|denied/i.test(r.error || ''));
 
-    function formatVnd(val) {
-        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val).replace('₫', '₫');
+    async function boot() {
+        const user = NRNApi.auth.current();
+        $('#who').hidden = !user;
+        if (!user) { show('signin'); return; }
+        $('#whoEmail').textContent = user.email;
+
+        // Ask the database whether this session is an admin (RLS uses the same function).
+        const check = await NRNApi.db.rpc('is_admin');
+        if (!check.ok || check.data !== true) { show('denied'); return; }
+        show('dash');
+        await load();
     }
 
-    async function fetchSupabase(table, query = '') {
-        try {
-            const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${table}${query}`, {
-                headers: {
-                    'apikey': SUPABASE_CONFIG.key,
-                    'Authorization': 'Bearer ' + SUPABASE_CONFIG.key
-                }
-            });
-            return await res.json();
-        } catch (e) {
-            console.warn(`Error fetching ${table}:`, e);
-            return [];
-        }
+    async function load() {
+        $('#tablePanel').innerHTML = '<div style="padding:24px" class="subtle">Loading…</div>';
+        const [o, w, c, f] = await Promise.all([
+            NRNApi.db.select('reservations', 'select=reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,total_amount,payment_status,reservation_status,created_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('users', 'select=full_name,email,phone,role,created_at,last_login_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('feedback', 'select=customer_name,rating,comment,is_public,created_at&order=created_at.desc&limit=500')
+        ]);
+        if ([o, w, c, f].some(denied)) { show('denied'); return; }
+        data = {
+            orders: o.ok ? o.data : [],
+            waitlist: w.ok ? w.data : [],
+            customers: c.ok ? c.data : [],
+            reviews: f.ok ? f.data : []
+        };
+        const revenue = data.orders.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
+        $('#stats').innerHTML = [
+            ['Orders', data.orders.length],
+            ['Order value', vnd(revenue)],
+            ['Waitlist', data.waitlist.length],
+            ['Customers', data.customers.length]
+        ].map((s) => '<div class="card stat"><span>' + esc(s[0]) + '</span><strong>' + esc(s[1]) + '</strong></div>').join('');
+        render();
     }
 
-    async function loadAllData() {
-        // 1. Orders
-        const orders = await fetchSupabase('reservations', '?select=*&order=created_at.desc');
-        document.getElementById('statOrdersCount').textContent = orders.length;
-        document.getElementById('tabOrderCount').textContent = orders.length;
+    const empty = (cols, msg) => '<tr><td colspan="' + cols + '" class="subtle" style="padding:28px;text-align:center">' + esc(msg) + '</td></tr>';
 
-        let totalRev = 0;
-        orders.forEach(o => totalRev += parseFloat(o.total_amount || 0));
-        document.getElementById('statRevenue').textContent = formatVnd(totalRev);
-
-        const tbodyOrders = document.getElementById('ordersTableBody');
-        if (orders.length === 0) {
-            tbodyOrders.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No orders found yet.</td></tr>';
+    function render() {
+        let head = '', rows = '';
+        const list = data[tab] || [];
+        if (tab === 'orders') {
+            head = '<th>Code</th><th>Customer</th><th>Store</th><th>Pickup</th><th style="text-align:right">Total</th><th>Status</th><th>Created</th>';
+            rows = list.map((r) => '<tr>' +
+                '<td><strong>' + esc(r.reservation_code) + '</strong></td>' +
+                '<td>' + esc(r.customer_name) + '<span class="sub">' + esc(r.customer_phone || r.customer_email || '') + '</span></td>' +
+                '<td>' + esc(NRN.shortStore(r.store_name)) + '</td>' +
+                '<td>' + esc(r.pickup_slot) + '</td>' +
+                '<td class="num">' + vnd(r.total_amount) + '</td>' +
+                '<td>' + esc(r.reservation_status || '') + '<span class="sub">' + esc(r.payment_status || '') + '</span></td>' +
+                '<td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(7, 'No orders yet.');
+        } else if (tab === 'waitlist') {
+            head = '<th>Name</th><th>Phone</th><th>Email</th><th>Joined</th>';
+            rows = list.map((r) => '<tr><td>' + esc(r.full_name || r.name) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.email) + '</td><td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(4, 'Nobody on the waitlist yet.');
+        } else if (tab === 'customers') {
+            // Only whitelisted columns are requested and rendered — never credentials.
+            head = '<th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Last sign-in</th>';
+            rows = list.map((r) => '<tr><td>' + esc(r.full_name) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.role) + '</td><td>' + esc(when(r.created_at)) + '</td><td>' + esc(when(r.last_login_at)) + '</td></tr>').join('') || empty(6, 'No customers yet.');
         } else {
-            tbodyOrders.innerHTML = orders.map(o => `
-                <tr>
-                    <td>
-                        <strong class="text-dark d-block">${o.reservation_code}</strong>
-                        <small class="text-muted">${o.created_at ? o.created_at.substring(0, 16) : ''}</small>
-                    </td>
-                    <td>
-                        <strong class="text-dark d-block">${o.customer_name || 'Student'}</strong>
-                        <small class="text-muted">${o.customer_email || ''}</small>
-                        <small class="text-muted d-block">${o.customer_phone || ''}</small>
-                    </td>
-                    <td>
-                        <strong class="text-dark small d-block">${o.store_name || 'Bình Thạnh'}</strong>
-                        <span class="badge bg-light text-dark border">${o.pickup_slot || 'Today'}</span>
-                    </td>
-                    <td>
-                        <span class="small text-dark">${o.items_summary || 'Snacks'}</span>
-                    </td>
-                    <td>
-                        <strong class="text-success">${formatVnd(o.total_amount)}</strong>
-                    </td>
-                    <td>
-                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">${o.payment_method || 'VietQR'}</span>
-                        <small class="d-block text-success fw-semibold">${o.payment_status || 'Paid'}</small>
-                    </td>
-                    <td>
-                        <span class="badge bg-success rounded-pill px-2 py-1">${o.reservation_status || 'Ready for Inspection'}</span>
-                    </td>
-                    <td>
-                        <a href="track.html?code=${o.reservation_code}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill">
-                            <i class="bi bi-eye"></i> View Ticket
-                        </a>
-                    </td>
-                </tr>
-            `).join('');
+            head = '<th>From</th><th>Rating</th><th>Comment</th><th>Public</th><th>Posted</th>';
+            rows = list.map((r) => '<tr><td>' + esc(r.customer_name) + '</td><td class="num">' + esc(r.rating) + ' / 5</td><td class="wrap">' + esc(r.comment) + '</td><td>' + (String(r.is_public) === '1' || r.is_public === true ? 'Yes' : 'No') + '</td><td>' + esc(when(r.created_at)) + '</td></tr>').join('') || empty(5, 'No reviews yet.');
         }
-
-        // 2. Waitlist
-        const waitlist = await fetchSupabase('waitlist', '?select=*&order=created_at.desc');
-        document.getElementById('statWaitlistCount').textContent = waitlist.length;
-        document.getElementById('tabWaitlistCount').textContent = waitlist.length;
-
-        const tbodyWaitlist = document.getElementById('waitlistTableBody');
-        if (waitlist.length === 0) {
-            tbodyWaitlist.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No waitlist entries yet.</td></tr>';
-        } else {
-            tbodyWaitlist.innerHTML = waitlist.map((w, idx) => `
-                <tr>
-                    <td>${idx + 1}</td>
-                    <td><strong class="text-dark">${w.name || w.full_name || 'Student'}</strong></td>
-                    <td><span class="badge bg-light text-dark border">${w.phone || 'N/A'}</span></td>
-                    <td>${w.email}</td>
-                    <td class="text-muted small">${w.created_at ? w.created_at.substring(0, 16) : ''}</td>
-                </tr>
-            `).join('');
-        }
-
-        // 3. Customers
-        const customers = await fetchSupabase('users', '?select=*&order=created_at.desc');
-        document.getElementById('tabCustomerCount').textContent = customers.length;
-        const tbodyCust = document.getElementById('customersTableBody');
-        if (customers.length === 0) {
-            tbodyCust.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No registered users yet.</td></tr>';
-        } else {
-            tbodyCust.innerHTML = customers.map(c => `
-                <tr>
-                    <td>${c.id}</td>
-                    <td><strong class="text-dark">${c.full_name || 'Student'}</strong></td>
-                    <td>${c.email}</td>
-                    <td>${c.phone || 'N/A'}</td>
-                    <td><small class="text-muted"><i class="bi bi-geo-alt me-1 text-success"></i>${c.preferred_hub || 'Bình Thạnh'}</small></td>
-                    <td><span class="badge bg-secondary">${c.role || 'customer'}</span></td>
-                    <td class="text-muted small">${c.created_at ? c.created_at.substring(0, 16) : ''}</td>
-                </tr>
-            `).join('');
-        }
-
-        // 4. Feedback
-        const feedback = await fetchSupabase('feedback', '?select=*&order=created_at.desc');
-        const tbodyFb = document.getElementById('feedbackTableBody');
-        if (feedback.length === 0) {
-            tbodyFb.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No feedback entries yet.</td></tr>';
-        } else {
-            tbodyFb.innerHTML = feedback.map((f, idx) => `
-                <tr>
-                    <td>${idx + 1}</td>
-                    <td><strong>${f.customer_name || 'Student'}</strong></td>
-                    <td><span class="text-warning fw-bold">${'★'.repeat(f.rating || 5)} (${f.rating}/5)</span></td>
-                    <td><em>"${f.comment || ''}"</em></td>
-                    <td class="text-muted small">${f.created_at ? f.created_at.substring(0, 16) : ''}</td>
-                </tr>
-            `).join('');
-        }
+        $('#tablePanel').innerHTML = '<table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+        $('#tabMeta').textContent = list.length + ' row' + (list.length === 1 ? '' : 's');
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        loadAllData();
-        // Auto-refresh every 5 seconds for truly live experience
-        setInterval(loadAllData, 5000);
+    $('#tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tab]');
+        if (!b) return;
+        tab = b.dataset.tab;
+        $$('#tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        render();
     });
-    </script>
+    $('#refresh').addEventListener('click', load);
+
+    const signOut = async () => { await NRNApi.auth.signOut(); boot(); };
+    $('#signOut').addEventListener('click', signOut);
+    $('#deniedSignOut').addEventListener('click', signOut);
+
+    const form = $('#signinForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertEl = $('#signinAlert');
+        if (!form.email.validity.valid || !form.password.value) { NRN.showAlert(alertEl, 'error', 'Enter your email and password.'); return; }
+        const btn = form.querySelector('button[type=submit]');
+        NRN.busy(btn, true, 'Signing in');
+        const r = await NRNApi.auth.signIn(form.email.value, form.password.value);
+        NRN.busy(btn, false);
+        if (!r.ok) { NRN.showAlert(alertEl, 'error', r.error); return; }
+        form.reset();
+        boot();
+    });
+
+    boot();
+})();
+</script>
 </body>
 </html>

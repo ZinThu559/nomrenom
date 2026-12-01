@@ -4,6 +4,13 @@
  * Store Counter Pickup Only • Zero Shipping
  */
 
+// Demo catalog: best-before dates are relative to today so listings never show as expired.
+function inDays(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 const NOMRENOM_DATA = {
     // Optional Google Apps Script Webhook URL for instant Google Sheet sync
     sheetWebhook: "",
@@ -111,7 +118,7 @@ const NOMRENOM_DATA = {
             box_type: "dented_box",
             condition_grade: "dented_box",
             condition_label: "Dented Packaging",
-            expiry_date: "2026-11-27",
+            expiry_date: inDays(15),
             price: 14000,
             original_value: 38000,
             description: "Crispy biscuit sticks coated in sweet strawberry cream. Outer carton box has a squished top-right corner from pallet transport.",
@@ -133,7 +140,7 @@ const NOMRENOM_DATA = {
             box_type: "crumbled_biscuits",
             condition_grade: "crumbled_biscuits",
             condition_label: "Crumbled / Broken",
-            expiry_date: "2026-12-04",
+            expiry_date: inDays(22),
             price: 12000,
             original_value: 32000,
             description: "Classic chocolate sandwich cookies with smooth vanilla creme. Several cookies were cracked into pieces during shipping.",
@@ -155,7 +162,7 @@ const NOMRENOM_DATA = {
             box_type: "melted_reset",
             condition_grade: "melted_reset",
             condition_label: "Melted & Re-set",
-            expiry_date: "2026-12-08",
+            expiry_date: inDays(26),
             price: 18000,
             original_value: 48000,
             description: "Crispy wafer finger covered in thick milk chocolate. Melted and re-solidified in air-conditioned storage.",
@@ -177,7 +184,7 @@ const NOMRENOM_DATA = {
             box_type: "dented_box",
             condition_grade: "dented_box",
             condition_label: "Dented Packaging",
-            expiry_date: "2026-11-23",
+            expiry_date: inDays(11),
             price: 15000,
             original_value: 35000,
             description: "Crunchy potato crisps with savory seasoning. Outer foil bag has cosmetic creases on the upper seam.",
@@ -199,7 +206,7 @@ const NOMRENOM_DATA = {
             box_type: "melted_reset",
             condition_grade: "melted_reset",
             condition_label: "Melted & Re-set",
-            expiry_date: "2026-11-30",
+            expiry_date: inDays(18),
             price: 25000,
             original_value: 65000,
             description: "Premium Japanese cocoa-dusted melt-in-mouth truffles. Misshapen cubes from temperature fluctuation.",
@@ -221,7 +228,7 @@ const NOMRENOM_DATA = {
             box_type: "dented_box",
             condition_grade: "dented_box",
             condition_label: "Dented Packaging",
-            expiry_date: "2026-11-25",
+            expiry_date: inDays(13),
             price: 16000,
             original_value: 42000,
             description: "Soft chocolate-coated sponge cakes with fluffy marshmallow filling. Outer gift box slightly crushed on edges.",
@@ -243,7 +250,7 @@ const NOMRENOM_DATA = {
             box_type: "crumbled_biscuits",
             condition_grade: "crumbled_biscuits",
             condition_label: "Crumbled / Broken",
-            expiry_date: "2026-12-01",
+            expiry_date: inDays(19),
             price: 20000,
             original_value: 55000,
             description: "Fragrant wafer layers with rich cocoa and cream filling. Wafers cracked into bite-sized pieces.",
@@ -265,7 +272,7 @@ const NOMRENOM_DATA = {
             box_type: "near_expiry",
             condition_grade: "near_expiry",
             condition_label: "Near-Expiry (7–30d)",
-            expiry_date: "2026-11-19",
+            expiry_date: inDays(7),
             price: 9000,
             original_value: 25000,
             description: "Crunchy dry noodle snack with savory spicy seasoning. Approaching printed expiry date (9 days remaining).",
@@ -287,7 +294,7 @@ const NOMRENOM_DATA = {
             box_type: "dented_box",
             condition_grade: "dented_box",
             condition_label: "Dented Packaging",
-            expiry_date: "2026-11-26",
+            expiry_date: inDays(14),
             price: 17000,
             original_value: 45000,
             description: "Crunchy biscuit sticks dipped in rich chocolate with crushed roasted almond bits. Carton bundle dented.",
@@ -309,7 +316,7 @@ const NOMRENOM_DATA = {
             box_type: "near_expiry",
             condition_grade: "near_expiry",
             condition_label: "Near-Expiry (7–30d)",
-            expiry_date: "2026-11-22",
+            expiry_date: inDays(10),
             price: 10000,
             original_value: 28000,
             description: "Seasoned crispy roasted seaweed snack. Clean shelf condition, 12 days left before printed date.",
@@ -369,3 +376,5 @@ const NOMRENOM_DATA = {
         }
     ]
 };
+
+window.NOMRENOM_DATA = NOMRENOM_DATA;

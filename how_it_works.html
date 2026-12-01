@@ -1,265 +1,127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How It Works &amp; Snack Standards – NomReNom</title>
-    
-    <!-- Bootstrap 5 CSS & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
-    <!-- Custom Theme Stylesheet -->
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>How pickup works — NomReNom</title>
+    <meta name="description" content="Reserve online, check the item at the store counter, then pay. Here's how NomReNom pickup works and what each condition grade means.">
+    <meta name="theme-color" content="#FCFCFC">
+    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <style>
+        .grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .grade { padding: 20px; }
+        .grade h3 { font-size: 16px; margin: 12px 0 6px; }
+        .grade p { font-size: 14px; color: var(--ink-2); }
+        .grade .example { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+        @media (max-width: 700px) { .grades { grid-template-columns: 1fr; } }
+        .faq { border-top: 1px solid var(--line); }
+        .faq details { border-bottom: 1px solid var(--line); }
+        .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-weight: 600; font-size: 16px; }
+        .faq summary::-webkit-details-marker { display: none; }
+        .faq summary svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--ink-3); transition: transform .2s; }
+        .faq details[open] summary svg { transform: rotate(45deg); }
+        .faq details p { padding: 0 0 18px; color: var(--ink-2); max-width: 680px; }
+        .cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px; }
+        .cta h2 { font-size: 24px; }
+        @media (max-width: 600px) { .cta { flex-direction: column; align-items: flex-start; } }
+    </style>
 </head>
 <body>
+<div id="app-header"></div>
+<main id="main">
+    <div class="container">
+        <header class="page-head">
+            <p class="eyebrow">Pickup only</p>
+            <h1 style="margin-top:8px">How pickup works</h1>
+            <p>You reserve online, look at the item at the store counter, and only pay for what you're happy with. No delivery, no surprises.</p>
+        </header>
+    </div>
 
-    <!-- Clean Modern Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-nomrenom sticky-top">
-        <div class="container-xl">
-            <a class="navbar-brand" href="index.html">
-                <span class="brand-icon"><i class="bi bi-basket2-fill"></i></span>
-                <span class="brand-text">NomReNom</span>
-            </a>
+    <section class="section-tight">
+        <div class="container">
+            <ol class="steps" style="list-style:none;padding:0;margin:0">
+                <li class="step"><h3>Pick your snacks</h3><p>Every listing shows a photo of the actual stock and a note on what's wrong with it: a dented box, broken biscuits, or a close date.</p></li>
+                <li class="step"><h3>Reserve a pickup window</h3><p>Choose a store and a window today or tomorrow. The store sets your items aside and you get a pickup code.</p></li>
+                <li class="step"><h3>Check it at the counter</h3><p>Show your code. Staff bring out your items so you can check the pack, seal and date before you take anything.</p></li>
+                <li class="step"><h3>Pay, or leave it</h3><p>Pay by VietQR or cash. If something doesn't match the listing, hand it back — you're not charged for it.</p></li>
+            </ol>
+        </div>
+    </section>
 
-            <button class="navbar-toggler border-0 p-2 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarNomReNom" aria-controls="navbarNomReNom" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-2 text-dark"></i>
-            </button>
-
-            <!-- Responsive Navigation Drawer -->
-            <div class="offcanvas-lg offcanvas-end" tabindex="-1" id="navbarNomReNom" aria-labelledby="navbarNomReNomLabel">
-                <div class="offcanvas-header border-bottom bg-white">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="brand-icon"><i class="bi bi-basket2-fill"></i></span>
-                        <h5 class="offcanvas-title text-dark fw-bold m-0" id="navbarNomReNomLabel">NomReNom</h5>
-                    </div>
-                    <button type="button" class="btn-close text-reset shadow-none" data-bs-dismiss="offcanvas" data-bs-target="#navbarNomReNom" aria-label="Close"></button>
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>What the condition tags mean</h2>
+                    <p>Every item carries one tag. None of them affect what's inside a sealed pack.</p>
                 </div>
-                
-                <div class="offcanvas-body d-flex flex-column flex-lg-row justify-content-between p-4 p-lg-0">
-                    <ul class="navbar-nav mx-lg-auto mb-3 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" href="boxes.html">Browse Snacks</a></li>
-                        <li class="nav-item"><a class="nav-link" href="track.html">Track Pickup</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="how_it_works.html">How It Works</a></li>
-                        <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
-                        <li class="nav-item"><a class="nav-link" href="reviews.html">Reviews</a></li>
-                        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
-                    </ul>
-
-                    <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pt-3 pt-lg-0 border-top border-lg-0 flex-shrink-0">
-                        <a href="cart.html" class="btn-nrn-nav-cart position-relative" title="Shopping Cart">
-                            <i class="bi bi-cart3 cart-icon"></i>
-                            <span class="cart-label d-none d-sm-inline">Cart</span>
-                            <span id="nav-cart-badge" class="badge rounded-pill bg-danger nav-cart-badge" style="display:none;">0</span>
-                        </a>
-
-                        
-                        <!-- User Sign In / Profile Dropdown -->
-                        <div class="nav-auth-container d-inline-block">
-                            <a href="login.html" class="btn btn-nrn-nav-login nav-auth-login">
-                                <i class="bi bi-person me-1"></i> Sign In
-                            </a>
-                            <div class="dropdown nav-auth-user" style="display: none;">
-                                <button class="btn dropdown-toggle d-flex align-items-center user-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle"></i>
-                                    <span class="nav-user-displayname">Account</span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
-                                    <li class="px-3 py-2 border-bottom">
-                                        <div class="fw-bold text-dark small nav-user-displayname">Student</div>
-                                        <div class="text-muted small nav-user-email">student@gmail.com</div>
-                                    </li>
-                                    <li><a class="dropdown-item" href="track.html"><i class="bi bi-receipt me-2"></i> Track Pickups</a></li>
-                                    <li><a class="dropdown-item" href="cart.html"><i class="bi bi-cart me-2"></i> My Cart</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="NomReNom.logout(event)"><i class="bi bi-box-arrow-right me-2"></i> Log Out</a></li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <a href="boxes.html" class="btn btn-nrn-nav-cta">
-                            <i class="bi bi-bag-check"></i> <span>Reserve Snacks</span>
-                        </a>
-                    </div>
-                </div>
+            </div>
+            <div class="grades">
+                <article class="card grade">
+                    <span class="tag tag-near_expiry">Near expiry</span>
+                    <h3>Best-before is 7–30 days away</h3>
+                    <p>Perfect condition, just close to the printed date. Stores clear it early because they can't sell it at full price in time.</p>
+                    <p class="example">Typical: imported crackers, noodles, chips.</p>
+                </article>
+                <article class="card grade">
+                    <span class="tag tag-dented_box">Dented packaging</span>
+                    <h3>Outer box or bag is damaged</h3>
+                    <p>Crushed corners, creased foil, torn sleeves. The inner seal is intact — we check that before listing.</p>
+                    <p class="example">Typical: Pocky, chip canisters, gift boxes.</p>
+                </article>
+                <article class="card grade">
+                    <span class="tag tag-crumbled_biscuits">Broken biscuits</span>
+                    <h3>Some pieces cracked in transit</h3>
+                    <p>Same taste, less pretty. The listing says roughly how much is broken so you know what to expect.</p>
+                    <p class="example">Typical: Oreos, wafers, cookies.</p>
+                </article>
+                <article class="card grade">
+                    <span class="tag tag-melted_reset">Melted &amp; re-set</span>
+                    <h3>Chocolate softened and hardened again</h3>
+                    <p>You may see a pale bloom or an uneven surface. It's a cosmetic change — the chocolate is safe and stored cold since.</p>
+                    <p class="example">Typical: KitKat, Meltykiss, bars.</p>
+                </article>
             </div>
         </div>
-    </nav>
+    </section>
 
-    <!-- Main Container -->
-    <main class="py-4">
-        <div class="py-5 mb-4 text-center">
-            <div class="container-xl">
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 fw-bold text-uppercase mb-2">Bình Thạnh Pilot Hub • Zero Shipping</span>
-                <h1 class="display-5 fw-bold text-dark mb-3">How NomReNom Works</h1>
-                <p class="fs-5 text-muted max-w-700 mx-auto">
-                    A pickup marketplace for near-expiry and damaged packaging food &amp; snacks in Bình Thạnh District. Browse real photos, reserve with VietQR, inspect at the store counter, and take it home!
-                </p>
+    <section class="section" style="padding-top:8px">
+        <div class="container container-narrow" style="margin-left:auto;margin-right:auto">
+            <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:18px">Questions</h2>
+            <div class="faq" id="faq"></div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="card cta">
+                <div>
+                    <h2>Ready to grab something?</h2>
+                    <p class="muted" style="margin-top:6px">New surplus is listed a few times a week at all three stores.</p>
+                </div>
+                <a class="btn btn-primary btn-lg" href="boxes.html">Browse deals</a>
             </div>
         </div>
+    </section>
+</main>
+<div id="app-footer"></div>
 
-        <div class="container-xl pb-5">
-            <!-- 4 Steps Detailed -->
-            <div class="row g-4 mb-5">
-                <!-- Step 1 -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-top border-4 border-success">
-                        <div class="fs-1 text-success mb-2 fw-bold">1</div>
-                        <h4 class="fw-bold text-dark mb-2">1. Browse Real Photos</h4>
-                        <p class="text-muted small mb-3">
-                            Partner convenience stores upload real photos of each specific snack item, showing the exact packaging condition, printed expiry date, condition grade, and steep discount.
-                        </p>
-                        <div class="p-2 bg-light rounded-3 small text-muted border">
-                            <i class="bi bi-camera-fill text-warning me-1"></i> No generic stock photos: you see the exact defect before ordering.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-top border-4 border-success">
-                        <div class="fs-1 text-primary mb-2 fw-bold">2</div>
-                        <h4 class="fw-bold text-dark mb-2">2. Reserve &amp; Pay VietQR</h4>
-                        <p class="text-muted small mb-3">
-                            Lock in your snack item instantly by scanning the dynamic VietQR code with any Vietnamese banking app. You immediately receive a 6-digit digital pickup code.
-                        </p>
-                        <div class="p-2 bg-light rounded-3 small text-muted border">
-                            <i class="bi bi-qr-code-scan text-success me-1"></i> Instant verification, zero payment fees, no double booking.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-top border-4 border-warning">
-                        <div class="fs-1 text-warning mb-2 fw-bold">3</div>
-                        <h4 class="fw-bold text-dark mb-2">3. Check at the Store</h4>
-                        <p class="text-muted small mb-3">
-                            Walk into the partner store counter near your campus. Show your pickup code and physically inspect the snack before accepting it.
-                        </p>
-                        <div class="p-2 bg-warning bg-opacity-10 text-dark rounded-3 small border border-warning">
-                            <i class="bi bi-shield-check text-warning me-1"></i> <strong>Doesn't match photo?</strong> Tap "Refuse" on your phone for an immediate full refund!
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="col-lg-3 col-md-6">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white border-top border-4 border-success">
-                        <div class="fs-1 text-danger mb-2 fw-bold">4</div>
-                        <h4 class="fw-bold text-dark mb-2">4. Pick Up &amp; Enjoy</h4>
-                        <p class="text-muted small mb-3">
-                            Satisfied with the condition? Confirm the pickup and take your items home! You just saved 40%–50% (half price!) and helped eliminate retail food waste in Bình Thạnh.
-                        </p>
-                        <div class="p-2 bg-light rounded-3 small text-muted border">
-                            <i class="bi bi-bicycle text-muted me-1"></i> <strong>No shipping:</strong> 100% store pickup means zero delivery delays and zero courier fees.
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- What Stores Can List Standards Section -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5" id="safety">
-                <div class="row align-items-center g-4">
-                    <div class="col-lg-6">
-                        <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-2">Our Strict Quality Code</span>
-                        <h2 class="display-6 fw-bold text-dark mb-3">What Stores Can List</h2>
-                        <p class="text-muted">
-                            We strictly distinguish between <em>cosmetically imperfect snacks</em> and <em>unsafe food</em>. Every item listed on NomReNom must meet these rigid criteria:
-                        </p>
-
-                        <div class="d-flex flex-column gap-3 mt-4">
-                            <div class="d-flex align-items-start gap-3">
-                                <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                    <i class="bi bi-calendar-check fs-5"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold text-dark mb-1">Near-Expiry Food (1 Month down to 7 Days Left)</h6>
-                                    <p class="text-muted small mb-0">Food with 1 month down to 7 days left before the printed expiry date. Completely fresh, safe, and packaged.</p>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-start gap-3">
-                                <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                    <i class="bi bi-box fs-5"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold text-dark mb-1">Dented or Damaged Packaging</h6>
-                                    <p class="text-muted small mb-0">Outer box corners squished from shipping pallets, crumpled cartons, or minor aesthetic creases while inner factory seal is 100% airtight.</p>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-start gap-3">
-                                <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                    <i class="bi bi-cookie fs-5"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold text-dark mb-1">Imperfect Shapes (Crumbled Biscuits &amp; Melted Chocolate)</h6>
-                                    <p class="text-muted small mb-0">Wafers and cookies that cracked in transit, or chocolate bars that melted and solidified again in air-conditioned storage.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <div class="card border-0 bg-danger bg-opacity-10 rounded-4 p-4 border border-danger">
-                            <h5 class="fw-bold text-danger mb-3 d-flex align-items-center gap-2">
-                                <i class="bi bi-slash-circle fs-4"></i> Strictly Prohibited on NomReNom
-                            </h5>
-                            <p class="small text-dark mb-3">To safeguard student health, stores face permanent platform delisting if they attempt to list:</p>
-                            <ul class="list-unstyled d-flex flex-column gap-2 small text-dark mb-0">
-                                <li><i class="bi bi-x-circle-fill text-danger me-2"></i><strong>Nothing with fewer than 7 days left</strong> before printed date</li>
-                                <li><i class="bi bi-x-circle-fill text-danger me-2"></i><strong>Nothing expired. Period.</strong> Past-date items are banned automatically</li>
-                                <li><i class="bi bi-x-circle-fill text-danger me-2"></i><strong>No punctured or broken inner seals</strong> on food wraps</li>
-                                <li><i class="bi bi-x-circle-fill text-danger me-2"></i><strong>No homemade or unlabelled goods</strong> without factory packaging</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Instant Refund Policy FAQ Section -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" id="refunds">
-                <h3 class="fw-bold text-dark mb-4 text-center">Frequently Asked Questions</h3>
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-question-circle text-success me-2"></i>Why is there no delivery shipping?</h6>
-                        <p class="text-muted small">
-                            Delivery shipping costs 25,000–35,000 ₫, which ruins the savings on a 15,000 ₫ snack! Furthermore, delicate chocolates melt and cookies crumble further inside courier bags. Counter pickup is free, fast, and right across your campus dorm.
-                        </p>
-                    </div>
-                    <div class="col-md-6">
-                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-question-circle text-success me-2"></i>How does the counter refund work?</h6>
-                        <p class="text-muted small">
-                            When you arrive at the store counter, you inspect the item before taking it. If the dent is larger than shown, or the chocolate bloom looks unacceptable, simply tap "Refuse at Counter" on your order tracking page. Your money is refunded automatically to your bank account via VietQR.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="mobile-bottom-nav">
-        <a href="index.html" class="mobile-nav-item"><i class="bi bi-house-door"></i><span>Home</span></a>
-        <a href="boxes.html" class="mobile-nav-item"><i class="bi bi-grid"></i><span>Browse</span></a>
-        <a href="cart.html" class="mobile-nav-item position-relative"><i class="bi bi-cart"></i><span>Cart</span></a>
-        <a href="track.html" class="mobile-nav-item"><i class="bi bi-geo-alt"></i><span>Track</span></a>
-        <a href="how_it_works.html" class="mobile-nav-item active"><i class="bi bi-info-circle-fill"></i><span>Guide</span></a>
-    </nav>
-
-    <!-- Standard NomReNom Footer -->
-    <footer class="footer-nomrenom">
-        <div class="container text-center">
-            <p class="text-light-50 small mb-0">© 2026 NomReNom. Built for GitHub Pages.</p>
-        </div>
-    </footer>
-
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/data.js"></script>
-    <script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=3"></script>
+<script src="assets/js/api.js?v=3"></script>
+<script src="assets/js/app.js?v=3"></script>
+<script>
+(function () {
+    const { esc, icon, $ } = NRN;
+    const faq = [
+        ['Is near-expiry food safe?', 'Yes. "Best before" is about peak quality, not safety, and everything we list is still before its printed date. We never list anything past its best-before date, and stores pull items from the app before that date arrives.'],
+        ["What if the item doesn't match the photo?", "Don't take it. Tell the counter staff and they'll remove it from your order. If you already paid by VietQR, the store refunds that item on the spot or within 24 hours to the same account."],
+        ['How do I pay?', 'At the counter, after you have checked your items. You can scan the store\'s VietQR code or pay cash. Nothing is charged when you reserve.'],
+        ['What if I miss my pickup window?', 'Your items are held until the end of the window. After that they go back on sale.  If you know you can\'t make it, reserve again for a later window.'],
+        ['Can I get it delivered?', "Not right now. Pickup keeps prices low and lets you check the condition yourself. We're focused on the Bình Thạnh pilot first."],
+        ['Can I change or cancel a reservation?', "Nothing is charged until pickup, so if your plans change you can simply not collect it — the items go back on sale after your window. To change items or time, place a new reservation."]
+    ];
+    $('#faq').innerHTML = faq.map((q) => '<details><summary>' + esc(q[0]) + icon('plus') + '</summary><p>' + esc(q[1]) + '</p></details>').join('');
+})();
+</script>
 </body>
 </html>

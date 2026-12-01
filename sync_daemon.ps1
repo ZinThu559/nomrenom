@@ -1,8 +1,12 @@
-﻿# NomReNom - Live Google Sheets Sync Daemon
+# NomReNom - Live Google Sheets Sync Daemon
 $ErrorActionPreference = "Continue"
-$sheetId = "15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM"
-$supabaseUrl = "https://mguszjsjiqkpoqebzivv.supabase.co"
-$supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ndXN6anNqaXFrcG9xZWJ6aXZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0MDAwMDcsImV4cCI6MjEwOTk3NjAwN30.YnX9b_wxLVqyQ7WH2rQ3Wyhosi_oT4oSv3_qEEBZ0Ro"
+$sheetId = if ($env:NRN_SHEET_ID) { $env:NRN_SHEET_ID } else { "15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM" }
+$supabaseUrl = if ($env:SUPABASE_URL) { $env:SUPABASE_URL } else { "https://mguszjsjiqkpoqebzivv.supabase.co" }
+# Server-side only. After the RLS lockdown the anon key can no longer read orders/customers,
+# so this script needs the service_role key. Set it in your shell, never commit it:
+#   $env:SUPABASE_SERVICE_ROLE_KEY = "<from Supabase > Project Settings > API>"
+$supabaseKey = $env:SUPABASE_SERVICE_ROLE_KEY
+if (-not $supabaseKey) { Write-Error "Set SUPABASE_SERVICE_ROLE_KEY before running this script."; exit 1 }
 $headers = @{
     "apikey" = $supabaseKey
     "Authorization" = "Bearer $supabaseKey"

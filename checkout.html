@@ -1,480 +1,192 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserve &amp; VietQR Checkout – NomReNom</title>
-    
-    <!-- Bootstrap 5 CSS & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
-    <!-- Custom Theme Stylesheet -->
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Checkout — NomReNom</title>
+    <meta name="description" content="Choose a pickup slot and reserve your snacks.">
+    <meta name="theme-color" content="#FCFCFC">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="assets/css/app.css?v=3">
+    <style>
+        .co-section + .co-section { margin-top: 18px; }
+        .co-section h2 { font-family: var(--font); font-size: 17px; letter-spacing: 0; margin-bottom: 4px; }
+        .co-section > .subtle { display: block; margin-bottom: 16px; }
+        .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        @media (max-width: 520px) { .slots { grid-template-columns: 1fr; } }
+        .store-block + .store-block { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+        .store-block h3 { font-size: 15px; margin-bottom: 2px; }
+        .store-block .subtle { display: block; margin-bottom: 12px; }
+        .mini-item { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding: 8px 0; }
+        .mini-item img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
+        .mini-item span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .pay-note { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--brand); box-shadow: 0 0 0 1px var(--brand); border-radius: var(--r); background: var(--surface); }
+        .pay-note svg { width: 20px; height: 20px; color: var(--brand); flex-shrink: 0; margin-top: 1px; }
+        .pay-note strong { display: block; font-size: 14px; }
+        .pay-note span { font-size: 13px; color: var(--ink-2); }
+    </style>
 </head>
 <body>
+<div id="app-header"></div>
+<main id="main">
+    <div class="container">
+        <header class="page-head">
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="cart.html">Bag</a><span>/</span><span>Checkout</span></nav>
+            <h1>Reserve for pickup</h1>
+        </header>
+        <div id="view"></div>
+    </div>
+</main>
+<div id="app-footer"></div>
 
-    <!-- Clean Modern Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-nomrenom sticky-top">
-        <div class="container-xl">
-            <a class="navbar-brand" href="index.html">
-                <span class="brand-icon">
-                    <i class="bi bi-basket2-fill"></i>
-                </span>
-                <span class="brand-text">NomReNom</span>
-            </a>
+<script src="assets/js/data.js?v=3"></script>
+<script src="assets/js/api.js?v=3"></script>
+<script src="assets/js/app.js?v=3"></script>
+<script>
+(function () {
+    const { DATA, esc, vnd, icon, $, cart, store, orders, shortStore } = NRN;
+    const view = $('#view');
+    const items = cart.items();
 
-            <button class="navbar-toggler border-0 p-2 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarNomReNom" aria-controls="navbarNomReNom" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-2 text-dark"></i>
-            </button>
+    if (!items.length) {
+        view.innerHTML = '<div class="card empty"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
+            '<h3>Nothing to check out</h3><p>Your bag is empty.</p><a class="btn btn-primary" href="boxes.html">Browse deals</a></div>';
+        return;
+    }
 
-            <!-- Responsive Navigation Drawer -->
-            <div class="offcanvas-lg offcanvas-end" tabindex="-1" id="navbarNomReNom" aria-labelledby="navbarNomReNomLabel">
-                <div class="offcanvas-header border-bottom bg-white">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="brand-icon">
-                            <i class="bi bi-basket2-fill"></i>
-                        </span>
-                        <h5 class="offcanvas-title text-dark fw-bold m-0" id="navbarNomReNomLabel">NomReNom</h5>
-                    </div>
-                    <button type="button" class="btn-close text-reset shadow-none" data-bs-dismiss="offcanvas" data-bs-target="#navbarNomReNom" aria-label="Close"></button>
-                </div>
-                
-                <div class="offcanvas-body d-flex flex-column flex-lg-row justify-content-between p-4 p-lg-0">
-                    <ul class="navbar-nav mx-lg-auto mb-3 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" href="boxes.html">Browse Snacks</a></li>
-                        <li class="nav-item"><a class="nav-link" href="track.html">Track Pickup</a></li>
-                        <li class="nav-item"><a class="nav-link" href="how_it_works.html">How It Works</a></li>
-                        <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
-                        <li class="nav-item"><a class="nav-link" href="reviews.html">Reviews</a></li>
-                        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
-                    </ul>
+    const groups = {};
+    items.forEach((i) => { (groups[i.bakery_id] = groups[i.bakery_id] || []).push(i); });
+    const ids = Object.keys(groups);
+    const user = NRNApi.auth.current();
+    const t = cart.totals();
 
-                    <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pt-3 pt-lg-0 border-top border-lg-0 flex-shrink-0">
-                        <a href="cart.html" class="btn-nrn-nav-cart position-relative" title="Shopping Cart">
-                            <i class="bi bi-cart3 cart-icon"></i>
-                            <span class="cart-label d-none d-sm-inline">Cart</span>
-                            <span id="nav-cart-badge" class="badge rounded-pill bg-danger nav-cart-badge" style="display:none;">0</span>
-                        </a>
+    const storeBlocks = ids.map((id) => {
+        const st = store(id) || {};
+        const slots = DATA.pickupSlots.filter((s) => String(s.bakery_id) === String(id));
+        return '<div class="store-block">' +
+            '<h3>' + esc(shortStore(st.name)) + '</h3>' +
+            '<span class="subtle">' + esc(st.address) + '</span>' +
+            '<div class="slots" role="radiogroup" aria-label="Pickup slot at ' + esc(shortStore(st.name)) + '">' +
+            slots.map((s, n) =>
+                '<label class="choice"><input type="radio" name="slot-' + esc(id) + '" value="' + esc(s.date + ' ' + s.timeRange) + '"' + (n === 0 ? ' checked' : '') + ' required>' +
+                '<span class="dot"></span><div><strong>' + esc(s.date) + ', ' + esc(s.timeRange.replace(' - ', '–')) + '</strong><span>' + s.spots + ' spots left</span></div></label>'
+            ).join('') +
+            '</div></div>';
+    }).join('');
 
-                        
-                        <!-- User Sign In / Profile Dropdown -->
-                        <div class="nav-auth-container d-inline-block">
-                            <a href="login.html" class="btn btn-nrn-nav-login nav-auth-login">
-                                <i class="bi bi-person me-1"></i> Sign In
-                            </a>
-                            <div class="dropdown nav-auth-user" style="display: none;">
-                                <button class="btn dropdown-toggle d-flex align-items-center user-profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle"></i>
-                                    <span class="nav-user-displayname">Account</span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
-                                    <li class="px-3 py-2 border-bottom">
-                                        <div class="fw-bold text-dark small nav-user-displayname">Student</div>
-                                        <div class="text-muted small nav-user-email">student@gmail.com</div>
-                                    </li>
-                                    <li><a class="dropdown-item" href="track.html"><i class="bi bi-receipt me-2"></i> Track Pickups</a></li>
-                                    <li><a class="dropdown-item" href="cart.html"><i class="bi bi-cart me-2"></i> My Cart</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="NomReNom.logout(event)"><i class="bi bi-box-arrow-right me-2"></i> Log Out</a></li>
-                                </ul>
-                            </div>
-                        </div>
+    view.innerHTML = '<form id="coForm" class="layout-aside" novalidate>' +
+        '<div>' +
+            '<section class="card card-pad co-section">' +
+                '<h2>Contact</h2><span class="subtle">We\'ll send your pickup code here. The store uses your name to find your order.</span>' +
+                '<div class="form-grid">' +
+                    '<div class="field span-2"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required maxlength="80" value="' + esc(user && user.name) + '"></div>' +
+                    '<div class="field"><label for="phone">Phone</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}" value="' + esc(user && user.phone) + '"></div>' +
+                    '<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" value="' + esc(user && user.email) + '"></div>' +
+                '</div>' +
+                (user ? '' : '<p class="subtle" style="margin-top:12px">Have an account? <a class="link" href="login.html?next=checkout.html">Sign in</a> to fill this in.</p>') +
+            '</section>' +
+            '<section class="card card-pad co-section">' +
+                '<h2>Pickup slot</h2><span class="subtle">' + (ids.length > 1 ? 'Your items are at ' + ids.length + ' stores. Pick a slot for each.' : 'We hold your items until the end of the slot.') + '</span>' +
+                storeBlocks +
+            '</section>' +
+            '<section class="card card-pad co-section">' +
+                '<h2>Payment</h2><span class="subtle">Nothing is charged now.</span>' +
+                '<div class="pay-note">' + icon('shield') + '<div><strong>Pay at the counter after checking</strong><span>Cash or VietQR at the store. If an item doesn\'t match its photo, don\'t take it and don\'t pay for it.</span></div></div>' +
+                '<div class="field" style="margin-top:16px"><label for="notes">Note for the store <span class="subtle">(optional)</span></label><textarea class="textarea" id="notes" name="notes" maxlength="300" style="min-height:80px"></textarea></div>' +
+            '</section>' +
+        '</div>' +
+        '<aside class="card card-pad sticky" aria-label="Order summary">' +
+            '<h2 style="font-size:20px;margin-bottom:8px">Order</h2>' +
+            items.map((i) => '<div class="mini-item"><img src="' + esc(i.image_url) + '" alt=""><span>' + i.qty + ' × ' + esc(i.name) + '</span><b>' + vnd(i.price * i.qty) + '</b></div>').join('') +
+            '<hr class="divider">' +
+            '<div class="summary-row"><span>Shelf price</span><span>' + vnd(t.retail) + '</span></div>' +
+            '<div class="summary-row"><span>Discount</span><span class="save">−' + vnd(t.saved) + '</span></div>' +
+            '<div class="summary-row total"><span>Pay at pickup</span><span>' + vnd(t.subtotal) + '</span></div>' +
+            '<div class="alert" id="coAlert" hidden style="margin-top:14px"></div>' +
+            '<button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:16px">Reserve ' + (ids.length > 1 ? ids.length + ' pickups' : 'pickup') + '</button>' +
+            '<p class="subtle" style="margin-top:12px;text-align:center">By reserving you agree to collect within your slot. Unclaimed items go back on sale.</p>' +
+        '</aside>' +
+    '</form>';
 
-                        <a href="boxes.html" class="btn btn-nrn-nav-cta">
-                            <i class="bi bi-bag-check"></i> <span>Reserve Snacks</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
+    const form = $('#coForm');
+    const alertEl = $('#coAlert');
 
-    <!-- Main Container -->
-    <main class="py-4">
-        <div class="container-xl">
-
-            <!-- Title & Progress Bar -->
-            <div class="mb-4">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-1">
-                        <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted">Home</a></li>
-                        <li class="breadcrumb-item"><a href="cart.html" class="text-decoration-none text-muted">Cart</a></li>
-                        <li class="breadcrumb-item active text-dark" aria-current="page">Counter Pickup Reservation</li>
-                    </ol>
-                </nav>
-                <h1 class="h3 fw-bold text-dark m-0">Store Counter Pickup &amp; VietQR Payment</h1>
-                <p class="text-muted small">Zero shipping fees • 100% store counter inspection before taking items home</p>
-            </div>
-
-            <form id="checkoutForm">
-                <div class="row g-4">
-                    <!-- Left Column: Pickup Details & Payment -->
-                    <div class="col-lg-7">
-                        
-                        <!-- 1. Pickup Store & Slot Selection -->
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                                <span class="p-2 rounded-circle bg-success text-white small d-inline-flex align-items-center justify-content-center" style="width:28px;height:28px;">1</span>
-                                Store Counter Pickup Window
-                            </h5>
-
-                            <div class="p-3 rounded-3 bg-light border mb-3">
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <i class="bi bi-shop text-success fs-5"></i>
-                                    <strong class="text-dark" id="checkoutStoreName">Siêu thị Luxy – Điện Biên Phủ Hub</strong>
-                                </div>
-                                <div class="small text-muted" id="checkoutStoreAddress">
-                                    475A Điện Biên Phủ, Phường 25, Bình Thạnh (Near HUTECH &amp; UEF)
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">Select Pickup Time Window: <span class="text-danger">*</span></label>
-                                <select class="form-select rounded-3" id="checkoutSlotSelect" required>
-                                    <option value="Today (11:00 - 14:00)">Today (11:00 - 14:00) — Counter Open</option>
-                                    <option value="Today (17:00 - 21:00)" selected>Today (17:00 - 21:00) — Evening Peak</option>
-                                    <option value="Tomorrow (11:00 - 14:00)">Tomorrow (11:00 - 14:00) — Lunch Pickup</option>
-                                    <option value="Tomorrow (17:00 - 21:00)">Tomorrow (17:00 - 21:00) — Evening Pickup</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="form-label fw-bold small">Special Instructions for Counter Staff (Optional):</label>
-                                <input type="text" id="specialNotes" class="form-control rounded-3" placeholder="Pickup instructions or special requests (optional)">
-                            </div>
-                        </div>
-
-                        <!-- 2. Student Contact Information -->
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                                <span class="p-2 rounded-circle bg-success text-white small d-inline-flex align-items-center justify-content-center" style="width:28px;height:28px;">2</span>
-                                Student Contact Information
-                            </h5>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold small">Full Name: <span class="text-danger">*</span></label>
-                                    <input type="text" id="custName" class="form-control rounded-3" placeholder="Enter your full name" value="Alex Nguyen" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold small">Phone (for SMS code): <span class="text-danger">*</span></label>
-                                    <input type="tel" id="custPhone" class="form-control rounded-3" placeholder="0912345678" value="0912345678" required>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-bold small">Email (for pickup ticket &amp; refund receipt): <span class="text-danger">*</span></label>
-                                    <input type="email" id="custEmail" class="form-control rounded-3" placeholder="alex@student.edu.vn" value="alex@student.edu.vn" required>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 3. Payment Method: VietQR Instant Transfer -->
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-                            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                                <span class="p-2 rounded-circle bg-success text-white small d-inline-flex align-items-center justify-content-center" style="width:28px;height:28px;">3</span>
-                                Payment Method
-                            </h5>
-
-                            <!-- VietQR Option (Selected) -->
-                            <div class="p-3 rounded-4 border border-success bg-light mb-3">
-                                <div class="form-check d-flex align-items-center gap-3">
-                                    <input class="form-check-input fs-5" type="radio" name="paymentMethod" id="payVietQR" value="VietQR" checked>
-                                    <label class="form-check-label w-100" for="payVietQR">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <strong class="d-block text-dark">VietQR Instant Transfer</strong>
-                                                <small class="text-muted">Zero transaction fee • Auto-confirmed in 3 seconds</small>
-                                            </div>
-                                            <span class="badge bg-success rounded-pill px-3 py-1">Recommended</span>
-                                        </div>
-                                    </label>
-                                </div>
-
-                                <!-- Dynamic QR Code Display -->
-                                <div class="mt-3 p-3 bg-white rounded-3 border text-center">
-                                    <div class="row align-items-center g-3">
-                                        <div class="col-sm-5 text-center">
-                                            <img id="vietQrImg" src="" alt="VietQR Code" class="img-fluid rounded-3 border p-1" style="max-width: 170px;">
-                                        </div>
-                                        <div class="col-sm-7 text-start">
-                                            <h6 class="fw-bold text-dark mb-1"><i class="bi bi-qr-code-scan text-success me-1"></i> Scan to Pay</h6>
-                                            <ul class="list-unstyled small text-muted mb-0">
-                                                <li><strong>Bank:</strong> MB Bank (Quân Đội)</li>
-                                                <li><strong>Account:</strong> 0912345678</li>
-                                                <li><strong>Name:</strong> NOMRENOM PILOT</li>
-                                                <li><strong>Amount:</strong> <span class="fw-bold text-success fs-6" id="qrAmountDisplay">0 ₫</span></li>
-                                                <li><strong>Content:</strong> <code id="qrCodeContent">NRN-ORDER</code></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- MoMo & VNPay Options -->
-                            <div class="p-3 rounded-3 border mb-2">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="paymentMethod" id="payMoMo" value="MoMo">
-                                    <label class="form-check-label text-dark fw-semibold" for="payMoMo">
-                                        MoMo E-Wallet
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="p-3 rounded-3 border">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="paymentMethod" id="payVNPay" value="VNPay">
-                                    <label class="form-check-label text-dark fw-semibold" for="payVNPay">
-                                        VNPay QR
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Right Column: Order Summary & Confirmation Button -->
-                    <div class="col-lg-5">
-                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 90px;">
-                            <h5 class="fw-bold text-dark mb-3">Order Review</h5>
-
-                            <div id="checkoutItemsList" class="mb-3 d-flex flex-column gap-2">
-                                <!-- Populated by JS -->
-                            </div>
-
-                            <hr class="my-3">
-
-                            <div class="d-flex justify-content-between text-muted mb-2">
-                                <span>Subtotal</span>
-                                <span class="fw-semibold text-dark" id="orderSubtotal">0 ₫</span>
-                            </div>
-
-                            <div class="d-flex justify-content-between text-muted mb-2">
-                                <span>Store Pickup Fee</span>
-                                <span class="text-success fw-semibold">FREE (0 ₫)</span>
-                            </div>
-
-                            <div class="d-flex justify-content-between text-muted mb-3">
-                                <span>Shipping Fee</span>
-                                <span class="text-success fw-semibold">0 ₫ (Counter Pickup)</span>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-4 pt-2 border-top">
-                                <span class="fw-bold text-dark fs-5">Total To Pay</span>
-                                <span class="fw-bold text-green-dark fs-3" id="orderTotal">0 ₫</span>
-                            </div>
-
-                            <button type="submit" id="btnSubmitReservation" class="btn btn-nrn-primary w-100 py-3 fs-5 fw-bold rounded-pill shadow">
-                                <i class="bi bi-shield-check me-2"></i> Confirm &amp; Get Pickup Code
-                            </button>
-
-                            <div class="mt-4 pt-3 border-top text-muted small text-center">
-                                <p class="mb-0">
-                                    <i class="bi bi-patch-check-fill text-success me-1"></i>
-                                    <strong>Real Photo Inspection Guarantee:</strong> If the snack package at the counter differs from the listing photo, tap "Refuse at Counter" for an instant 100% refund.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-
-        </div>
-    </main>
-
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="mobile-bottom-nav">
-        <a href="index.html" class="mobile-nav-item"><i class="bi bi-house-door"></i><span>Home</span></a>
-        <a href="boxes.html" class="mobile-nav-item"><i class="bi bi-grid"></i><span>Browse</span></a>
-        <a href="cart.html" class="mobile-nav-item active"><i class="bi bi-cart"></i><span>Cart</span></a>
-        <a href="track.html" class="mobile-nav-item"><i class="bi bi-geo-alt"></i><span>Track</span></a>
-        <a href="how_it_works.html" class="mobile-nav-item"><i class="bi bi-info-circle"></i><span>Guide</span></a>
-    </nav>
-
-    <!-- Standard NomReNom Footer -->
-    <footer class="footer-nomrenom">
-        <div class="container text-center">
-            <p class="text-light-50 small mb-0">© 2026 NomReNom. Built for GitHub Pages.</p>
-        </div>
-    </footer>
-
-    <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Static Catalog & Reactive Engine -->
-    <script src="assets/js/data.js"></script>
-    <script src="assets/js/app.js"></script>
-
-    <!-- Checkout Controller -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const cart = NomReNom.getCart();
-
-        // If cart is empty, redirect to boxes.html
-        if (cart.length === 0) {
-            alert('Your snack cart is empty. Please select a snack item first.');
-            window.location.href = 'boxes.html';
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+            const bad = form.querySelector(':invalid');
+            NRN.showAlert(alertEl, 'error', 'Please enter your name, a valid phone number and email.');
+            if (bad) bad.focus();
             return;
         }
+        const btn = form.querySelector('button[type=submit]');
+        NRN.busy(btn, true, 'Reserving');
 
-        const total = NomReNom.getCartTotal();
-        const firstItem = cart[0];
-        const store = NOMRENOM_DATA.stores.find(s => s.id === firstItem.bakery_id) || NOMRENOM_DATA.stores[0];
+        const contact = {
+            name: form.name.value.trim(),
+            phone: form.phone.value.replace(/\s+/g, ''),
+            email: form.email.value.trim().toLowerCase(),
+            notes: form.notes.value.trim()
+        };
+        const live = cart.items();
+        const placed = [];
+        let failed = 0;
 
-        // Store info
-        document.getElementById('checkoutStoreName').textContent = store.name;
-        document.getElementById('checkoutStoreAddress').textContent = store.address;
-
-        // Order code for QR transfer memo
-        const tempOrderCode = NomReNom.generateOrderCode();
-        document.getElementById('qrCodeContent').textContent = tempOrderCode;
-        document.getElementById('qrAmountDisplay').textContent = NomReNom.formatVnd(total);
-
-        // Public VietQR QuickLink image generator
-        const vietQrUrl = `https://img.vietqr.io/image/MB-0912345678-compact2.png?amount=${total}&addInfo=${tempOrderCode}&accountName=NOMRENOM%20PILOT`;
-        document.getElementById('vietQrImg').src = vietQrUrl;
-
-        // Render items list
-        const itemsList = document.getElementById('checkoutItemsList');
-        itemsList.innerHTML = cart.map(item => `
-            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                <div class="d-flex align-items-center gap-2">
-                    <img src="${item.image_url}" alt="${item.name}" class="rounded-2 object-fit-cover" style="width:44px;height:44px;">
-                    <div>
-                        <strong class="d-block text-dark small">${item.name}</strong>
-                        <span class="text-muted small">${NomReNom.formatVnd(item.price)} × ${item.qty}</span>
-                    </div>
-                </div>
-                <span class="fw-bold text-dark small">${NomReNom.formatVnd(item.price * item.qty)}</span>
-            </div>
-        `).join('');
-
-        document.getElementById('orderSubtotal').textContent = NomReNom.formatVnd(total);
-        document.getElementById('orderTotal').textContent = NomReNom.formatVnd(total);
-
-        // Pre-fill user details if logged in
-        const loggedUser = NomReNom.getUser();
-        if (loggedUser) {
-            if (loggedUser.full_name) document.getElementById('custName').value = loggedUser.full_name;
-            if (loggedUser.email) document.getElementById('custEmail').value = loggedUser.email;
-            if (loggedUser.phone) document.getElementById('custPhone').value = loggedUser.phone;
+        for (const id of ids) {
+            const st = store(id) || {};
+            const list = live.filter((i) => String(i.bakery_id) === String(id));
+            if (!list.length) continue;
+            const slot = (form.querySelector('input[name="slot-' + id + '"]:checked') || {}).value || '';
+            const code = orders.newCode();
+            const total = list.reduce((n, i) => n + i.price * i.qty, 0);
+            const r = await NRNApi.db.insert('reservations', {
+                reservation_code: code,
+                customer_name: contact.name,
+                customer_email: contact.email,
+                customer_phone: contact.phone,
+                store_name: st.name,
+                bakery_id: st.id,
+                pickup_slot: slot,
+                items_summary: list.map((i) => i.qty + 'x ' + i.name).join('; '),
+                items_json: list.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
+                total_amount: total,
+                payment_method: 'Pay at counter',
+                payment_status: 'Unpaid',
+                reservation_status: 'Reserved',
+                special_instructions: contact.notes
+            });
+            if (!r.ok) { failed++; continue; }
+            orders.save({
+                code,
+                customerName: contact.name,
+                email: contact.email,
+                phone: contact.phone,
+                storeId: st.id,
+                storeName: st.name,
+                storeAddress: st.address,
+                slot,
+                items: list.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, image_url: i.image_url })),
+                total,
+                paymentMethod: 'Pay at counter',
+                status: 'Reserved',
+                createdAt: new Date().toISOString()
+            });
+            list.forEach((i) => cart.remove(i.id));
+            placed.push(code);
         }
 
-        // Checkout submit handler
-        document.getElementById('checkoutForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            const btn = document.getElementById('btnSubmitReservation');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Reserving & Saving Order...';
-
-            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'VietQR';
-            const slot = document.getElementById('checkoutSlotSelect').value;
-            const customerName = document.getElementById('custName').value.trim();
-            const phone = document.getElementById('custPhone').value.trim();
-            const email = document.getElementById('custEmail').value.trim();
-            const notes = document.getElementById('specialNotes').value.trim();
-
-            const itemsSummary = cart.map(i => `${i.name} (x${i.qty})`).join('; ');
-
-            const order = {
-                code: tempOrderCode,
-                customerName,
-                email,
-                phone,
-                storeName: store.name,
-                storeAddress: store.address,
-                slot,
-                notes,
-                paymentMethod,
-                itemsSummary,
-                items: cart.map(i => ({
-                    id: i.id,
-                    name: i.name,
-                    price: i.price,
-                    qty: i.qty,
-                    subtotal: i.price * i.qty,
-                    image_url: i.image_url
-                })),
-                total,
-                status: 'Ready for Inspection',
-                createdAt: new Date().toLocaleString()
-            };
-
-            // 1. Post directly to live Supabase database (public.reservations)
-            const SUPABASE_CONFIG = {
-                url: 'https://mguszjsjiqkpoqebzivv.supabase.co',
-                key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ndXN6anNqaXFrcG9xZWJ6aXZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0MDAwMDcsImV4cCI6MjEwOTk3NjAwN30.YnX9b_wxLVqyQ7WH2rQ3Wyhosi_oT4oSv3_qEEBZ0Ro'
-            };
-
-            try {
-                await fetch(`${SUPABASE_CONFIG.url}/rest/v1/reservations`, {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_CONFIG.key,
-                        'Authorization': 'Bearer ' + SUPABASE_CONFIG.key,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=representation'
-                    },
-                    body: JSON.stringify({
-                        reservation_code: tempOrderCode,
-                        customer_name: customerName,
-                        customer_email: email,
-                        customer_phone: phone,
-                        store_name: store.name,
-                        bakery_id: store.id || 1,
-                        pickup_slot: slot,
-                        items_summary: itemsSummary,
-                        items_json: cart,
-                        total_amount: total,
-                        payment_method: paymentMethod,
-                        payment_status: 'Paid',
-                        reservation_status: 'Ready for Inspection',
-                        special_instructions: notes,
-                        created_at: new Date().toISOString()
-                    })
-                });
-            } catch (err) {
-                console.warn('Supabase reservation sync error:', err);
-            }
-
-            // 2. Optional: Post directly to Google Sheets via Webhook
-            const sheetWebhook = (typeof NOMRENOM_DATA !== 'undefined' && NOMRENOM_DATA.sheetWebhook) || window.NOMRENOM_SHEET_WEBHOOK || '';
-            if (sheetWebhook) {
-                try {
-                    fetch(sheetWebhook, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            order_code: tempOrderCode,
-                            customer_name: customerName,
-                            email: email,
-                            phone: phone,
-                            store_name: store.name,
-                            pickup_slot: slot,
-                            items_summary: itemsSummary,
-                            total_amount: total,
-                            payment_method: paymentMethod,
-                            status: 'Ready for Inspection'
-                        })
-                    }).catch(() => {});
-                } catch (err) {
-                    console.warn('Google Sheet webhook error:', err);
-                }
-            }
-
-            // 3. Save order into localStorage for instant offline access
-            NomReNom.saveReservation(order);
-
-            // 3. Clear the cart
-            NomReNom.clearCart();
-
-            // 4. Redirect to track page
-            setTimeout(() => {
-                window.location.href = `track.html?code=${tempOrderCode}`;
-            }, 600);
-        });
+        NRN.busy(btn, false);
+        if (!failed) {
+            location.href = 'track.html?code=' + encodeURIComponent(placed[0]) + '&new=1';
+            return;
+        }
+        if (placed.length) {
+            NRN.showAlert(alertEl, 'error', placed.length + ' pickup reserved (' + placed.join(', ') + '), but ' + failed + ' couldn\'t be saved. The remaining items are still in your bag — try again.');
+        } else {
+            NRN.showAlert(alertEl, 'error', 'We couldn\'t save your reservation. Check your connection and try again — nothing has been reserved yet.');
+        }
     });
-    </script>
+})();
+</script>
 </body>
 </html>

@@ -18,3 +18,9 @@ backend/storage/sessions/*
 # Temporary and scratch files
 *.tmp
 *.log
+
+# Local env / secrets
+.env
+.env.*
+*.local
+.claude/

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Nommy, happy">
+  <defs>
+    <mask id="bite" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="170" cy="58" r="20" fill="#000"/>
+      <circle cx="180" cy="88" r="17" fill="#000"/>
+    </mask>
+  </defs>
+  <g transform="rotate(6 100 100)">
+    <g mask="url(#bite)">
+      <circle cx="100" cy="102" r="80" fill="#D99A52"/>
+      <circle cx="58" cy="62" r="7" fill="#8A5226"/>
+      <circle cx="52" cy="134" r="8" fill="#8A5226"/>
+      <circle cx="104" cy="160" r="6" fill="#8A5226"/>
+      <circle cx="150" cy="140" r="7" fill="#8A5226"/>
+    </g>
+    <path d="M74 100q12-16 24 0M112 100q12-16 24 0" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

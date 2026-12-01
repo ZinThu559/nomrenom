@@ -46,6 +46,8 @@
         .decision .row { margin-top: 14px; flex-wrap: wrap; }
         .refund-note { padding: 14px 16px; border-radius: var(--r); background: var(--danger-soft); border: 1px solid #F6C9CB; color: var(--danger); font-size: 14px; margin-bottom: 20px; }
         .refund-note strong { display: block; margin-bottom: 4px; }
+        .received-note { padding: 14px 16px; border-radius: var(--r); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 14px; margin-bottom: 20px; }
+        .received-note strong { display: block; margin-bottom: 4px; }
         .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
         .lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
         .lookup-card { margin-bottom: 20px; }
@@ -139,14 +141,15 @@
 
     function showPass(o, isNew) {
         const refunded = o.status === 'Refunded';
-        const done = o.status === 'Picked Up';
-        const badge = refunded ? '100% Refunded' : done ? 'Picked Up & Completed' : 'Ready for Inspection';
+        const isPaid = String(o.paymentStatus || '').toLowerCase() === 'paid';
+        const done = o.status === 'Picked Up' || isPaid;
+        const badge = refunded ? '100% Refunded' : isPaid ? 'Received' : done ? 'Picked Up & Completed' : 'Ready for Inspection';
         const pay = o.paymentMethod || 'VietQR';
         $('#pass').innerHTML = '<article class="card pass" aria-label="Pickup Verification Pass">' +
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
                 '<div class="pass-code">' + esc(o.code) + '</div>' +
-                '<div class="pass-sub">Show this 6-digit code to store cashier</div>' +
+                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Order received' : 'Show this 6-digit code to store cashier') + '</div>' +
                 '<span class="pass-badge">' + esc(badge) + '</span>' +
             '</div>' +
                 '<img src="assets/img/' + (isNew || done ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
@@ -155,8 +158,9 @@
                 '<ol class="timeline">' +
                     '<li class="done"><strong>1. Reserved</strong>' + esc(pay) + '</li>' +
                     '<li class="' + (done || refunded ? 'done' : '') + '"><strong>2. At Counter</strong>Inspect Package</li>' +
-                    (refunded ? '<li class="bad"><strong>3. Refunded</strong></li>' : '<li class="' + (done ? 'done' : '') + '"><strong>3. Completed</strong>Take Home</li>') +
+                    (refunded ? '<li class="bad"><strong>3. Refunded</strong></li>' : isPaid ? '<li class="done"><strong>3. Received</strong>Payment Confirmed</li>' : '<li class="' + (done ? 'done' : '') + '"><strong>3. Completed</strong>Take Home</li>') +
                 '</ol>' +
+                (isPaid && !refunded ? '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Thank you for rescuing snacks with NomReNom!</div>' : '') +
                 (!done && !refunded ? '<div class="decision"><h2>Counter Inspection Decision:</h2>' +
                     '<p>Check your snack package at the counter. If the product condition matches the listed photos, click <b>"Confirm &amp; Take Home"</b>. If it looks worse or different than photographed, click <b>"Refuse at Counter"</b> for an immediate automatic 100% refund!</p>' +
                     '<div class="row"><button class="btn btn-primary" type="button" id="btnConfirm">Confirm &amp; Take Home</button>' +
@@ -176,9 +180,9 @@
                     '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
                     '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
                     '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
-                    (o.paymentStatus ? '<dt>Payment Status</dt><dd style="font-weight:600;color:' + (o.paymentStatus === 'Paid' ? 'var(--brand)' : 'var(--danger)') + '">' + esc(o.paymentStatus) + '</dd>' : '') +
+                    (isPaid ? '<dt>Status</dt><dd style="font-weight:600;color:var(--brand)">Received (Paid)</dd>' : '') +
                 '</dl>' +
-                '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(o.total) + '</span></div>' +
+                '<div class="summary-row total"><span>' + (isPaid ? 'Total Paid' : 'Total To Pay') + '</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
         '</article>' +
         '<div class="after-pass"><a class="btn btn-secondary" href="boxes.html">Rescue More Snacks</a></div>';
@@ -247,7 +251,10 @@
         lookupByCode(code.trim().toUpperCase(), qs('new') === '1');
     } else {
         const latest = orders.all()[0];
-        if (latest) showPass(latest, false);
+        if (latest) {
+            showPass(latest, false);
+            lookupByCode(latest.code, false);
+        }
     }
     renderRecent();
 

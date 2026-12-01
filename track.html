@@ -47,7 +47,7 @@
         .refund-note { padding: 14px 16px; border-radius: var(--r); background: var(--danger-soft); border: 1px solid #F6C9CB; color: var(--danger); font-size: 14px; margin-bottom: 20px; }
         .refund-note strong { display: block; margin-bottom: 4px; }
         .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-        .lookup-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; }
+        .lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
         .lookup-card { margin-bottom: 20px; }
         .lookup-alert { margin-top: 12px; }
         .recent-card { margin-top: 20px; }
@@ -70,8 +70,6 @@
             <form id="lookup" class="lookup-row" novalidate>
                 <label class="sr-only" for="code">Enter order code (NRN-YYYYMMDD-XXXX)...</label>
                 <input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter order code (NRN-YYYYMMDD-XXXX)..." maxlength="40">
-                <label class="sr-only" for="email">Email (for pickup ticket &amp; refund receipt):</label>
-                <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@student.edu.vn">
                 <button class="btn btn-dark" type="submit">Track Order</button>
             </form>
             <div class="alert lookup-alert" id="lookupAlert" hidden></div>
@@ -120,12 +118,14 @@
             code: r.reservation_code,
             customerName: r.customer_name,
             email: r.customer_email,
+            phone: r.customer_phone,
             storeName: r.store_name || st.name,
             storeAddress: st.address || '',
             slot: r.pickup_slot,
             items: Array.isArray(items) ? items : [],
             total: Number(r.total_amount) || 0,
             paymentMethod: r.payment_method,
+            paymentStatus: r.payment_status || 'Unpaid',
             status: r.reservation_status || 'Reserved',
             createdAt: r.created_at
         };
@@ -176,6 +176,7 @@
                     '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
                     '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
                     '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
+                    (o.paymentStatus ? '<dt>Payment Status</dt><dd style="font-weight:600;color:' + (o.paymentStatus === 'Paid' ? 'var(--brand)' : 'var(--danger)') + '">' + esc(o.paymentStatus) + '</dd>' : '') +
                 '</dl>' +
                 '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
@@ -205,48 +206,56 @@
         ).join('');
     }
 
-    const code = qs('code');
-    if (code) {
-        const o = orders.find(code);
-        if (o) showPass(o, qs('new') === '1');
-        else { $('#code').value = code; showNotFound(); }
-    } else {
-        const latest = orders.all()[0];
-        if (latest) showPass(latest, false);
-    }
-    renderRecent();
-
     const form = $('#lookup');
     const alertEl = $('#lookupAlert');
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        alertEl.hidden = true;
-        const c = form.code.value.trim().toUpperCase();
-        const em = form.email.value.trim().toLowerCase();
-        if (!c || !form.email.checkValidity() || !em) { form.reportValidity(); return; }
 
-        const local = orders.find(c);
-        if (local && String(local.email || '').toLowerCase() === em) {
-            history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(local.code));
-            showPass(local, false); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
-        }
+    async function lookupByCode(c, isNew) {
+        alertEl.hidden = true;
         const btn = form.querySelector('button[type=submit]');
         NRN.busy(btn, true, 'Track Order');
-        const r = await NRNApi.db.rpc('get_reservation', { p_code: c, p_email: em });
+        const r = await NRNApi.db.rpc('get_reservation_by_code', { p_code: c });
         NRN.busy(btn, false);
         if (r.ok && Array.isArray(r.data) && r.data.length) {
             const o = fromRow(r.data[0]);
             orders.save(o);
             renderRecent();
             history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(o.code));
-            showPass(o, false);
+            showPass(o, Boolean(isNew));
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (r.status === 0) {
+            return;
+        }
+        const local = orders.find(c);
+        if (local) {
+            history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(local.code));
+            showPass(local, Boolean(isNew));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+        if (r.status === 0) {
             NRN.showAlert(alertEl, 'error', 'Network error. Check your connection and try again.');
         } else {
             history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(c));
             showNotFound();
         }
+    }
+
+    const code = qs('code');
+    if (code) {
+        $('#code').value = code;
+        const o = orders.find(code);
+        if (o) showPass(o, qs('new') === '1');
+        lookupByCode(code.trim().toUpperCase(), qs('new') === '1');
+    } else {
+        const latest = orders.all()[0];
+        if (latest) showPass(latest, false);
+    }
+    renderRecent();
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = form.code.value.trim().toUpperCase();
+        if (!c) { form.reportValidity(); return; }
+        await lookupByCode(c, false);
     });
 })();
 </script>

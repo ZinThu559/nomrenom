@@ -102,12 +102,12 @@ p { margin: 0; }
 }
 
 /* ---------- announcement ticker ---------- */
-.announce { height: 32px; background: var(--surface-2); color: var(--ink-2); border-bottom: 1px solid var(--line); overflow: hidden; font-size: 12.5px; display: flex; align-items: center; }
+.announce { height: 32px; background: #171717; color: #D4D4D4; border-bottom: 1px solid #000; overflow: hidden; font-size: 12.5px; display: flex; align-items: center; }
 .announce-track { display: flex; width: max-content; animation: ticker 60s linear infinite; }
 .announce:hover .announce-track, .announce:focus-within .announce-track { animation-play-state: paused; }
 .announce-run { display: flex; align-items: center; flex-shrink: 0; }
 .announce a { padding: 0 28px; white-space: nowrap; }
-.announce a:hover { color: var(--ink); }
+.announce a:hover { color: #fff; }
 .announce .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .announce-track { animation: none; } }

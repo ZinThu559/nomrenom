@@ -35,9 +35,15 @@ grant execute on function public.is_admin() to anon, authenticated;
 -- 1. Stop storing passwords ----------------------------------------------------
 -- Passwords now live only in Supabase Auth (hashed). The old column held them
 -- in plaintext. Everyone in it should be treated as compromised.
-alter table public.users alter column password_hash drop not null;
-update public.users set password_hash = null where password_hash is not null;
-alter table public.users drop column if exists password_hash;
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'users' and column_name = 'password_hash') then
+    execute 'alter table public.users alter column password_hash drop not null';
+    execute 'update public.users set password_hash = null';
+    execute 'alter table public.users drop column password_hash';
+  end if;
+end $$;
 
 -- Profile rows are created by a trigger when someone signs up via Supabase Auth.
 create or replace function public.handle_new_auth_user()

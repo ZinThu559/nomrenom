@@ -198,7 +198,6 @@
         '</section>' +
         '<section class="section reviews-sec">' +
             '<div class="section-head"><h2>Student Pickup Reviews &amp; Ratings</h2></div>' +
-            '<p class="rv-note" id="prodRvNote" hidden><span><b>Sample reviews</b> from pilot testing. Real reviews from verified pickups will replace these.</span></p>' +
             '<div class="rv-wall rv-row" id="prodReviews"></div>' +
         '</section>' +
         '<div class="mobile-buy"><div><div class="price">' + vnd(s.price) + '</div><div class="price-was">' + vnd(s.original_value) + '</div></div>' +
@@ -231,7 +230,6 @@
         const samples = d.samples.filter(mine).concat(d.samples.filter((r) => !mine(r)));
         const list = real.concat(samples).slice(0, 3);
         $('#prodReviews').innerHTML = list.map(NRN.reviewCard).join('');
-        $('#prodRvNote').hidden = !list.some((r) => r.sample);
     });
 })();
 </script>

@@ -60,6 +60,14 @@
         .rate-stars label svg { width: 28px; height: 28px; }
         .rate-stars input:checked ~ label, .rate-stars label:hover, .rate-stars label:hover ~ label { color: #F5A524; }
         .rate-stars input:focus-visible + label { box-shadow: var(--ring); }
+        .pay-split { border: 1px solid var(--line); border-radius: var(--r-sm); background: #FAFAFA; padding: 12px 14px; margin-bottom: 16px; font-size: 13.5px; }
+        .pay-split p { color: var(--ink-2); margin-bottom: 6px; }
+        .pay-split ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+        .pay-split li { display: flex; justify-content: space-between; gap: 12px; }
+        .pay-split li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+        .pay-split li b { font-weight: 500; font-variant-numeric: tabular-nums; }
+        .pay-split li.sum { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
+        .pay-split li.sum span, .pay-split li.sum b { color: var(--ink); font-weight: 600; }
         .cod-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
         .checking-note strong { display: block; margin-bottom: 4px; }
         .checking-note .row { margin-top: 12px; }
@@ -192,6 +200,9 @@
             slipUploaded: Boolean(r.slip_uploaded),
             isMine: Boolean(r.is_mine),
             hasReview: Boolean(r.has_review),
+            checkoutRef: r.checkout_ref || '',
+            paymentTotal: r.payment_total != null ? Number(r.payment_total) : null,
+            paymentOrders: Array.isArray(r.payment_orders) ? r.payment_orders : [],
             createdAt: r.created_at,
             fromServer: true
         };
@@ -217,13 +228,23 @@
     }
 
     function paymentCard(o) {
+        // One payment covers every store order from the same checkout.
+        const ref = o.checkoutRef || o.code;
+        const amount = o.paymentTotal != null ? o.paymentTotal : o.total;
+        const group = (o.paymentOrders || []).filter((g) => !/cancel/i.test(g.status || ''));
+        const split = group.length > 1
+            ? '<div class="pay-split"><p>This payment covers ' + group.length + ' store pickups:</p><ul>' + group.map((g) =>
+                '<li><span><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a> · ' + esc(NRN.shortStore(g.store || '')) + '</span><b>' + vnd(g.total) + '</b></li>').join('') +
+              '<li class="sum"><span>Total</span><b>' + vnd(amount) + '</b></li></ul></div>'
+            : '';
         return '<section class="pay-card" aria-labelledby="payTitle">' +
-            '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your pickup code as the content, then upload your slip below.</p></header>' +
+            '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your payment reference as the content, then upload your slip below.</p></header>' +
+            split +
             '<div class="pay-grid">' +
                 '<img class="qr" src="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' VietQR Code - ' + esc(BANK.holder) + '" width="168">' +
                 '<dl class="pay-fields">' +
-                    copyField('Amount', String(Math.round(o.total)), vnd(o.total), 'amount') +
-                    copyField('Content', o.code, '<code>' + esc(o.code) + '</code>') +
+                    copyField('Amount', String(Math.round(amount)), vnd(amount), 'amount') +
+                    copyField('Content', ref, '<code>' + esc(ref) + '</code>') +
                     copyField('Account', BANK.account.replace(/\s/g, ''), '<code>' + esc(BANK.account) + '</code>') +
                     '<div class="pay-field"><dt>Bank</dt><dd>' + esc(BANK.name) + '</dd><span></span></div>' +
                     '<div class="pay-field"><dt>Name</dt><dd>' + esc(BANK.holder) + '</dd><span></span></div>' +

@@ -42,6 +42,8 @@
         .qr-box dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
         .qr-box[hidden] { display: none; }
         .pay-methods { margin-bottom: 14px; }
+        .store-split .summary-row { font-size: 13px; color: var(--ink-2); padding: 3px 0; }
+        .store-split > .subtle { display: block; font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
         .choice.is-disabled { opacity: .55; cursor: not-allowed; }
         @media (max-width: 520px) { .qr-box { grid-template-columns: 1fr; justify-items: start; } }
         .guarantee-note { margin-top: 14px; font-size: 13px; color: var(--ink-2); padding: 12px 14px; border-radius: var(--r); background: var(--brand-soft); border: 1px solid #BDE9D3; }
@@ -174,7 +176,7 @@
                 '<div id="bankPay">' +
                     '<ol class="pay-steps">' +
                         '<li><b>Confirm your order</b><span>You get your pickup code' + (multi ? 's (one per store)' : '') + '.</span></li>' +
-                        '<li><b>Transfer the exact amount</b><span>Use your pickup code as the transfer content.</span></li>' +
+                        '<li><b>Transfer the exact amount</b><span>' + (multi ? 'One transfer covers all ' + ids.length + ' store pickups. ' : '') + 'Use your payment reference as the transfer content.</span></li>' +
                         '<li><b>Upload your transfer slip</b><span>A screenshot of the bank confirmation.</span></li>' +
                         '<li><b>We verify your payment</b><span>Staff check slips during store hours. Your pass updates to Received.</span></li>' +
                     '</ol>' +
@@ -184,9 +186,9 @@
                             '<dt>Account:</dt><dd><code>' + esc(BANK.account) + '</code></dd>' +
                             '<dt>Name:</dt><dd><b>' + esc(BANK.holder) + '</b></dd>' +
                             '<dt>Amount:</dt><dd><b>' + vnd(t.subtotal) + '</b></dd>' +
-                            '<dt>Content:</dt><dd>Your pickup code (shown after you confirm)</dd>' +
+                            '<dt>Content:</dt><dd>Your payment reference (shown after you confirm)</dd>' +
                         '</dl></div></div>' +
-                    '<p class="subtle pay-hint">Please don\'t transfer yet if you haven\'t confirmed — you\'ll need the pickup code as the transfer content.</p>' +
+                    '<p class="subtle pay-hint">Please don\'t transfer yet if you haven\'t confirmed — you\'ll need the payment reference as the transfer content.</p>' +
                 '</div>' +
                 '<div id="codPay" hidden>' +
                     '<ol class="pay-steps">' +
@@ -202,6 +204,11 @@
             '<h2 class="review-title">Order Review</h2>' +
             items.map((i) => '<div class="mini-item"><img src="' + esc(i.image_url) + '" alt=""><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + i.qty + '</small></span><b>' + vnd(i.price * i.qty) + '</b></div>').join('') +
             '<hr class="divider">' +
+            (multi ? '<div class="store-split"><span class="subtle">' + ids.length + ' store pickups</span>' + ids.map((id) => {
+                const st = DATA.stores.find((x) => String(x.id) === String(id)) || {};
+                const sub = groups[id].reduce((n, i) => n + i.price * i.qty, 0);
+                return '<div class="summary-row"><span>' + esc(NRN.shortStore(st.name || 'Store')) + '</span><span>' + vnd(sub) + '</span></div>';
+            }).join('') + '<hr class="divider"></div>' : '') +
             '<div class="summary-row"><span>Subtotal</span><span>' + vnd(t.subtotal) + '</span></div>' +
             '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
             '<div class="summary-row"><span>Shipping Fee</span><span class="free">0 ₫ (Counter Pickup)</span></div>' +
@@ -271,10 +278,11 @@
 
         // Keep a local copy so the pass shows instantly; the server stays the source of truth.
         r.data.forEach((row) => {
-            const st = DATA.stores.find((s) => s.name === row.store_name) || {};
+            const st = DATA.stores.find((s) => String(s.id) === String(row.bakery_id)) || DATA.stores.find((s) => s.name === row.store_name) || {};
             const list = live.filter((i) => String(i.bakery_id) === String(st.id));
             orders.save({
                 code: row.reservation_code,
+                checkoutRef: row.checkout_ref || '',
                 customerName: form.name.value.trim(),
                 storeId: st.id,
                 storeName: row.store_name,

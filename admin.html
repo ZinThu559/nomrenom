@@ -112,6 +112,8 @@
         .q-head .num { text-align: right; }
         .q-row { padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); transition: opacity .2s, transform .2s; }
         .q-row:last-child { border-bottom: 0; }
+        .q-sub-code { border: 0; background: none; padding: 0; font-family: var(--mono); font-size: 11.5px; color: var(--brand); cursor: pointer; }
+        .q-sub-code:hover { text-decoration: underline; }
         .q-row:hover { background: #FCFCFC; }
         .q-row.leaving { opacity: 0; transform: translateX(10px); }
         .q-row.busy { opacity: .55; pointer-events: none; }
@@ -449,7 +451,7 @@
         if (busy) return;
         if (!loadedOnce) $('#panel').innerHTML = '<div class="panel loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
         const [o, c, w, f, l, s, st] = await Promise.all([
-            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at,checkout_ref&order=created_at.desc&limit=1000'),
             NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=1000'),
@@ -475,8 +477,19 @@
     const openOverlay = () => !!document.querySelector('.drawer, .lightbox') || $('#rejectDialog').open || $('#sheetMenu').open;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && timer && section !== 'settings') load(); });
 
-    const queue = () => data.orders.filter((r) => r.payment_status === 'Checking' && !hiddenCodes.has(r.reservation_code))
-        .sort((a, b) => String(a.slip_uploaded_at || a.created_at).localeCompare(String(b.slip_uploaded_at || b.created_at)));
+    // One queue row per payment: store orders from the same checkout share a reference and a slip.
+    const queue = () => {
+        const seen = new Map();
+        data.orders.filter((r) => r.payment_status === 'Checking' && !hiddenCodes.has(r.reservation_code)).forEach((r) => {
+            const key = r.checkout_ref || r.reservation_code;
+            if (!seen.has(key)) seen.set(key, Object.assign({}, r, { _group: [] }));
+            seen.get(key)._group.push(r);
+        });
+        return [...seen.values()].map((g) => Object.assign(g, {
+            _ref: g.checkout_ref || g.reservation_code,
+            _total: g._group.reduce((n, x) => n + Number(x.total_amount || 0), 0)
+        })).sort((a, b) => String(a.slip_uploaded_at || a.created_at).localeCompare(String(b.slip_uploaded_at || b.created_at)));
+    };
 
     function renderKpis() {
         const q = queue().length;
@@ -669,16 +682,19 @@
     }
 
     function queueRow(r) {
+        const group = r._group || [r];
         return '<div class="q-row" data-code="' + esc(r.reservation_code) + '">' +
             '<div class="c-thumb"><button class="thumb" type="button" data-zoom="' + esc(r.slip_path || '') + '" aria-label="View slip for ' + esc(r.reservation_code) + '">' +
                 (r.slip_path ? '<span data-slip="' + esc(r.slip_path) + '"><span class="skeleton" style="display:block;width:100%;height:100%"></span></span>' : '<span>No slip</span>') +
             '</button></div>' +
-            '<div class="q-cell c-order"><button class="q-code" type="button" data-open="' + esc(r.reservation_code) + '">' + esc(r.reservation_code) + '</button>' +
+            '<div class="q-cell c-order"><button class="q-code" type="button" data-open="' + esc(r.reservation_code) + '">' + esc(group.length > 1 ? r._ref : r.reservation_code) + '</button>' +
                 '<span class="sub">' + esc(r.customer_name || '') + ' · <span class="mono">' + esc(r.customer_phone || '') + '</span></span>' +
-                '<span class="sub">Note: <span class="mono">' + esc(r.reservation_code) + '</span></span></div>' +
-            '<div class="q-cell c-pick">' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></div>' +
+                '<span class="sub">Transfer note: <span class="mono">' + esc(r._ref || r.reservation_code) + '</span></span></div>' +
+            '<div class="q-cell c-pick">' + (group.length > 1
+                ? esc(group.length + ' store pickups') + group.map((g) => '<span class="sub"><button class="q-sub-code" type="button" data-open="' + esc(g.reservation_code) + '">' + esc(g.reservation_code) + '</button> · ' + esc(NRN.shortStore(g.store_name || '')) + ' · ' + vnd(g.total_amount) + '</span>').join('')
+                : esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span>') + '</div>' +
             '<div class="q-cell c-up"><span class="sub" style="white-space:normal">' + esc(ago(r.slip_uploaded_at)) + '</span></div>' +
-            '<div class="q-cell q-amount">' + vnd(r.total_amount) + '</div>' +
+            '<div class="q-cell q-amount">' + vnd(r._total != null ? r._total : r.total_amount) + '</div>' +
             '<div class="q-actions">' +
                 '<button class="btn btn-secondary btn-sm" type="button" data-reject="' + esc(r.reservation_code) + '">Reject</button>' +
                 '<button class="btn btn-primary btn-sm" type="button" data-approve="' + esc(r.reservation_code) + '">Approve</button>' +
@@ -789,14 +805,17 @@
             NRN.toast(action === 'approve' ? 'Could not approve' : 'Could not reject', (r.data && r.data.message) || r.error || 'Please try again.');
             return false;
         }
-        hiddenCodes.add(code);
-        const o = data.orders.find((x) => x.reservation_code === code);
-        if (o) {
+        // Bank transfers are reviewed per payment: update every order in the same checkout.
+        const first = data.orders.find((x) => x.reservation_code === code);
+        const sameGroup = (x) => first && x.reservation_code !== code && first.checkout_ref && x.checkout_ref === first.checkout_ref &&
+            !/cash/i.test(first.payment_method || '') && x.payment_status !== 'Paid';
+        data.orders.filter((x) => x.reservation_code === code || sameGroup(x)).forEach((o) => {
+            hiddenCodes.add(o.reservation_code);
             o.payment_status = action === 'approve' ? 'Paid' : 'Unpaid';
             o.reservation_status = action === 'approve' ? 'Received' : 'Reserved';
             o.payment_note = note || (action === 'approve' ? o.payment_note : null);
             o.verified_at = new Date().toISOString();
-        }
+        });
         const refresh = () => { renderKpis(); setCounts(); render(); };
         if (row) { row.classList.add('leaving'); setTimeout(refresh, 200); } else refresh();
         NRN.toast(action === 'approve' ? 'Payment approved' : 'Payment rejected', code + (action === 'approve' ? ' marked Paid' : ' — customer asked to re-upload'));

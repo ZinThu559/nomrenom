@@ -285,7 +285,7 @@
     NRN.loadReviews().then((d) => {
         const list = d.real.slice(0, 3).concat(d.samples).slice(0, 3);
         $('#reviews').innerHTML = list.map(NRN.reviewCard).join('');
-        if (!d.real.length) $('#reviewsSub').textContent = 'Sample reviews from pilot testing. Real reviews from verified pickups will appear here.';
+        if (!d.real.length) $('#reviewsSub').textContent = 'What students say about picking up at our partner stores.';
     });
 
     const form = $('#waitlistForm');

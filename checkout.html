@@ -138,7 +138,8 @@
             '</div></div>';
     }).join('');
 
-    const qrUrl = 'assets/img/vietqr-techcombank.jpg';
+    const BANK = NRN.DATA.bank;
+    const qrUrl = BANK.qr;
     const multi = ids.length > 1;
 
     view.innerHTML = '<form id="coForm" class="layout-aside" novalidate>' +
@@ -169,11 +170,11 @@
                     '<li><b>Upload your transfer slip</b><span>A screenshot of the bank confirmation.</span></li>' +
                     '<li><b>We verify your payment</b><span>Staff check slips during store hours. Your pass updates to Received.</span></li>' +
                 '</ol>' +
-                '<div class="qr-box" id="qrBox"><img src="' + esc(qrUrl) + '" alt="Techcombank VietQR Code - NGUYEN HOANG HUYEN TRAM" width="180">' +
+                '<div class="qr-box" id="qrBox"><img src="' + esc(qrUrl) + '" alt="' + esc(BANK.name + ' VietQR Code - ' + BANK.holder) + '" width="180">' +
                     '<div><h3>Scan to Pay (VietQR)</h3><dl>' +
-                        '<dt>Bank:</dt><dd><b>Techcombank</b></dd>' +
-                        '<dt>Account:</dt><dd><code>1903 9245 0990 15</code></dd>' +
-                        '<dt>Name:</dt><dd><b>NGUYEN HOANG HUYEN TRAM</b></dd>' +
+                        '<dt>Bank:</dt><dd><b>' + esc(BANK.name) + '</b></dd>' +
+                        '<dt>Account:</dt><dd><code>' + esc(BANK.account) + '</code></dd>' +
+                        '<dt>Name:</dt><dd><b>' + esc(BANK.holder) + '</b></dd>' +
                         '<dt>Amount:</dt><dd><b>' + vnd(t.subtotal) + '</b></dd>' +
                         '<dt>Content:</dt><dd>Your pickup code (shown after you confirm)</dd>' +
                     '</dl></div></div>' +

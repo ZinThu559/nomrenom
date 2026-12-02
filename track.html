@@ -157,7 +157,7 @@
         if (clean.length !== l.length) localStorage.setItem(k, JSON.stringify(clean));
     } catch (e) { /* ignore */ }
 
-    const BANK = { name: 'Techcombank', account: '1903 9245 0990 15', holder: 'NGUYEN HOANG HUYEN TRAM', qr: 'assets/img/vietqr-techcombank.jpg' };
+    const BANK = NRN.DATA.bank;
     const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
     const user = NRNApi.auth.current();
 
@@ -207,7 +207,7 @@
         return '<section class="pay-card" aria-labelledby="payTitle">' +
             '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your pickup code as the content, then upload your slip below.</p></header>' +
             '<div class="pay-grid">' +
-                '<img class="qr" src="' + esc(BANK.qr) + '" alt="Techcombank VietQR Code - ' + esc(BANK.holder) + '" width="168">' +
+                '<img class="qr" src="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' VietQR Code - ' + esc(BANK.holder) + '" width="168">' +
                 '<dl class="pay-fields">' +
                     copyField('Amount', String(Math.round(o.total)), vnd(o.total), 'amount') +
                     copyField('Content', o.code, '<code>' + esc(o.code) + '</code>') +

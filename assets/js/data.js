@@ -5,6 +5,15 @@
  */
 
 const NOMRENOM_DATA = {
+    // Bank-transfer details shown at checkout and on the payment page.
+    bank: {
+        name: 'BIDV',
+        fullName: 'Bank for Investment and Development of Vietnam',
+        account: '8816577809',
+        holder: 'ZIN THU HEIN HTET',
+        qr: 'assets/img/vietqr-bidv.jpg'
+    },
+
     // Optional Google Apps Script Webhook URL for instant Google Sheet sync
     sheetWebhook: "",
 
@@ -331,7 +340,7 @@ const NOMRENOM_DATA = {
             id: 2,
             customer_name: "Minh Anh (HUTECH Student)",
             rating: 5,
-            comment: "Reserved the Fresh Assorted Cakes – 20 Flavors box at Siêu thị Luxy on Điện Biên Phủ. Every mini cake inside was individually sealed and super fresh for study nights. Paid via Techcombank VietQR in 5 seconds!",
+            comment: "Reserved the Fresh Assorted Cakes – 20 Flavors box at Siêu thị Luxy on Điện Biên Phủ. Every mini cake inside was individually sealed and super fresh for study nights. Paid via BIDV VietQR in 5 seconds!",
             date: "2 days ago",
             snack_name: "Fresh Assorted Cakes – 20 Flavors",
             store_name: "Siêu thị Luxy – Điện Biên Phủ Hub"

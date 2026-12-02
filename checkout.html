@@ -69,6 +69,8 @@
         .mini-item small { font-variant-numeric: tabular-nums; }
         .co-alert { margin-top: 14px; }
         .co-submit { margin-top: 16px; }
+        .co-submit + .co-submit { margin-top: 8px; }
+        .bidv-note { font-size: 12.5px; margin-top: 8px; line-height: 1.5; }
         .choice:has(input:checked) .head strong { color: var(--brand-ink); }
         .pay-steps { list-style: none; counter-reset: ps; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
         .pay-steps li { counter-increment: ps; display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; font-size: 14px; }
@@ -215,7 +217,9 @@
             '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
             '<p class="subtle confirm-note">Prices and stock are confirmed when you place your order.</p>' +
             '<div class="alert co-alert" id="coAlert" hidden role="alert"></div>' +
-            '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit">Confirm &amp; Get Pickup Code</button>' +
+            '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit" data-mode="bidv" id="payBidvBtn" hidden>Confirm &amp; pay with BIDV</button>' +
+            '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit" data-mode="plain" id="confirmBtn">Confirm &amp; Get Pickup Code</button>' +
+            '<p class="subtle bidv-note" id="bidvNote" hidden>Places your order, then opens BIDV SmartBanking with the total and payment reference filled in. Other banks: use “Confirm &amp; Get Pickup Code” and pay from your order page.</p>' +
             '<div class="guarantee-note"><strong>Real Photo Inspection Guarantee:</strong> If the snack package at the counter differs from the listing photo, tap "Refuse at Counter" for an instant 100% refund.</div>' +
         '</aside>' +
     '</form>';
@@ -223,17 +227,30 @@
     const form = $('#coForm');
     const alertEl = $('#coAlert');
     const payMethod = () => ((form.querySelector('input[name=payMethod]:checked') || {}).value || 'bank_transfer');
+    // On phones with bank transfer, offer one-tap "Confirm & pay with BIDV" (order first, then open the bank app).
+    const isPhone = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 760;
+    function syncPayButtons() {
+        const bidv = payMethod() === 'bank_transfer' && isPhone();
+        $('#payBidvBtn').hidden = !bidv;
+        $('#bidvNote').hidden = !bidv;
+        const plain = $('#confirmBtn');
+        plain.classList.toggle('btn-primary', !bidv);
+        plain.classList.toggle('btn-secondary', bidv);
+    }
     form.addEventListener('change', (e) => {
         if (e.target.name !== 'payMethod') return;
         const cod = payMethod() === 'cod';
         $('#bankPay').hidden = cod;
         $('#codPay').hidden = !cod;
+        syncPayButtons();
     });
+    syncPayButtons();
     let submitting = false;
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (submitting) return;
+        const openBidv = !!(e.submitter && e.submitter.dataset.mode === 'bidv') && payMethod() === 'bank_transfer';
         alertEl.hidden = true;
         if (!form.checkValidity()) {
             const bad = form.querySelector(':invalid');
@@ -248,8 +265,8 @@
         ids.forEach((id) => { slots[id] = (form.querySelector('input[name="slot-' + id + '"]:checked') || {}).value || ''; });
 
         submitting = true;
-        const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Reserving & Saving Order...');
+        const btn = (e.submitter && !e.submitter.hidden) ? e.submitter : $('#confirmBtn');
+        NRN.busy(btn, true, openBidv ? 'Placing order…' : 'Reserving & Saving Order...');
         // Prices, stock and pickup codes are decided by the server (place_order).
         const r = await NRNApi.db.rpc('place_order', {
             p_items: live.map((i) => ({ id: i.id, qty: i.qty })),
@@ -297,7 +314,21 @@
             });
         });
         cart.clear();
-        location.href = 'track.html?code=' + encodeURIComponent(r.data[0].reservation_code) + '&new=1';
+        const trackUrl = 'track.html?code=' + encodeURIComponent(r.data[0].reservation_code) + '&new=1';
+        if (openBidv) {
+            // Pay the server-confirmed total with the checkout's payment reference; BIDV returns to the order page.
+            const total = r.data.reduce((n, row) => n + Number(row.total_amount || 0), 0);
+            const ref = r.data[0].checkout_ref || r.data[0].reservation_code;
+            const back = new URL(trackUrl, location.href).href;
+            location.href = 'https://dl.vietqr.io/pay?app=bidv' +
+                '&ba=' + encodeURIComponent(BANK.account + '@' + BANK.code) +
+                '&am=' + Math.round(total) +
+                '&tn=' + encodeURIComponent(ref) +
+                '&bn=' + encodeURIComponent(BANK.holder) +
+                '&url=' + encodeURIComponent(back);
+            return;
+        }
+        location.href = trackUrl;
     });
 })();
 </script>

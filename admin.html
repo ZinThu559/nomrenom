@@ -94,6 +94,23 @@
         .table td.muted { color: var(--ink-3); }
         .table tbody tr:hover { background: #FAFAFA; }
         .table tbody tr.clickable { cursor: pointer; }
+        /* orders grouped by checkout */
+        .table tr.g-parent td:first-child { white-space: nowrap; }
+        .g-chev { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; color: var(--ink-3); transition: transform .15s; }
+        .g-chev svg { width: 14px; height: 14px; }
+        .g-parent.is-open .g-chev { transform: rotate(90deg); }
+        .g-parent.is-open td { background: #FAFAFA; border-bottom-color: transparent; }
+        .g-child td { background: #FCFCFC; font-size: 13.5px; }
+        .g-child td:first-child { padding-left: 28px; }
+        .g-indent { display: inline-flex; align-items: center; gap: 8px; border-left: 2px solid var(--line-2); padding-left: 10px; }
+        .g-stores { font-weight: 500; }
+        .g-progress { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+        .g-part h3 .mono { font-size: 13px; color: var(--brand); }
+        .g-sibs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+        .g-sibs li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+        .g-sibs li.is-this { background: var(--surface-2); }
+        .pk-row-ref, .pk-res-ref { display: block; font-size: 11px; color: var(--ink-3); }
+
         .status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid; }
         .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .status-amber { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
@@ -536,7 +553,7 @@
         if (busy) return;
         if (!loadedOnce) $('#panel').innerHTML = '<div class="panel loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
         const [o, c, w, f, l, s, st] = await Promise.all([
-            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at,checkout_ref,ready_at,picked_up_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at,checkout_ref,ready_at,picked_up_at,bakery_id&order=created_at.desc&limit=1000'),
             NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=1000'),
@@ -647,11 +664,42 @@
     function closeLightbox() { const lb = $('.lightbox'); if (lb) lb.remove(); if (!$('.drawer')) document.body.style.overflow = ''; }
 
     /* ---------------- rows per section (shared by render + CSV) ---------------- */
-    function filteredOrders() {
-        const q = orderQuery.trim().toLowerCase();
-        return data.orders.filter((r) => (orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter)) &&
-            (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
+    // Orders are organised by checkout: store orders that share a checkout_ref form one group
+    // (one payment, several store pickups). Orders without a checkout_ref are their own group.
+    const expandedGroups = new Set();
+    function orderGroups() {
+        const map = new Map();
+        data.orders.forEach((r) => {
+            const key = r.checkout_ref ? 'ref:' + r.checkout_ref : 'one:' + r.reservation_code;
+            if (!map.has(key)) map.set(key, { key, ref: r.checkout_ref || '', orders: [] });
+            map.get(key).orders.push(r);
+        });
+        return [...map.values()].map((g) => {
+            g.orders.sort((a, b) => (Number(a.bakery_id) || 0) - (Number(b.bakery_id) || 0));
+            const live = g.orders.filter((o) => !/cancel/i.test(o.reservation_status || ''));
+            const first = g.orders[0];
+            g.created = g.orders.reduce((m, o) => (String(o.created_at) < String(m) ? o.created_at : m), first.created_at);
+            g.customer = first;
+            g.total = (live.length ? live : g.orders).reduce((n, o) => n + (Number(o.total_amount) || 0), 0);
+            g.methods = [...new Set(g.orders.map((o) => o.payment_method || ''))].filter(Boolean).join(' / ');
+            g.cancelled = !live.length;
+            g.payStatus = g.cancelled ? 'Cancelled'
+                : live.every((o) => o.payment_status === 'Paid') ? 'Paid'
+                : live.some((o) => o.payment_status === 'Checking') ? 'Checking' : 'Unpaid';
+            g.picked = live.filter((o) => /picked up/i.test(o.reservation_status || '')).length;
+            g.live = live.length;
+            return g;
+        }).sort((a, b) => String(b.created).localeCompare(String(a.created)));
     }
+    const matchesFilter = (r) => orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter);
+    function filteredGroups() {
+        const q = orderQuery.trim().toLowerCase();
+        return orderGroups().filter((g) => g.orders.some(matchesFilter) &&
+            (!q || (g.ref || '').toLowerCase().includes(q) ||
+                g.orders.some((r) => [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q))));
+    }
+    // Flat list (one line per store order) for CSV export and anything that needs rows.
+    function filteredOrders() { return filteredGroups().flatMap((g) => g.orders); }
     /* ---------------- pickups ---------------- */
     const stLower = (r) => String(r.reservation_status || '').toLowerCase();
     const isClosed = (r) => ['picked up', 'cancelled'].includes(stLower(r));
@@ -700,6 +748,7 @@
         const due = isCod(r) && r.payment_status !== 'Paid';
         return '<div class="panel pk-result">' +
             '<div class="pk-res-head"><div><span class="mono pk-res-code">' + esc(r.reservation_code) + '</span>' +
+                (r.checkout_ref ? '<span class="pk-res-ref mono">Checkout ' + esc(r.checkout_ref) + '</span>' : '') +
                 '<div class="pk-res-who"><strong>' + esc(firstName(r.customer_name)) + '</strong><span class="mono">' + esc(maskPhone(r.customer_phone)) + '</span></div></div>' +
                 '<div class="pk-res-pills">' + pill(r.reservation_status || 'Reserved') + pill(r.payment_status || 'Unpaid') + '</div></div>' +
             '<div class="pk-res-grid">' +
@@ -718,6 +767,7 @@
         return '<li class="pk-row">' +
             '<button class="pk-row-main" type="button" data-pick="' + esc(r.reservation_code) + '">' +
                 '<span class="mono">' + esc(r.reservation_code) + '</span>' +
+                (r.checkout_ref ? '<span class="pk-row-ref mono">' + esc(r.checkout_ref) + '</span>' : '') +
                 '<span class="pk-row-who">' + esc(firstName(r.customer_name)) + ' · ' + esc(NRN.shortStore(r.store_name || '')) + '</span>' +
                 '<span class="pk-row-sub">' + esc(r.pickup_slot || '') + (kind === 'done' ? ' · ' + esc(when(r.picked_up_at)) : '') + (isCod(r) && r.payment_status !== 'Paid' ? ' · Cash ' + vnd(r.total_amount) : '') + '</span>' +
             '</button>' +
@@ -800,7 +850,7 @@
     const EXPORTS = {
         payments: () => ({ rows: queue(), cols: ORDER_COLS.concat([['Slip uploaded (UTC)', (r) => isoStamp(r.slip_uploaded_at)]]) }),
         pickups: () => ({ rows: toPrepare().concat(readyList()), cols: [['Stage', (r) => (isReadyO(r) ? 'Ready for pickup' : 'To prepare')]].concat(ORDER_COLS).concat([['Ready at (UTC)', (r) => isoStamp(r.ready_at)]]) }),
-        orders: () => ({ rows: filteredOrders(), cols: ORDER_COLS }),
+        orders: () => ({ rows: filteredOrders(), cols: [['Checkout ref', (r) => r.checkout_ref || '']].concat(ORDER_COLS) }),
         customers: () => ({ rows: data.customers, cols: [['ID', (r) => r.id], ['Full name', (r) => r.full_name], ['Email', (r) => r.email], ['Phone', (r) => r.phone], ['Role', (r) => r.role], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
         waitlist: () => ({ rows: data.waitlist, cols: [['Name', (r) => r.name || r.full_name], ['Phone', (r) => r.phone], ['Email', (r) => r.email], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
         reviews: () => ({ rows: data.reviews, cols: [['Customer', (r) => r.customer_name], ['Rating', (r) => Number(r.rating) || 0], ['Comment', (r) => r.comment], ['Date (UTC)', (r) => isoStamp(r.created_at)]] }),
@@ -863,16 +913,39 @@
         } else if (section === 'pickups') {
             renderPickups(p);
         } else if (section === 'orders') {
-            const list = filteredOrders();
-            p.innerHTML = table('<th>Order</th><th>Customer</th><th>Store &amp; pickup</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th>',
-                list.map((r) => '<tr class="clickable" tabindex="0" data-open="' + esc(r.reservation_code) + '">' +
-                    '<td><span class="mono">' + esc(r.reservation_code) + '</span><span class="sub">' + esc(when(r.created_at)) + '</span></td>' +
-                    '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub mono">' + esc(r.customer_phone || '') + '</span></td>' +
-                    '<td>' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></td>' +
-                    '<td class="wrap">' + esc(r.items_summary || itemsText(r)) + '</td>' +
-                    '<td class="num">' + vnd(r.total_amount) + '</td>' +
-                    '<td>' + pill(r.payment_status || 'Unpaid') + '<span class="sub">' + esc(r.payment_method || '') + '</span></td>' +
-                    '<td>' + pill(r.reservation_status || 'Reserved') + '</td></tr>').join('') || emptyRow(7, orderQuery || orderFilter !== 'all' ? 'No orders match these filters.' : 'No orders yet.'));
+            const groups = filteredGroups();
+            const childRow = (r) => '<tr class="clickable g-child" tabindex="0" data-open="' + esc(r.reservation_code) + '">' +
+                '<td><span class="g-indent"><span class="mono">' + esc(r.reservation_code) + '</span></span></td>' +
+                '<td colspan="2">' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></td>' +
+                '<td class="wrap">' + esc(r.items_summary || itemsText(r)) + '</td>' +
+                '<td class="num">' + vnd(r.total_amount) + '</td>' +
+                '<td>' + pill(r.payment_status || 'Unpaid') + '</td>' +
+                '<td><div class="row" style="gap:8px;justify-content:space-between;flex-wrap:nowrap">' + pill(r.reservation_status || 'Reserved') + '<button class="btn btn-ghost btn-sm" type="button" data-open="' + esc(r.reservation_code) + '">Open</button></div></td></tr>';
+            const row = (g) => {
+                const c = g.customer;
+                const multi = g.orders.length > 1;
+                const q = orderQuery.trim().toLowerCase();
+                const open = multi && (expandedGroups.has(g.key) || (q.length >= 3 && g.orders.some((o) => o.reservation_code.toLowerCase().includes(q))));
+                const head = multi
+                    ? '<tr class="clickable g-parent' + (open ? ' is-open' : '') + '" tabindex="0" data-toggle-group="' + esc(g.key) + '" aria-expanded="' + open + '">'
+                    : '<tr class="clickable" tabindex="0" data-open="' + esc(g.orders[0].reservation_code) + '">';
+                const progress = g.cancelled ? pill('Cancelled')
+                    : multi ? '<span class="g-progress">' + g.picked + ' of ' + g.live + ' picked up</span>'
+                    : pill(g.orders[0].reservation_status || 'Reserved');
+                return head +
+                    '<td>' + (multi ? '<span class="g-chev" aria-hidden="true">' + icon('arrow') + '</span>' : '') +
+                        '<span class="mono">' + esc(g.ref || g.orders[0].reservation_code) + '</span><span class="sub">' + esc(when(g.created)) + '</span></td>' +
+                    '<td>' + esc(c.customer_name || 'Student') + '<span class="sub">' + esc(c.customer_email || '') + '</span><span class="sub mono">' + esc(c.customer_phone || '') + '</span></td>' +
+                    '<td>' + (multi ? '<b class="g-stores">' + g.orders.length + ' stores</b><span class="sub">' + esc(g.orders.map((o) => NRN.shortStore(o.store_name || '')).join(' · ')) + '</span>'
+                        : esc(g.orders[0].store_name || '') + '<span class="sub">' + esc(g.orders[0].pickup_slot || '') + '</span>') + '</td>' +
+                    '<td class="wrap">' + (multi ? '<span class="sub" style="white-space:normal">' + esc(g.orders.length + ' store orders — expand to see items') + '</span>' : esc(g.orders[0].items_summary || itemsText(g.orders[0]))) + '</td>' +
+                    '<td class="num"><b>' + vnd(g.total) + '</b></td>' +
+                    '<td>' + pill(g.payStatus) + '<span class="sub">' + esc(g.methods) + '</span></td>' +
+                    '<td>' + progress + '</td></tr>' +
+                    (open ? g.orders.map(childRow).join('') : '');
+            };
+            p.innerHTML = table('<th>Checkout</th><th>Customer</th><th>Stores &amp; pickup</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Pickup</th>',
+                groups.map(row).join('') || emptyRow(7, orderQuery || orderFilter !== 'all' ? 'No orders match these filters.' : 'No orders yet.'));
         } else if (section === 'customers') {
             p.innerHTML = table('<th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th>',
                 data.customers.map((r) => '<tr><td class="muted">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + (r.role === 'admin' ? pill('Admin').replace('status-grey', 'status-blue') : '<span class="status status-grey">Customer</span>') + '</td><td class="muted">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(6, 'No registered users yet.'));
@@ -1006,6 +1079,17 @@
             '<div class="drawer-body">' +
                 '<div class="row" style="gap:8px;flex-wrap:wrap">' + pill(r.payment_status || 'Unpaid') + pill(r.reservation_status || 'Reserved') + '<span class="subtle">' + esc(r.payment_method || '') + '</span></div>' +
                 (r.payment_note ? '<div class="note"><strong>Note to customer:</strong> ' + esc(r.payment_note) + '</div>' : '') +
+                (() => {
+                    if (!r.checkout_ref) return '';
+                    const sib = data.orders.filter((x) => x.checkout_ref === r.checkout_ref);
+                    if (sib.length < 2) return '';
+                    const tot = sib.filter((x) => !/cancel/i.test(x.reservation_status || '')).reduce((n, x) => n + (Number(x.total_amount) || 0), 0);
+                    return '<section class="g-part"><h3>Part of checkout <span class="mono">' + esc(r.checkout_ref) + '</span></h3>' +
+                        '<p class="subtle">' + sib.length + ' stores · total ' + vnd(tot) + ' · one payment</p><ul class="g-sibs">' +
+                        sib.map((x) => '<li' + (x.reservation_code === code ? ' class="is-this"' : '') + '><button type="button" class="link-btn mono" data-open="' + esc(x.reservation_code) + '">' + esc(x.reservation_code) + '</button>' +
+                            '<span>' + esc(NRN.shortStore(x.store_name || '')) + '</span><span class="num">' + vnd(x.total_amount) + '</span>' + pill(x.reservation_status || 'Reserved') + '</li>').join('') +
+                        '</ul></section>';
+                })() +
                 '<section><h3>Items</h3><ul class="items">' + (items.length ? items.map((i) => '<li><span>' + esc(i.name) + ' × ' + esc(i.qty) + '</span><span class="num">' + vnd(i.subtotal != null ? i.subtotal : (i.price * i.qty)) + '</span></li>').join('') : '<li><span>' + esc(r.items_summary || '—') + '</span></li>') +
                     '<li class="total"><span>Total</span><span class="num">' + vnd(r.total_amount) + '</span></li></ul></section>' +
                 '<section><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(r.customer_name || '') + '</dd><dt>Email</dt><dd>' + esc(r.customer_email || '') + '</dd><dt>Phone</dt><dd class="mono">' + esc(r.customer_phone || '') + '</dd>' + (r.special_instructions ? '<dt>Notes</dt><dd>' + esc(r.special_instructions) + '</dd>' : '') + '</dl></section>' +
@@ -1108,6 +1192,8 @@
         if (z && z.dataset.zoom) { openLightbox(z.dataset.zoom); return; }
         const op = t.closest('[data-open]');
         if (op) { openDrawer(op.dataset.open); return; }
+        const tg = t.closest('[data-toggle-group]');
+        if (tg) { const k = tg.dataset.toggleGroup; if (expandedGroups.has(k)) expandedGroups.delete(k); else expandedGroups.add(k); render(); return; }
         if (t.closest('[data-close-drawer]')) { closeDrawer(); return; }
         const fl = t.closest('[data-filter]');
         if (fl) { orderFilter = fl.dataset.filter; $$('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === fl))); render(); return; }
@@ -1122,6 +1208,13 @@
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { if ($('.lightbox')) closeLightbox(); else if ($('.drawer')) closeDrawer(); else if ($('#sheetMenu').open) $('#sheetMenu').removeAttribute('open'); }
         if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-open]')) openDrawer(e.target.dataset.open);
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr[data-toggle-group]')) {
+            e.preventDefault();
+            const k = e.target.dataset.toggleGroup;
+            if (expandedGroups.has(k)) expandedGroups.delete(k); else expandedGroups.add(k);
+            render();
+            const again = document.querySelector('tr[data-toggle-group="' + CSS.escape(k) + '"]'); if (again) again.focus();
+        }
     });
     document.addEventListener('input', (e) => {
         if (e.target.id === 'pickupSearch') { pickupQuery = e.target.value; pickupSel = ''; render(); return; }

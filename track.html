@@ -189,6 +189,43 @@
         .pk-group a code { color: var(--brand); }
         .pk-group a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @media (max-width: 600px) { .pk-body { grid-template-columns: 1fr; } .pk-where { grid-template-columns: 96px 1fr; } }
+        /* multi-store pickups */
+        .mp { margin: 4px 0 22px; }
+        .mp-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+        .mp-head h2 span { color: var(--ink-3); font-weight: 400; }
+        .mp-banner { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: #FAFAFA; }
+        .mp-banner strong { display: block; font-size: 15px; font-weight: 600; }
+        .mp-banner span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+        .mp.tone-prep .mp-banner { background: #EDF4FE; border-color: #CFE0FA; }
+        .mp.tone-ready .mp-banner { background: #FFF5E0; border-color: #F5DDB0; }
+        .mp.tone-ready .mp-banner strong { color: #7A4A00; }
+        .mp.tone-done .mp-banner { background: var(--brand-soft); border-color: #BDE9D3; }
+        .mp-list { display: grid; gap: 14px; margin-top: 14px; }
+        .mp-card { border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); padding: 18px; display: grid; gap: 14px; }
+        .mp-card.is-ready { border-color: #E9B44C; box-shadow: 0 0 0 3px rgba(233, 180, 76, .18); background: #FFFCF5; }
+        .mp-card.is-picked { background: #FAFCFB; }
+        .mp-card.is-cancelled { opacity: .6; }
+        .mp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+        .mp-title { min-width: 0; display: grid; gap: 4px; }
+        .mp-title h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+        .mp-code code { font-size: 13px; color: var(--brand); }
+        .mp-this { justify-self: start; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 7px; }
+        .mp-where { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; font-size: 14.5px; }
+        .mp-where dt { color: var(--ink-3); }
+        .mp-where dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+        .mp-items { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 14.5px; }
+        .mp-items li { display: flex; justify-content: space-between; gap: 12px; }
+        .mp-items li span { min-width: 0; overflow-wrap: anywhere; }
+        .mp-items small { color: var(--ink-3); font-size: 13px; }
+        .mp-items b, .mp-sub b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .mp-sub { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+        .mp-sub b { font-weight: 600; }
+        .mp-pin { border-top: 1px solid var(--line); padding-top: 14px; }
+        .mp-pin .k { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+        .mp-pin .pin { display: flex; gap: 8px; margin: 8px 0; }
+        .mp-pin .pin b { width: 50px; height: 60px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 10px; font-family: var(--mono); font-size: 30px; font-weight: 500; background: #fff; }
+        .mp-pin small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+        @media (max-width: 600px) { .mp-card { padding: 16px; } .mp-where { grid-template-columns: 96px 1fr; font-size: 14px; } .mp-pin .pin b { width: 46px; height: 56px; font-size: 28px; } }
         .st-bad { background: var(--danger-soft); color: var(--danger); border-color: #F6C9CB; }
         .order-row .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
         @media (max-width: 600px) {
@@ -442,7 +479,7 @@
         const amount = o.paymentTotal != null ? o.paymentTotal : o.total;
         const group = (o.paymentOrders || []).filter((g) => !/cancel/i.test(g.status || ''));
         const split = group.length > 1
-            ? '<div class="pay-split"><p>This payment covers ' + group.length + ' store pickups:</p><ul>' + group.map((g) =>
+            ? '<div class="pay-split"><p>One transfer for ' + group.length + ' stores:</p><ul>' + group.map((g) =>
                 '<li><div class="ps-main"><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a><span>' + esc(NRN.shortStore(g.store || '')) + '</span></div>' +
                 '<div class="ps-meta">' + pill(g.payment_status, g.status) + '<b>' + vnd(g.total) + '</b></div></li>').join('') +
               '<li class="sum"><div class="ps-main"><span>Total</span></div><div class="ps-meta"><b>' + vnd(amount) + '</b></div></li></ul></div>'
@@ -485,6 +522,60 @@
         '</section>';
     }
 
+    // Status label for one store order inside a multi-store checkout.
+    function storeStage(g) {
+        const s = String(g.status || '').toLowerCase(), p = String(g.payment_status || '').toLowerCase();
+        if (s === 'cancelled' || s === 'refunded') return { key: 'cancelled', html: '<span class="st-pill st-bad">Cancelled</span>' };
+        if (s === 'picked up') return { key: 'picked', html: '<span class="st-pill st-paid">Picked up</span>' };
+        if (s === 'ready for pickup') return { key: 'ready', html: '<span class="st-pill st-ready">Ready for pickup</span>' };
+        if (p === 'paid') return { key: 'verified', html: '<span class="st-pill st-paid">Payment verified</span>' };
+        if (p === 'checking') return { key: 'checking', html: '<span class="st-pill st-checking">Checking payment</span>' };
+        return { key: 'reserved', html: '<span class="st-pill st-unpaid">Reserved</span>' };
+    }
+
+    // Multi-store checkout: one prominent card per store pickup, each with its own PIN.
+    function multiPickups(o) {
+        const list = o.paymentOrders || [];
+        const live = list.filter((g) => storeStage(g).key !== 'cancelled');
+        const ready = live.filter((g) => storeStage(g).key === 'ready');
+        const picked = live.filter((g) => storeStage(g).key === 'picked');
+        let head, sub, tone = 'wait';
+        if (live.length && picked.length === live.length) { tone = 'done'; head = 'All picked up — enjoy!'; sub = 'Every store in this checkout has handed over your order.'; }
+        else if (ready.length) { tone = 'ready'; head = 'Ready for pickup at ' + ready.map((g) => NRN.shortStore(g.store || '')).join(' and '); sub = 'Go to each counter in its pickup window and tell the cashier that store\'s PIN.'; }
+        else if (/cash/i.test(o.paymentMethod || '')) { head = 'Pay cash when you collect'; sub = 'Each store collects its own amount at the counter.'; }
+        else if (String(o.paymentStatus || '').toLowerCase() === 'paid') { tone = 'prep'; head = 'Payment verified — the stores are preparing your orders'; sub = 'Each card updates to "Ready for pickup" when that store has packed it.'; }
+        else { head = 'We\'ll get your orders ready once payment is verified'; sub = String(o.paymentStatus || '').toLowerCase() === 'checking' ? 'Staff are checking your transfer slip.' : 'One transfer covers all stores — see payment below.'; }
+
+        return '<section class="mp tone-' + tone + '" aria-labelledby="mpTitle">' +
+            '<header class="mp-head"><h2 id="mpTitle">Your pickups <span>(' + list.length + ' stores)</span></h2>' +
+                '<div class="mp-banner"><strong>' + esc(head) + '</strong><span>' + esc(sub) + '</span></div></header>' +
+            '<div class="mp-list">' + list.map((g) => {
+                const stage = storeStage(g);
+                const st = NRN.DATA.stores.find((x) => String(x.id) === String(g.bakery_id)) || {};
+                const items = Array.isArray(g.items) ? g.items : [];
+                const pin = String(g.pin || '').replace(/\D/g, '');
+                const showPin = pin && stage.key !== 'cancelled' && stage.key !== 'picked';
+                const isThis = g.code === o.code;
+                return '<article class="mp-card is-' + stage.key + '">' +
+                    '<div class="mp-top"><div class="mp-title"><h3>' + esc(g.store || st.name || 'Store') + '</h3>' +
+                        '<a class="mp-code" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a>' +
+                        (isThis ? '<span class="mp-this">This order</span>' : '') + '</div>' + stage.html + '</div>' +
+                    '<dl class="mp-where">' +
+                        (st.address ? '<dt>Address</dt><dd>' + esc(st.address) + '</dd>' : '') +
+                        (st.opening_time ? '<dt>Hours</dt><dd>' + esc(st.opening_time) + ' – ' + esc(st.closing_time || '') + '</dd>' : '') +
+                        '<dt>Pickup window</dt><dd>' + esc(g.slot || '—') + '</dd>' +
+                    '</dl>' +
+                    (items.length ? '<ul class="mp-items">' + items.map((i) =>
+                        '<li><span>' + esc(i.name) + ' <small>× ' + esc(i.qty) + '</small></span><b>' + vnd(i.subtotal || (Number(i.price) || 0) * (Number(i.qty) || 0)) + '</b></li>').join('') + '</ul>' : '') +
+                    '<div class="mp-sub"><span>Subtotal</span><b>' + vnd(g.total) + '</b></div>' +
+                    (showPin ? '<div class="mp-pin"><span class="k">Pickup PIN</span>' +
+                        '<span class="pin" aria-label="Pickup PIN ' + esc(pin.split('').join(' ')) + '">' + pin.split('').map((d) => '<b>' + esc(d) + '</b>').join('') + '</span>' +
+                        '<small>Tell this PIN to the cashier at ' + esc(NRN.shortStore(g.store || st.name || '')) + '. Don\'t share it before you\'re at the counter.</small></div>' : '') +
+                '</article>';
+            }).join('') + '</div>' +
+        '</section>';
+    }
+
     // Pickup card: status banner, 4-digit PIN the customer tells the cashier, store and window.
     function pickupCard(o, st) {
         if (!o.isMine || st.refunded) return '';
@@ -523,6 +614,7 @@
         const isReady = s === 'ready for pickup';
         const slipDone = isChecking || isPaid || (o.slipUploaded && !o.note);
         const isCod = /cash/i.test(o.paymentMethod || '');
+        const multi = o.isMine && (o.paymentOrders || []).length > 1;
         const canPay = o.isMine && !isPaid && !isChecking && !refunded && !isCod;
         // Self-cancel only before any payment is in progress and before the store packs it.
         const canCancel = o.isMine && payState === 'unpaid' && !refunded && !pickedUp && !isReady;
@@ -567,6 +659,7 @@
                 '<img src="assets/img/' + (isPaid ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
             '<div class="pass-body">' +
                 '<p class="subtle" style="margin-bottom:16px">' + esc(o.paymentMethod || 'Bank transfer') + ' • Zero Shipping</p>' +
+                (multi ? multiPickups(o) : '') +
                 '<ol class="timeline" aria-label="Order progress">' +
                     '<li class="done"><strong>Reserved</strong>' + esc(fmtDate(o.createdAt) || 'Order placed') + '</li>' +
                     (isCod
@@ -577,7 +670,7 @@
                         : '<li class="' + (isReady || pickedUp ? 'done' : '') + '"><strong>Ready for pickup</strong>' + (isReady || pickedUp ? 'Packed at the store' : 'Store prepares your order') + '</li>' +
                           '<li class="' + (pickedUp ? 'done' : '') + '"><strong>Picked up</strong>' + (pickedUp ? 'Enjoy!' : 'Tell the cashier your PIN') + '</li>') +
                 '</ol>' +
-                pickupCard(o, { refunded, pickedUp, isReady, isPaid, isChecking, isCod }) +
+                (multi ? '' : pickupCard(o, { refunded, pickedUp, isReady, isPaid, isChecking, isCod })) +
                 action +
                 (o.isMine && !refunded ? '' : '<div class="pass-section"><h3>Store Counter Location</h3>' +
                     '<p style="font-weight:500">' + esc(o.storeName) + '</p>' +

@@ -66,6 +66,13 @@
         .co-alert { margin-top: 14px; }
         .co-submit { margin-top: 16px; }
         .choice:has(input:checked) .head strong { color: var(--brand-ink); }
+        .pay-steps { list-style: none; counter-reset: ps; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+        .pay-steps li { counter-increment: ps; display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; font-size: 14px; }
+        .pay-steps li::before { content: counter(ps); grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--ink-2); border: 1px solid var(--line-2); background: var(--surface); }
+        .pay-steps b { font-weight: 500; }
+        .pay-steps span { font-size: 13px; color: var(--ink-3); }
+        .pay-hint { margin-top: 12px; }
+        .confirm-note { margin: 6px 0 0; }
         @media (max-width: 960px) { .co-summary { position: static; } }
     </style>
 </head>
@@ -106,10 +113,6 @@
     const user = NRNApi.auth.current();
     if (!user) { location.replace('login.html?next=checkout.html'); return; }
     const t = cart.totals();
-    // One pickup code per store, generated up front so it can be used as the transfer content.
-    const codes = {};
-    ids.forEach((id) => { codes[id] = orders.newCode(); });
-    const allCodes = ids.map((id) => codes[id]).join(', ');
 
     const SLOT_LABELS = {
         'Today 11:00 - 14:00': 'Counter Open',
@@ -135,12 +138,8 @@
             '</div></div>';
     }).join('');
 
-    const PAY = [
-        { v: 'VietQR', name: 'VietQR Instant Transfer', sub: 'Zero transaction fee • Confirmed by counter staff at pickup', rec: true },
-        { v: 'MoMo', name: 'MoMo E-Wallet' },
-        { v: 'VNPay', name: 'VNPay QR' }
-    ];
     const qrUrl = 'assets/img/vietqr-techcombank.jpg';
+    const multi = ids.length > 1;
 
     view.innerHTML = '<form id="coForm" class="layout-aside" novalidate>' +
         '<div>' +
@@ -153,27 +152,32 @@
                 '<h2><span class="n">2</span>Student Contact Information</h2>' +
                 '<div class="form-grid">' +
                     '<div class="field"><label for="name">Full Name:</label><input class="input" id="name" name="name" autocomplete="name" required maxlength="80" placeholder="Enter your full name" value="' + esc(user && user.name) + '"></div>' +
-                    '<div class="field"><label for="phone">Phone (for SMS code):</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,15}" placeholder="0912345678" value="' + esc(user && user.phone) + '"></div>' +
+                    '<div class="field"><label for="phone">Phone (for SMS code):</label><input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="\\+?[0-9 ]{9,18}" placeholder="0912345678" value="' + esc(user && user.phone) + '"></div>' +
                     '<div class="field span-2"><span class="label">Email (for pickup ticket &amp; refund receipt):</span>' +
                         '<div class="account-box"><span>Signed in as <b>' + esc(user.email) + '</b></span><span class="not-you">Not you? <button type="button" class="link-btn" data-signout>Log Out</button></span></div></div>' +
                 '</div>' +
             '</section>' +
             '<section class="card card-pad co-section">' +
                 '<h2><span class="n">3</span>Payment Method</h2>' +
-                '<div class="pay-options" role="radiogroup" aria-label="Payment Method">' +
-                PAY.map((m, n) => '<label class="choice"><input type="radio" name="pay" value="' + m.v + '"' + (n === 0 ? ' checked' : '') + '><span class="dot"></span><div>' +
-                    '<div class="head"><strong>' + esc(m.name) + '</strong>' + (m.rec ? '<span class="tag tag-ok rec">Recommended</span>' : '') + '</div>' +
-                    (m.sub ? '<span>' + esc(m.sub) + '</span>' : '') + '</div></label>' +
-                    (m.v === 'VietQR' ? '<div class="qr-box" id="qrBox"><img src="' + esc(qrUrl) + '" alt="Techcombank VietQR Code - NGUYEN HOANG HUYEN TRAM" width="180">' +
-                        '<div><h3>Scan to Pay (VietQR)</h3><dl>' +
-                            '<dt>Bank:</dt><dd><b>Techcombank</b></dd>' +
-                            '<dt>Account:</dt><dd><code>1903 9245 0990 15</code></dd>' +
-                            '<dt>Name:</dt><dd><b>NGUYEN HOANG HUYEN TRAM</b></dd>' +
-                            '<dt>Amount:</dt><dd><b>' + vnd(t.subtotal) + '</b></dd>' +
-                            '<dt>Content:</dt><dd><code>' + esc(allCodes) + '</code></dd>' +
-                        '</dl></div></div>' : '')
-                ).join('') +
+                '<div class="pay-note">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>' +
+                    '<div><strong>VietQR Instant Transfer</strong><span>Zero transaction fee • Bank transfer to NomReNom</span></div>' +
                 '</div>' +
+                '<ol class="pay-steps">' +
+                    '<li><b>Confirm your order</b><span>You get your pickup code' + (multi ? 's (one per store)' : '') + '.</span></li>' +
+                    '<li><b>Transfer the exact amount</b><span>Use your pickup code as the transfer content.</span></li>' +
+                    '<li><b>Upload your transfer slip</b><span>A screenshot of the bank confirmation.</span></li>' +
+                    '<li><b>We verify your payment</b><span>Staff check slips during store hours. Your pass updates to Received.</span></li>' +
+                '</ol>' +
+                '<div class="qr-box" id="qrBox"><img src="' + esc(qrUrl) + '" alt="Techcombank VietQR Code - NGUYEN HOANG HUYEN TRAM" width="180">' +
+                    '<div><h3>Scan to Pay (VietQR)</h3><dl>' +
+                        '<dt>Bank:</dt><dd><b>Techcombank</b></dd>' +
+                        '<dt>Account:</dt><dd><code>1903 9245 0990 15</code></dd>' +
+                        '<dt>Name:</dt><dd><b>NGUYEN HOANG HUYEN TRAM</b></dd>' +
+                        '<dt>Amount:</dt><dd><b>' + vnd(t.subtotal) + '</b></dd>' +
+                        '<dt>Content:</dt><dd>Your pickup code (shown after you confirm)</dd>' +
+                    '</dl></div></div>' +
+                '<p class="subtle pay-hint">Please don\'t transfer yet if you haven\'t confirmed — you\'ll need the pickup code as the transfer content.</p>' +
             '</section>' +
         '</div>' +
         '<aside class="card card-pad sticky co-summary" aria-label="Order Review">' +
@@ -184,101 +188,82 @@
             '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
             '<div class="summary-row"><span>Shipping Fee</span><span class="free">0 ₫ (Counter Pickup)</span></div>' +
             '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
-            '<div class="alert co-alert" id="coAlert" hidden></div>' +
+            '<p class="subtle confirm-note">Prices and stock are confirmed when you place your order.</p>' +
+            '<div class="alert co-alert" id="coAlert" hidden role="alert"></div>' +
             '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit">Confirm &amp; Get Pickup Code</button>' +
             '<div class="guarantee-note"><strong>Real Photo Inspection Guarantee:</strong> If the snack package at the counter differs from the listing photo, tap "Refuse at Counter" for an instant 100% refund.</div>' +
         '</aside>' +
     '</form>';
 
-    $('#coForm').addEventListener('change', (e) => {
-        if (e.target.name === 'pay') $('#qrBox').hidden = e.target.value !== 'VietQR';
-    });
-
     const form = $('#coForm');
     const alertEl = $('#coAlert');
+    let submitting = false;
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (submitting) return;
+        alertEl.hidden = true;
         if (!form.checkValidity()) {
             const bad = form.querySelector(':invalid');
             NRN.showAlert(alertEl, 'error', 'Please enter your name and a valid phone number.');
             if (bad) bad.focus();
             return;
         }
+        const live = cart.items();
+        if (!live.length) { location.replace('cart.html'); return; }
+
+        const slots = {};
+        ids.forEach((id) => { slots[id] = (form.querySelector('input[name="slot-' + id + '"]:checked') || {}).value || ''; });
+
+        submitting = true;
         const btn = form.querySelector('button[type=submit]');
         NRN.busy(btn, true, 'Reserving & Saving Order...');
+        // Prices, stock and pickup codes are decided by the server (place_order).
+        const r = await NRNApi.db.rpc('place_order', {
+            p_items: live.map((i) => ({ id: i.id, qty: i.qty })),
+            p_slots: slots,
+            p_customer_name: form.name.value.trim(),
+            p_customer_phone: form.phone.value.replace(/\s+/g, ''),
+            p_notes: form.notes.value.trim() || null
+        });
+        NRN.busy(btn, false);
+        submitting = false;
 
-        const contact = {
-            name: form.name.value.trim(),
-            phone: form.phone.value.replace(/\s+/g, ''),
-            email: String(user.email || '').trim().toLowerCase(), // must match the signed-in account (enforced by RLS)
-            notes: form.notes.value.trim(),
-            pay: (form.querySelector('input[name="pay"]:checked') || {}).value || 'VietQR'
-        };
-        const live = cart.items();
-        const placed = [];
-        let failed = 0;
-        let authFailed = false;
+        if (!r.ok || !Array.isArray(r.data) || !r.data.length) {
+            if (r.status === 401 || /sign in|jwt/i.test(r.error || '')) {
+                alertEl.className = 'alert alert-error';
+                alertEl.innerHTML = '<span>Your session has expired. Please <a class="link" href="login.html?next=checkout.html">sign in again</a> to confirm your reservation — your cart is saved.</span>';
+                alertEl.hidden = false;
+            } else if (r.status === 0) {
+                NRN.showAlert(alertEl, 'error', 'We couldn\'t reach the server. Check your connection and try again — nothing has been reserved yet.');
+            } else {
+                NRN.showAlert(alertEl, 'error', (r.error || 'We couldn\'t place your order.') + ' Nothing has been reserved yet.');
+            }
+            alertEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            return;
+        }
 
-        for (const id of ids) {
-            const st = store(id) || {};
-            const list = live.filter((i) => String(i.bakery_id) === String(id));
-            if (!list.length) continue;
-            const slot = (form.querySelector('input[name="slot-' + id + '"]:checked') || {}).value || '';
-            const code = codes[id];
-            const total = list.reduce((n, i) => n + i.price * i.qty, 0);
-            const r = await NRNApi.db.insert('reservations', {
-                reservation_code: code,
-                customer_name: contact.name,
-                customer_email: contact.email,
-                customer_phone: contact.phone,
-                store_name: st.name,
-                bakery_id: st.id,
-                pickup_slot: slot,
-                items_summary: list.map((i) => i.qty + 'x ' + i.name).join('; '),
-                items_json: list.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
-                total_amount: total,
-                payment_method: contact.pay,
-                payment_status: 'Unpaid',
-                reservation_status: 'Reserved',
-                special_instructions: contact.notes
-            });
-            if (!r.ok) { failed++; if (r.status === 401 || r.status === 403) { authFailed = true; break; } continue; }
+        // Keep a local copy so the pass shows instantly; the server stays the source of truth.
+        r.data.forEach((row) => {
+            const st = DATA.stores.find((s) => s.name === row.store_name) || {};
+            const list = live.filter((i) => String(i.bakery_id) === String(st.id));
             orders.save({
-                code,
-                customerName: contact.name,
-                email: contact.email,
-                phone: contact.phone,
+                code: row.reservation_code,
+                customerName: form.name.value.trim(),
                 storeId: st.id,
-                storeName: st.name,
-                storeAddress: st.address,
-                slot,
+                storeName: row.store_name,
+                storeAddress: st.address || '',
+                slot: slots[st.id] || '',
                 items: list.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, image_url: i.image_url })),
-                total,
-                paymentMethod: contact.pay,
+                total: Number(row.total_amount) || 0,
+                paymentMethod: 'Bank transfer',
+                paymentStatus: 'Unpaid',
                 status: 'Reserved',
                 createdAt: new Date().toISOString()
             });
-            list.forEach((i) => cart.remove(i.id));
-            placed.push(code);
-        }
-
-        NRN.busy(btn, false);
-        if (!failed) {
-            location.href = 'track.html?code=' + encodeURIComponent(placed[0]) + '&new=1';
-            return;
-        }
-        if (authFailed) {
-            alertEl.className = 'alert alert-error';
-            alertEl.innerHTML = '<span>Your session has expired. Please <a class="link" href="login.html?next=checkout.html">sign in again</a> to confirm your reservation — your cart is saved.</span>';
-            alertEl.hidden = false;
-            return;
-        }
-        if (placed.length) {
-            NRN.showAlert(alertEl, 'error', placed.length + ' pickup reserved (' + placed.join(', ') + '), but ' + failed + ' couldn\'t be saved. The remaining items are still in your bag — try again.');
-        } else {
-            NRN.showAlert(alertEl, 'error', 'We couldn\'t save your reservation. Check your connection and try again — nothing has been reserved yet.');
-        }
+        });
+        cart.clear();
+        location.href = 'track.html?code=' + encodeURIComponent(r.data[0].reservation_code) + '&new=1';
     });
 })();
 </script>

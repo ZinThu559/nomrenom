@@ -11,65 +11,98 @@
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
-        .admin-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
-        .admin-bar .container { height: 60px; display: flex; align-items: center; gap: 14px; }
-        .admin-bar .who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); min-width: 0; }
-        .admin-bar .who[hidden] { display: none; }
-        .admin-bar .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pill { font-size: 11px; font-weight: 500; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
-        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 20px; }
-        .stat { padding: 16px 18px; }
-        .stat span { font-size: 13px; color: var(--ink-3); }
-        .stat strong { display: block; font-size: 26px; font-family: var(--display); letter-spacing: -0.02em; margin-top: 2px; }
-        @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
-        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
-        .tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 500; font-size: 14px; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
-        .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--brand); }
-        .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .table td .sub { display: block; font-size: 12px; color: var(--ink-3); }
-        .table td.wrap { max-width: 360px; }
-        .gate { max-width: 400px; margin: 64px auto; padding: 0 16px; }
-        .gate .card { padding: 26px; margin-top: 18px; }
-        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 28px 0 20px; flex-wrap: wrap; }
-        .dash-head h1 { font-size: 26px; }
-        .dash-head p { margin-top: 4px; }
-        .stat small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 4px; }
-        .sheet-card { padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-        .sheet-card h2 { font-size: 15px; font-weight: 500; }
-        .sheet-card p { font-size: 13px; margin-top: 2px; }
-        .sheet-links { display: flex; gap: 8px; flex-wrap: wrap; }
-        .toolbar h2 { font-size: 16px; font-weight: 500; }
+        body { background: var(--bg); }
+        /* top bar */
+        .admin-bar { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.6) blur(12px); border-bottom: 1px solid var(--line); }
+        .admin-bar .container { height: 56px; display: flex; align-items: center; gap: 14px; }
+        .admin-bar .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+        .admin-bar .who span.email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+        .pill { font-size: 11px; font-weight: 500; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
         .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--brand); white-space: nowrap; }
         .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(62, 207, 142, .2); }
-        .live[hidden] { display: none; }
-        .pill { white-space: nowrap; }
-        @media (max-width: 600px) {
-            .admin-bar .container { gap: 8px; }
-            .admin-bar .pill { display: none; }
-            .admin-bar .who { gap: 6px; }
-            .admin-bar .who .btn { padding: 0 10px; }
-            .dash-head h1 { font-size: 22px; }
-            .tabs { width: 100%; }
-        }
-        @media (max-width: 600px) { .live { display: none; } }
-        .stats { margin: 0 0 16px !important; }
-        /* dashboard polish */
-        body { background: var(--bg); }
-        .stat span { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
-        .stat strong { font-family: var(--font); font-weight: 500; font-variant-numeric: tabular-nums; margin-top: 8px; }
-        .stat { box-shadow: var(--shadow); }
-        .tabs { gap: 2px; border-bottom: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; width: max-content; max-width: 100%; }
-        .tabs button { border-bottom: 0; margin: 0; padding: 7px 12px; border-radius: var(--r-sm); font-size: 13px; color: var(--ink-2); transition: background-color .15s, color .15s; }
+
+        /* gates */
+        .gate { max-width: 400px; margin: 72px auto; padding: 0 16px; text-align: center; }
+        .gate .card { padding: 24px; margin-top: 18px; text-align: left; box-shadow: var(--shadow-lg); }
+        .gate .field + .field { margin-top: 16px; }
+        .btn-google { width: 100%; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #DADCE0; border-radius: var(--r-sm); background: #fff; color: #1F1F1F; font-size: 14px; font-weight: 500; }
+        .btn-google:hover { background: #F8F9FA; }
+        .btn-google svg { width: 18px; height: 18px; }
+        .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 12px; color: var(--ink-3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+        .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+        /* header + kpis */
+        .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 28px 0 20px; flex-wrap: wrap; }
+        .dash-head h1 { font-size: 24px; }
+        .dash-head p { margin-top: 4px; }
+        .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .updated { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+        .sheet-menu { position: relative; }
+        .sheet-menu summary { list-style: none; }
+        .sheet-menu summary::-webkit-details-marker { display: none; }
+        .sheet-menu .menu-panel { width: 300px; right: 0; }
+        .sheet-menu .menu-panel p { padding: 8px 12px 6px; font-size: 12px; color: var(--ink-3); }
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); margin-bottom: 22px; }
+        .kpi { padding: 16px 18px; min-width: 0; }
+        .kpi + .kpi { border-left: 1px solid var(--line); }
+        .kpi .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+        .kpi strong { display: block; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .kpi.alert-kpi strong { color: #9A5B00; }
+        @media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+        /* tabs */
+        .tabs { display: flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; max-width: 100%; overflow-x: auto; scrollbar-width: none; width: max-content; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tabs button { border: 0; background: none; padding: 7px 12px; border-radius: var(--r-sm); font-size: 13px; color: var(--ink-2); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
         .tabs button:hover { color: var(--ink); }
         .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px var(--line); }
-        .tabs button span { font-variant-numeric: tabular-nums; }
-        .toolbar { margin-top: 18px; }
-        .table-wrap { max-height: 62vh; overflow: auto; box-shadow: var(--shadow); }
-        .table { min-width: 760px; }
+        .tabs .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+        .tabs .n.hot { color: #fff; background: #D9850B; border-radius: 999px; padding: 0 6px; line-height: 17px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 12px; flex-wrap: wrap; }
+        .panel-head h2 { font-size: 16px; font-weight: 500; }
+        .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .filters .input-wrap { width: 260px; }
+        .filters .input { height: 34px; }
+        .filters .chip { height: 30px; }
+        @media (max-width: 600px) { .filters, .filters .input-wrap { width: 100%; } }
+
+        /* verification queue */
+        .queue { display: grid; gap: 12px; }
+        .qcard { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 18px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); transition: opacity .2s, transform .2s; }
+        .qcard.leaving { opacity: 0; transform: translateX(12px); }
+        .qcard.busy { opacity: .6; pointer-events: none; }
+        .thumb { width: 132px; aspect-ratio: 3 / 4; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; padding: 0; display: grid; place-items: center; cursor: zoom-in; }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb > span:not([data-slip]) { font-size: 12px; color: var(--ink-3); padding: 8px; text-align: center; }
+        .thumb [data-slip] { display: block; width: 100%; height: 100%; }
+        .thumb [data-slip] > span:not(.skeleton) { display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--ink-3); padding: 8px; text-align: center; }
+        .qinfo h3 { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+        .qinfo .amount { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+        .qinfo dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; font-size: 13px; margin: 0; }
+        .qinfo dt { color: var(--ink-3); }
+        .qinfo dd { margin: 0; overflow-wrap: anywhere; }
+        .qactions { display: flex; flex-direction: column; gap: 8px; min-width: 140px; }
+        @media (max-width: 760px) {
+            .qcard { grid-template-columns: 96px minmax(0, 1fr); }
+            .thumb { width: 96px; }
+            .qactions { grid-column: 1 / -1; flex-direction: row; }
+            .qactions .btn { flex: 1; }
+        }
+        .empty-state { text-align: center; padding: 48px 16px; border: 1px dashed var(--line-2); border-radius: 10px; background: var(--surface); }
+        .empty-state img { width: 84px; margin: 0 auto 12px; }
+        .empty-state h3 { font-size: 16px; font-weight: 500; }
+        .empty-state p { color: var(--ink-3); font-size: 13.5px; margin-top: 4px; }
+
+        /* tables */
+        .table-wrap { max-height: 64vh; overflow: auto; box-shadow: var(--shadow); }
+        .table { min-width: 820px; }
         .table thead th { position: sticky; top: 0; z-index: 1; background: #FAFAFA; box-shadow: inset 0 -1px 0 var(--line); border-bottom: 0; font-family: var(--mono); font-size: 11.5px; }
         .table td { padding: 10px 14px; font-size: 13.5px; }
-        .table td strong.mono { font-weight: 500; }
+        .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .table td .sub { display: block; font-size: 12px; color: var(--ink-3); }
+        .table td.wrap { max-width: 340px; }
+        .table tbody tr.clickable { cursor: pointer; }
         .status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid; }
         .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .status-amber { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
@@ -77,35 +110,85 @@
         .status-green { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
         .status-red { background: var(--danger-soft); color: var(--danger); border-color: #F6CFCF; }
         .status-grey { background: var(--surface-2); color: var(--ink-2); border-color: var(--line-2); }
-        .gate { max-width: 400px; margin: 72px auto; }
-        .gate h1, .gate > p { text-align: center; }
-        .gate .card { box-shadow: var(--shadow-lg); }
-        .gate .field + .field { margin-top: 16px; }
-        #deniedView { text-align: center; }
         .loading-rows { padding: 16px; display: grid; gap: 10px; }
         .loading-rows span { height: 14px; }
+
+        /* drawer */
+        .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .32); z-index: 60; animation: fade .15s; }
+        .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100%); background: var(--surface); z-index: 61; border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(0, 0, 0, .12); display: flex; flex-direction: column; animation: slide .2s var(--ease); }
+        .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+        .drawer-head h2 { font-family: var(--mono); font-size: 15px; font-weight: 500; }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 18px; display: grid; gap: 20px; align-content: start; }
+        .drawer-foot { padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: flex; gap: 8px; }
+        .drawer-foot .btn { flex: 1; }
+        .drawer h3 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-bottom: 8px; }
+        .kv { grid-template-columns: 110px minmax(0, 1fr); }
+        .kv dd { overflow-wrap: anywhere; }
+        .items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+        .items li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; font-size: 13.5px; }
+        .items li + li { border-top: 1px solid var(--line); }
+        .items li.total { font-weight: 600; background: #FAFAFA; }
+        .items .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .note { padding: 10px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 13.5px; border: 1px solid #F6CFCF; }
+        .slip-big { width: 100%; max-height: 360px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: zoom-in; }
+        @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+        @keyframes fade { from { opacity: 0; } }
+
+        /* lightbox */
+        .lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(10, 10, 10, .9); display: grid; place-items: center; overflow: auto; animation: fade .15s; }
+        .lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 6px; cursor: zoom-in; transition: transform .2s var(--ease); }
+        .lightbox.zoomed img { max-width: none; max-height: none; width: min(1600px, 180vw); cursor: zoom-out; }
+        .lightbox.zoomed { place-items: start center; }
+        .lb-bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 81; }
+        .lb-bar .btn { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .2); box-shadow: none; }
+        .lb-bar .btn:hover { background: rgba(255, 255, 255, .2); }
+
+        /* reject dialog */
+        dialog.reject { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(440px, calc(100% - 32px)); box-shadow: var(--shadow-lg); }
+        dialog.reject::backdrop { background: rgba(0, 0, 0, .35); }
+        dialog.reject form { padding: 20px; display: grid; gap: 14px; }
+        dialog.reject h2 { font-size: 17px; font-weight: 600; }
+        dialog.reject .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+        dialog.reject .presets .chip { height: 28px; font-size: 12.5px; }
+        dialog.reject .row { justify-content: flex-end; }
+
+        @media (max-width: 600px) {
+            .admin-bar .pill, .admin-bar .live, .admin-bar .email { display: none; }
+            .dash-head h1 { font-size: 21px; }
+            .kpi strong { font-size: 21px; }
+        }
     </style>
 </head>
 <body data-no-shell>
 <!--
     Internal operations view. This page is NOT the security boundary:
     it is a static file anyone can load. All data access is enforced by
-    Postgres Row Level Security (public.is_admin()) on the Supabase side,
+    Postgres Row Level Security (private.is_admin()) on the Supabase side,
     so a non-admin session gets no rows no matter what this page does.
 -->
 <header class="admin-bar">
     <div class="container">
         <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span></a>
         <span class="pill">Admin Portal</span>
-        <div class="who" id="who" hidden><span class="live"><i></i>Live Cloud Connected</span><span id="whoEmail" class="hide-mobile"></span><a class="btn btn-secondary btn-sm hide-mobile" id="sheetLink" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689" target="_blank" rel="noopener noreferrer" hidden>Open Google Sheet</a><a class="btn btn-ghost btn-sm" href="index.html">View Site</a><button class="btn btn-secondary btn-sm" type="button" id="signOut">Sign out</button></div>
+        <div class="who" id="who" hidden>
+            <span class="live" id="live" hidden><i></i>Live Cloud Connected</span>
+            <span class="email" id="whoEmail"></span>
+            <a class="btn btn-ghost btn-sm" href="index.html">View Site</a>
+            <button class="btn btn-secondary btn-sm" type="button" data-signout-admin>Sign out</button>
+        </div>
     </div>
 </header>
 
 <main id="main">
     <section class="gate" id="signinView" hidden>
-        <h1 style="font-size:26px">Staff sign in</h1>
+        <h1 style="font-size:24px">Staff sign in</h1>
         <p class="muted" style="margin-top:6px">Use your NomReNom staff account.</p>
         <div class="card">
+            <button class="btn-google" type="button" id="googleBtn">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                Continue with Google
+            </button>
+            <div class="or" aria-hidden="true">or</div>
             <form id="signinForm" novalidate>
                 <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
                 <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
@@ -116,186 +199,437 @@
     </section>
 
     <section class="gate" id="deniedView" hidden>
-        <h1 style="font-size:26px">No access</h1>
+        <h1 style="font-size:24px">No access</h1>
         <p class="muted" style="margin-top:8px">This account doesn't have admin access. Ask an existing admin to grant your account the admin role.</p>
-        <button class="btn btn-secondary" type="button" id="deniedSignOut" style="margin-top:18px">Sign in with another account</button>
+        <button class="btn btn-secondary" type="button" data-signout-admin style="margin-top:18px">Sign in with another account</button>
     </section>
 
-    <div class="container" id="dashView" hidden style="padding-bottom:48px">
+    <div class="container" id="dashView" hidden style="padding-bottom:56px">
         <div class="dash-head">
             <div>
                 <h1>Live Operations Dashboard</h1>
                 <p class="muted">Real-time orders, customer waitlist, and feedback for Bình Thạnh pilot</p>
             </div>
-            <button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh Live Data</button>
-        </div>
-        <div class="stats">
-            <div class="card stat"><span>Total Orders</span><strong id="statOrders">0</strong><small>Saved in Database &amp; Sheet</small></div>
-            <div class="card stat"><span>Total Revenue</span><strong id="statRevenue">0 ₫</strong><small>VietQR counter pickup</small></div>
-            <div class="card stat"><span>Waitlist VIPs</span><strong id="statWaitlist">0</strong><small>Early-bird student leads</small></div>
-            <div class="card stat"><span>Partner Stores</span><strong>3 Hubs</strong><small>Bình Thạnh District</small></div>
-        </div>
-        <div class="card sheet-card">
-            <div>
-                <h2>Google Sheet Tabs Quick Switcher</h2>
-                <p class="muted">Click any tab below to jump straight to that tab in your Google Sheet:</p>
-            </div>
-            <div class="sheet-links">
-                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689">Orders Tab (Sheet ID: 1628576689)</a>
-                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714">Waitlist Tab (Sheet ID: 361628714)</a>
-                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=0">Customers Tab (Sheet ID: 0)</a>
-                <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=2047902884">Feedback Tab (Sheet ID: 2047902884)</a>
+            <div class="head-actions">
+                <span class="updated" id="updated"></span>
+                <details class="sheet-menu account-menu" id="sheetMenu" hidden>
+                    <summary class="btn btn-secondary btn-sm">Open Google Sheet</summary>
+                    <div class="menu-panel">
+                        <p>Google Sheet Tabs Quick Switcher</p>
+                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689">Orders Tab</a>
+                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714">Waitlist Tab</a>
+                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=0">Customers Tab</a>
+                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=2047902884">Feedback Tab</a>
+                    </div>
+                </details>
+                <button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh Live Data</button>
             </div>
         </div>
+
+        <div class="kpis">
+            <div class="kpi" id="kpiVerify"><span class="k">Payments to verify</span><strong id="kVerify">0</strong><small>Slips waiting for review</small></div>
+            <div class="kpi"><span class="k">Unpaid orders</span><strong id="kUnpaid">0</strong><small id="kUnpaidSub">Awaiting bank transfer</small></div>
+            <div class="kpi"><span class="k">Paid revenue</span><strong id="kRevenue">0 ₫</strong><small id="kRevenueSub">Today 0 ₫</small></div>
+            <div class="kpi"><span class="k">Orders today</span><strong id="kToday">0</strong><small id="kTodaySub">0 total</small></div>
+        </div>
+
         <div class="tabs" role="tablist" id="tabs">
-            <button role="tab" data-tab="orders" aria-selected="true">Customer Orders (<span id="cntOrders">0</span>)</button>
-            <button role="tab" data-tab="waitlist" aria-selected="false">VIP Waitlist (<span id="cntWaitlist">0</span>)</button>
-            <button role="tab" data-tab="customers" aria-selected="false">Registered Customers (<span id="cntCustomers">0</span>)</button>
-            <button role="tab" data-tab="reviews" aria-selected="false">Reviews &amp; Feedback</button>
+            <button role="tab" data-tab="verify" aria-selected="true">Verify payments <span class="n" id="nVerify">0</span></button>
+            <button role="tab" data-tab="orders" aria-selected="false">Customer Orders <span class="n" id="nOrders">0</span></button>
+            <button role="tab" data-tab="customers" aria-selected="false">Registered Customers <span class="n" id="nCustomers">0</span></button>
+            <button role="tab" data-tab="waitlist" aria-selected="false">VIP Waitlist <span class="n" id="nWaitlist">0</span></button>
+            <button role="tab" data-tab="reviews" aria-selected="false">Reviews &amp; Feedback <span class="n" id="nReviews">0</span></button>
+            <button role="tab" data-tab="leads" aria-selected="false">Partner leads <span class="n" id="nLeads">0</span></button>
+            <button role="tab" data-tab="stock" aria-selected="false">Stock <span class="n" id="nStock">0</span></button>
         </div>
-        <div class="toolbar"><h2 id="tabTitle">Recent Customer Reservations</h2><span class="subtle" id="tabMeta"></span></div>
-        <div class="table-wrap" id="tablePanel" role="tabpanel"></div>
+
+        <div class="panel-head">
+            <h2 id="panelTitle">Verify payments</h2>
+            <div class="filters" id="filters"></div>
+        </div>
+        <div id="panel" role="tabpanel"></div>
     </div>
 </main>
+
+<dialog class="reject" id="rejectDialog">
+    <form method="dialog" id="rejectForm">
+        <h2>Reject payment <span class="mono" id="rejectCode"></span></h2>
+        <p class="muted" style="font-size:13.5px">The customer sees this reason on their order page and can upload a new slip.</p>
+        <div class="presets" id="rejectPresets">
+            <button type="button" class="chip">Amount does not match the order total</button>
+            <button type="button" class="chip">Transfer not received in our account</button>
+            <button type="button" class="chip">Slip is unreadable, please upload a clearer photo</button>
+            <button type="button" class="chip">Transfer note is missing the order code</button>
+        </div>
+        <div class="field">
+            <label for="rejectNote">Reason for the customer</label>
+            <textarea class="textarea" id="rejectNote" required maxlength="300" style="min-height:90px"></textarea>
+        </div>
+        <div class="alert" id="rejectAlert" hidden role="alert"></div>
+        <div class="row">
+            <button class="btn btn-secondary" type="button" id="rejectCancel">Cancel</button>
+            <button class="btn btn-dark" type="submit" id="rejectSubmit">Reject payment</button>
+        </div>
+    </form>
+</dialog>
 
 <script src="assets/js/data.js?v=14"></script>
 <script src="assets/js/api.js?v=14"></script>
 <script src="assets/js/app.js?v=15"></script>
 <script>
 (function () {
-    const { esc, vnd, $, $$ } = NRN;
+    const { esc, vnd, $, $$, icon } = NRN;
     const views = { signin: $('#signinView'), denied: $('#deniedView'), dash: $('#dashView') };
-    const show = (name) => {
-        Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
-        // Only claim a live connection when the dashboard is actually loading data.
-        const live = document.querySelector('.admin-bar .live');
-        if (live) live.hidden = name !== 'dash';
-    };
-    let data = { orders: [], waitlist: [], customers: [], reviews: [] };
-    let tab = 'orders';
+    const REFRESH_MS = 15000;
 
-    const when = (iso) => {
-        const d = new Date(iso);
-        return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    let data = { orders: [], customers: [], waitlist: [], reviews: [], leads: [], stock: [] };
+    let tab = 'verify';
+    let orderFilter = 'all', orderQuery = '';
+    let timer = null, busy = false, loadedOnce = false;
+    const hidden = new Set(); // codes optimistically removed from the queue
+    const slipCache = new Map(); // path -> { url, until }
+
+    function show(name) {
+        Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
+        $('#live').hidden = name !== 'dash';
+        $('#sheetMenu').hidden = name !== 'dash';
+    }
+
+    // Timestamps without a zone are stored in UTC.
+    const toDate = (v) => { if (!v) return null; const s = String(v); const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z'); return isNaN(d) ? null : d; };
+    const when = (v) => { const d = toDate(v); return d ? d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+    const ago = (v) => {
+        const d = toDate(v); if (!d) return '';
+        const m = Math.round((Date.now() - d) / 60000);
+        if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+        const h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+        return when(v);
     };
+    const isToday = (v) => { const d = toDate(v); const n = new Date(); return d && d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate(); };
     const denied = (r) => !r.ok && (r.status === 401 || r.status === 403 || /permission|jwt|denied/i.test(r.error || ''));
 
+    const pill = (text) => {
+        const t = String(text || '');
+        const tone = /refus|cancel|fail|reject/i.test(t) ? 'red'
+            : /received|picked|complete|collected|paid|confirm/i.test(t) ? 'green'
+            : /checking|verif/i.test(t) ? 'blue'
+            : /reserv|pending|unpaid|wait/i.test(t) ? 'amber' : 'grey';
+        return '<span class="status status-' + tone + '">' + esc(t) + '</span>';
+    };
+
+    /* ---------------- auth gate ---------------- */
     async function boot() {
         const user = NRNApi.auth.current();
         $('#who').hidden = !user;
-        if (!user) { show('signin'); return; }
+        if (!user) { stopTimer(); show('signin'); return; }
         $('#whoEmail').textContent = user.email;
-
-        // Ask the database whether this session is an admin (RLS uses the same function).
-        let isAdmin = false;
         const check = await NRNApi.db.rpc('is_admin');
-        if (check.ok) isAdmin = check.data === true;
-        else if (check.status === 404) {
-            // is_admin() not installed yet: read this account's role flag. This only gates the UI;
-            // until the RLS migration runs, the database itself does not restrict these tables.
-            const me = await NRNApi.db.select('users', 'select=role&email=eq.' + encodeURIComponent(user.email.toLowerCase()) + '&limit=1');
-            isAdmin = me.ok && Array.isArray(me.data) && me.data[0] && me.data[0].role === 'admin';
-        }
-        if (!isAdmin) { stopTimer(); show('denied'); return; }
+        if (!check.ok || check.data !== true) { stopTimer(); show('denied'); return; }
         show('dash');
-        $('#sheetLink').hidden = false;
         await load();
         startTimer();
     }
 
-    const TITLES = {
-        orders: ['Recent Customer Reservations', 'Auto-refreshing every 5 seconds'],
-        waitlist: ['VIP Snack Drop Waitlist Sign-ups', ''],
-        customers: ['Registered Student Accounts', ''],
-        reviews: ['Counter Inspection Ratings & Feedback', '']
-    };
-    const LOADING = { orders: 'Loading live orders...', waitlist: 'Loading waitlist entries...', customers: 'Loading customer accounts...', reviews: 'Loading feedback...' };
-    let loadedOnce = false;
-    let timer = null;
-    const stamp = (iso) => (iso ? String(iso).substring(0, 16).replace('T', ' ') : '');
-
+    /* ---------------- data ---------------- */
     async function load() {
-        if (!loadedOnce) $('#tablePanel').innerHTML = '<div class="loading-rows" aria-busy="true"><span class="sr-only">' + esc(LOADING[tab]) + '</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
-        const [o, w, c, f] = await Promise.all([
-            NRNApi.db.select('reservations', 'select=reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,total_amount,payment_method,payment_status,reservation_status,created_at&order=created_at.desc&limit=500'),
-            NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=500'),
-            // Only whitelisted columns are requested and rendered — never credentials.
-            NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=500'),
-            NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=500')
+        if (busy) return;
+        if (!loadedOnce) $('#panel').innerHTML = '<div class="card loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
+        const [o, c, w, f, l, s] = await Promise.all([
+            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('partner_leads', 'select=store_name,district,contact_name,phone,email,snack_types,notes,created_at&order=created_at.desc&limit=500'),
+            NRNApi.db.select('food_boxes', 'select=id,name,price,original_value,available_qty,is_active,expiry_date&order=id.asc')
         ]);
-        if ([o, w, c, f].some(denied)) { stopTimer(); show('denied'); return; }
-        data = {
-            orders: o.ok ? o.data : [],
-            waitlist: w.ok ? w.data : [],
-            customers: c.ok ? c.data : [],
-            reviews: f.ok ? f.data : []
-        };
+        if (o.status === 401 || o.status === 403 || denied(o)) { stopTimer(); show('denied'); return; }
+        const arr = (r) => (r.ok && Array.isArray(r.data) ? r.data : []);
+        data = { orders: arr(o), customers: arr(c), waitlist: arr(w), reviews: arr(f), leads: arr(l), stock: arr(s) };
+        // Forget optimistic removals once the server agrees.
+        hidden.forEach((code) => { const r = data.orders.find((x) => x.reservation_code === code); if (!r || r.payment_status !== 'Checking') hidden.delete(code); });
         loadedOnce = true;
-        const revenue = data.orders.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
-        $('#statOrders').textContent = data.orders.length;
-        $('#statRevenue').textContent = vnd(revenue);
-        $('#statWaitlist').textContent = data.waitlist.length;
-        $('#cntOrders').textContent = data.orders.length;
-        $('#cntWaitlist').textContent = data.waitlist.length;
-        $('#cntCustomers').textContent = data.customers.length;
+        $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        renderKpis();
         render();
     }
-    function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden) load(); }, 5000); }
+    function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden && !openOverlay()) load(); }, REFRESH_MS); }
     function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+    const openOverlay = () => !!document.querySelector('.drawer, .lightbox') || $('#rejectDialog').open;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) load(); });
 
-    // Colour-coded status pill; text is always the stored value.
-    const pill = (text) => {
-        const t = String(text || '');
-        const tone = /refus|cancel|fail|reject/i.test(t) ? 'red'
-            : /picked|complete|collected|paid|confirm/i.test(t) ? 'green'
-            : /ready|inspect/i.test(t) ? 'blue'
-            : /reserv|pending|unpaid|wait/i.test(t) ? 'amber' : 'grey';
-        return '<span class="status status-' + tone + '">' + esc(t) + '</span>';
-    };
-    const empty = (cols, msg) => '<tr><td colspan="' + cols + '" class="subtle" style="padding:28px;text-align:center">' + esc(msg) + '</td></tr>';
+    const queue = () => data.orders.filter((r) => r.payment_status === 'Checking' && !hidden.has(r.reservation_code))
+        .sort((a, b) => String(a.slip_uploaded_at || a.created_at).localeCompare(String(b.slip_uploaded_at || b.created_at)));
+
+    function renderKpis() {
+        const q = queue().length;
+        const unpaid = data.orders.filter((r) => r.payment_status === 'Unpaid' && !/cancel/i.test(r.reservation_status || ''));
+        const paid = data.orders.filter((r) => r.payment_status === 'Paid');
+        const sum = (l) => l.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
+        const today = data.orders.filter((r) => isToday(r.created_at));
+        $('#kVerify').textContent = q;
+        $('#kpiVerify').classList.toggle('alert-kpi', q > 0);
+        $('#kUnpaid').textContent = unpaid.length;
+        $('#kUnpaidSub').textContent = vnd(sum(unpaid)) + ' awaiting transfer';
+        $('#kRevenue').textContent = vnd(sum(paid));
+        $('#kRevenueSub').textContent = 'Today ' + vnd(sum(paid.filter((r) => isToday(r.verified_at || r.created_at)))) + ' · all-time total';
+        $('#kToday').textContent = today.length;
+        $('#kTodaySub').textContent = data.orders.length + ' total';
+        const nV = $('#nVerify'); nV.textContent = q; nV.classList.toggle('hot', q > 0);
+        $('#nOrders').textContent = data.orders.length;
+        $('#nCustomers').textContent = data.customers.length;
+        $('#nWaitlist').textContent = data.waitlist.length;
+        $('#nReviews').textContent = data.reviews.length;
+        $('#nLeads').textContent = data.leads.length;
+        $('#nStock').textContent = data.stock.filter((s) => Number(s.is_active) === 1).length;
+    }
+
+    /* ---------------- slips ---------------- */
+    async function slipUrl(path) {
+        if (!path) return null;
+        const c = slipCache.get(path);
+        if (c && c.until > Date.now()) return c.url;
+        const url = await NRNApi.storage.slipUrl(path, 300);
+        if (url) slipCache.set(path, { url, until: Date.now() + 240000 });
+        return url;
+    }
+    function hydrateThumbs(root) {
+        $$('[data-slip]', root).forEach(async (el) => {
+            const url = await slipUrl(el.dataset.slip);
+            if (!url) { el.innerHTML = '<span>Slip unavailable</span>'; return; }
+            const img = new Image();
+            img.alt = 'Payment slip';
+            img.onload = () => { el.innerHTML = ''; el.appendChild(img); };
+            img.onerror = () => { el.innerHTML = '<span>Slip unavailable</span>'; };
+            img.src = url;
+        });
+    }
+    async function openLightbox(path) {
+        const url = await slipUrl(path);
+        if (!url) { NRN.toast('Slip unavailable', 'The link could not be created. Try again.'); return; }
+        const lb = document.createElement('div');
+        lb.className = 'lightbox';
+        lb.setAttribute('role', 'dialog');
+        lb.setAttribute('aria-label', 'Payment slip');
+        lb.innerHTML = '<div class="lb-bar"><a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Open original</a><button class="btn btn-sm" type="button" data-lb-close>Close</button></div><img alt="Payment slip" src="' + esc(url) + '">';
+        document.body.appendChild(lb);
+        document.body.style.overflow = 'hidden';
+        lb.addEventListener('click', (e) => {
+            if (e.target.closest('[data-lb-close]') || e.target === lb) { closeLightbox(); return; }
+            if (e.target.tagName === 'IMG') lb.classList.toggle('zoomed');
+        });
+        lb.querySelector('[data-lb-close]').focus();
+    }
+    function closeLightbox() { const lb = $('.lightbox'); if (lb) lb.remove(); if (!$('.drawer')) document.body.style.overflow = ''; }
+
+    /* ---------------- render ---------------- */
+    const TITLES = { verify: 'Verify payments', orders: 'Recent Customer Reservations', customers: 'Registered Student Accounts', waitlist: 'VIP Snack Drop Waitlist Sign-ups', reviews: 'Counter Inspection Ratings & Feedback', leads: 'Store partner applications', stock: 'Catalog stock' };
+    const emptyRow = (cols, msg) => '<tr><td colspan="' + cols + '" class="subtle" style="padding:28px;text-align:center">' + esc(msg) + '</td></tr>';
+    const table = (head, rows) => '<div class="table-wrap"><table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
 
     function render() {
-        let head = '', rows = '';
-        const list = data[tab] || [];
-        if (tab === 'orders') {
-            head = '<th>Order Code</th><th>Customer Details</th><th>Store &amp; Window</th><th>Items Ordered</th><th style="text-align:right">Total VND</th><th>Payment</th><th>Status</th><th>Action</th>';
-            rows = list.map((r) => '<tr>' +
-                '<td><strong class="mono">' + esc(r.reservation_code) + '</strong><span class="sub">' + esc(stamp(r.created_at)) + '</span></td>' +
-                '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub">' + esc(r.customer_phone || '') + '</span></td>' +
-                '<td>' + esc(r.store_name || 'Bình Thạnh') + '<span class="sub">' + esc(r.pickup_slot || 'Today') + '</span></td>' +
-                '<td class="wrap">' + esc(r.items_summary || 'Snacks') + '</td>' +
-                '<td class="num">' + vnd(r.total_amount) + '</td>' +
-                '<td>' + esc(r.payment_method || 'VietQR') + (r.payment_status ? '<span class="sub" style="margin-top:4px">' + pill(r.payment_status) + '</span>' : '') + '</td>' +
-                '<td>' + pill(r.reservation_status || 'Ready for Inspection') + '</td>' +
-                '<td><a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="track.html?code=' + encodeURIComponent(r.reservation_code || '') + '">View Ticket</a></td></tr>').join('') || empty(8, 'No orders found yet.');
-        } else if (tab === 'waitlist') {
-            head = '<th>#</th><th>Student Name</th><th>Phone Number</th><th>Email Address</th><th>Joined At</th>';
-            rows = list.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.name || r.full_name || 'Student') + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.email) + '</td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(5, 'No waitlist entries yet.');
+        $('#panelTitle').textContent = TITLES[tab];
+        renderFilters();
+        const p = $('#panel');
+        if (tab === 'verify') {
+            const list = queue();
+            p.innerHTML = list.length ? '<div class="queue">' + list.map(queueCard).join('') + '</div>'
+                : '<div class="empty-state"><img src="assets/img/nommy-happy.svg?v=5" alt=""><h3>All caught up</h3><p>No payment slips are waiting for review. New uploads appear here automatically.</p></div>';
+            hydrateThumbs(p);
+        } else if (tab === 'orders') {
+            const q = orderQuery.trim().toLowerCase();
+            const list = data.orders.filter((r) => (orderFilter === 'all' || r.payment_status === orderFilter) &&
+                (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
+            p.innerHTML = table('<th>Order Code</th><th>Customer Details</th><th>Store &amp; Window</th><th>Items Ordered</th><th style="text-align:right">Total VND</th><th>Payment</th><th>Status</th>',
+                list.map((r) => '<tr class="clickable" tabindex="0" data-open="' + esc(r.reservation_code) + '">' +
+                    '<td><strong class="mono">' + esc(r.reservation_code) + '</strong><span class="sub">' + esc(when(r.created_at)) + '</span></td>' +
+                    '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub">' + esc(r.customer_phone || '') + '</span></td>' +
+                    '<td>' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></td>' +
+                    '<td class="wrap">' + esc(r.items_summary || '') + '</td>' +
+                    '<td class="num">' + vnd(r.total_amount) + '</td>' +
+                    '<td>' + pill(r.payment_status || 'Unpaid') + '<span class="sub">' + esc(r.payment_method || '') + '</span></td>' +
+                    '<td>' + pill(r.reservation_status || 'Reserved') + '</td></tr>').join('') || emptyRow(7, orderQuery || orderFilter !== 'all' ? 'No orders match these filters.' : 'No orders found yet.'));
         } else if (tab === 'customers') {
-            head = '<th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Campus Hub</th><th>Role</th><th>Joined At</th>';
-            rows = list.map((r) => '<tr><td class="subtle">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.preferred_hub || 'Bình Thạnh') + '</td><td><span class="tag tag-neutral">' + esc(r.role || 'customer') + '</span></td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(7, 'No registered users yet.');
+            p.innerHTML = table('<th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined At</th>',
+                data.customers.map((r) => '<tr><td class="subtle">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td><span class="tag ' + (r.role === 'admin' ? 'tag-ok' : 'tag-neutral') + '">' + esc(r.role || 'customer') + '</span></td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(6, 'No registered users yet.'));
+        } else if (tab === 'waitlist') {
+            p.innerHTML = table('<th>#</th><th>Student Name</th><th>Phone Number</th><th>Email Address</th><th>Joined At</th>',
+                data.waitlist.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.name || r.full_name || 'Student') + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.email) + '</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No waitlist entries yet.'));
+        } else if (tab === 'reviews') {
+            p.innerHTML = table('<th>#</th><th>Customer &amp; Snack</th><th>Rating</th><th>Comment</th><th>Date</th>',
+                data.reviews.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.customer_name || 'Student') + '</td><td class="num">' + esc(r.rating || 5) + '/5</td><td class="wrap">"' + esc(r.comment || '') + '"</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No feedback entries yet.'));
+        } else if (tab === 'leads') {
+            p.innerHTML = table('<th>Store</th><th>Contact</th><th>Snacks</th><th>Notes</th><th>Received</th>',
+                data.leads.map((r) => '<tr><td>' + esc(r.store_name) + '<span class="sub">' + esc(r.district || '') + '</span></td><td>' + esc(r.contact_name) + '<span class="sub mono">' + esc(r.phone || '') + '</span><span class="sub">' + esc(r.email || '') + '</span></td><td class="wrap">' + esc(r.snack_types || '') + '</td><td class="wrap">' + esc(r.notes || '') + '</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No partner applications yet.'));
         } else {
-            head = '<th>#</th><th>Customer &amp; Snack</th><th>Rating</th><th>Comment</th><th>Date</th>';
-            rows = list.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.customer_name || 'Student') + '</td><td class="num">' + esc(r.rating || 5) + '/5</td><td class="wrap"><em>"' + esc(r.comment || '') + '"</em></td><td class="subtle">' + esc(stamp(r.created_at)) + '</td></tr>').join('') || empty(5, 'No feedback entries yet.');
+            p.innerHTML = table('<th>ID</th><th>Product</th><th style="text-align:right">Price</th><th style="text-align:right">Stock</th><th>Best before</th><th>Status</th>',
+                data.stock.map((s) => {
+                    const low = Number(s.available_qty) <= 3;
+                    return '<tr><td class="subtle">' + esc(s.id) + '</td><td class="wrap">' + esc(s.name) + '</td><td class="num">' + vnd(s.price) + '<span class="sub">' + vnd(s.original_value) + '</span></td><td class="num">' + (low ? '<span class="status status-amber">' + esc(s.available_qty) + '</span>' : esc(s.available_qty)) + '</td><td class="subtle">' + esc(s.expiry_date || '') + '</td><td>' + (Number(s.is_active) === 1 ? pill('Active') : '<span class="status status-grey">Hidden</span>') + '</td></tr>';
+                }).join('') || emptyRow(6, 'No products.'));
         }
-        $('#tablePanel').innerHTML = '<table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
-        $('#tabTitle').textContent = TITLES[tab][0];
-        $('#tabMeta').textContent = TITLES[tab][1];
     }
+
+    function renderFilters() {
+        const f = $('#filters');
+        if (tab !== 'orders') { f.innerHTML = tab === 'verify' ? '<span class="subtle">Oldest first</span>' : ''; return; }
+        if (f.dataset.for === 'orders') return; // keep the search box focused while typing
+        f.dataset.for = 'orders';
+        const chips = [['all', 'All'], ['Unpaid', 'Unpaid'], ['Checking', 'Checking'], ['Paid', 'Paid']];
+        f.innerHTML = '<div class="input-wrap">' + icon('search') + '<input class="input" id="orderSearch" type="search" placeholder="Search code, name, email, phone" value="' + esc(orderQuery) + '"></div>' +
+            chips.map(([v, l]) => '<button type="button" class="chip" data-filter="' + v + '" aria-pressed="' + (orderFilter === v) + '">' + l + '</button>').join('');
+    }
+
+    function queueCard(r) {
+        return '<article class="qcard" data-code="' + esc(r.reservation_code) + '">' +
+            '<button class="thumb" type="button" data-zoom="' + esc(r.slip_path || '') + '" aria-label="View slip for ' + esc(r.reservation_code) + '">' +
+                (r.slip_path ? '<span data-slip="' + esc(r.slip_path) + '"><span class="skeleton" style="display:block;width:100%;height:100%"></span></span>' : '<span>No slip</span>') +
+            '</button>' +
+            '<div class="qinfo">' +
+                '<h3><button class="link" type="button" data-open="' + esc(r.reservation_code) + '" style="border:0;background:none;padding:0;font:inherit">' + esc(r.reservation_code) + '</button></h3>' +
+                '<div class="amount">' + vnd(r.total_amount) + '</div>' +
+                '<dl>' +
+                    '<dt>Customer</dt><dd>' + esc(r.customer_name || '') + ' · <span class="mono">' + esc(r.customer_phone || '') + '</span></dd>' +
+                    '<dt>Store</dt><dd>' + esc(r.store_name || '') + '</dd>' +
+                    '<dt>Pickup</dt><dd>' + esc(r.pickup_slot || '') + '</dd>' +
+                    '<dt>Uploaded</dt><dd>' + esc(ago(r.slip_uploaded_at)) + '</dd>' +
+                    '<dt>Transfer note</dt><dd class="mono">' + esc(r.reservation_code) + '</dd>' +
+                '</dl>' +
+            '</div>' +
+            '<div class="qactions">' +
+                '<button class="btn btn-primary" type="button" data-approve="' + esc(r.reservation_code) + '">Approve</button>' +
+                '<button class="btn btn-secondary" type="button" data-reject="' + esc(r.reservation_code) + '">Reject</button>' +
+            '</div>' +
+        '</article>';
+    }
+
+    /* ---------------- order drawer ---------------- */
+    function openDrawer(code) {
+        closeDrawer();
+        const r = data.orders.find((x) => x.reservation_code === code);
+        if (!r) return;
+        const items = Array.isArray(r.items_json) ? r.items_json : [];
+        const actions = r.payment_status === 'Checking'
+            ? '<button class="btn btn-secondary" type="button" data-reject="' + esc(code) + '">Reject</button><button class="btn btn-primary" type="button" data-approve="' + esc(code) + '">Approve payment</button>'
+            : r.payment_status === 'Unpaid'
+                ? '<button class="btn btn-secondary" type="button" data-approve="' + esc(code) + '" data-confirm="1">Mark as paid (no slip)</button>'
+                : '';
+        const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.dataset.closeDrawer = '1';
+        const d = document.createElement('aside');
+        d.className = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Order ' + code);
+        d.innerHTML =
+            '<div class="drawer-head"><h2>' + esc(code) + '</h2><button class="icon-btn" type="button" data-close-drawer="1" aria-label="Close">' + icon('x') + '</button></div>' +
+            '<div class="drawer-body">' +
+                '<div class="row" style="gap:8px;flex-wrap:wrap">' + pill(r.payment_status || 'Unpaid') + pill(r.reservation_status || 'Reserved') + '</div>' +
+                (r.payment_note ? '<div class="note"><strong>Note to customer:</strong> ' + esc(r.payment_note) + '</div>' : '') +
+                '<section><h3>Items</h3><ul class="items">' + (items.length ? items.map((i) => '<li><span>' + esc(i.name) + ' × ' + esc(i.qty) + '</span><span class="num">' + vnd(i.subtotal != null ? i.subtotal : (i.price * i.qty)) + '</span></li>').join('') : '<li><span>' + esc(r.items_summary || '—') + '</span></li>') +
+                    '<li class="total"><span>Total</span><span class="num">' + vnd(r.total_amount) + '</span></li></ul></section>' +
+                '<section><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(r.customer_name || '') + '</dd><dt>Email</dt><dd>' + esc(r.customer_email || '') + '</dd><dt>Phone</dt><dd class="mono">' + esc(r.customer_phone || '') + '</dd>' + (r.special_instructions ? '<dt>Notes</dt><dd>' + esc(r.special_instructions) + '</dd>' : '') + '</dl></section>' +
+                '<section><h3>Pickup</h3><dl class="kv"><dt>Store</dt><dd>' + esc(r.store_name || '') + '</dd><dt>Window</dt><dd>' + esc(r.pickup_slot || '') + '</dd></dl></section>' +
+                '<section><h3>Payment slip</h3>' + (r.slip_path ? '<button type="button" data-zoom="' + esc(r.slip_path) + '" style="border:0;padding:0;background:none;width:100%"><span data-slip="' + esc(r.slip_path) + '" class="slip-holder"><span class="skeleton" style="display:block;height:200px"></span></span></button>' : '<p class="subtle">No slip uploaded yet.</p>') + '</section>' +
+                '<section><h3>History</h3><dl class="kv"><dt>Placed</dt><dd>' + esc(when(r.created_at)) + '</dd><dt>Slip uploaded</dt><dd>' + esc(when(r.slip_uploaded_at) || '—') + '</dd><dt>Reviewed</dt><dd>' + esc(when(r.verified_at) || '—') + '</dd><dt>Method</dt><dd>' + esc(r.payment_method || '') + '</dd></dl></section>' +
+            '</div>' +
+            (actions ? '<div class="drawer-foot">' + actions + '</div>' : '');
+        document.body.appendChild(scrim);
+        document.body.appendChild(d);
+        document.body.style.overflow = 'hidden';
+        $$('[data-slip]', d).forEach(async (el) => {
+            const url = await slipUrl(el.dataset.slip);
+            el.innerHTML = url ? '<img class="slip-big" alt="Payment slip" src="' + esc(url) + '">' : '<span class="subtle">Slip unavailable</span>';
+        });
+        d.querySelector('[data-close-drawer]').focus();
+    }
+    function closeDrawer() { $$('.drawer, .scrim').forEach((x) => x.remove()); if (!$('.lightbox')) document.body.style.overflow = ''; }
+
+    /* ---------------- actions ---------------- */
+    async function review(code, action, note) {
+        busy = true;
+        const card = document.querySelector('.qcard[data-code="' + CSS.escape(code) + '"]');
+        if (card) card.classList.add('busy');
+        const r = await NRNApi.db.rpc('review_payment', { p_code: code, p_action: action, p_note: note || null });
+        busy = false;
+        if (!r.ok) {
+            if (card) card.classList.remove('busy');
+            NRN.toast(action === 'approve' ? 'Could not approve' : 'Could not reject', (r.data && r.data.message) || r.error || 'Please try again.');
+            return false;
+        }
+        hidden.add(code);
+        const row = data.orders.find((x) => x.reservation_code === code);
+        if (row) {
+            row.payment_status = action === 'approve' ? 'Paid' : 'Unpaid';
+            row.reservation_status = action === 'approve' ? 'Received' : 'Reserved';
+            row.payment_note = note || (action === 'approve' ? row.payment_note : null);
+            row.verified_at = new Date().toISOString();
+        }
+        if (card) { card.classList.add('leaving'); setTimeout(() => { renderKpis(); render(); }, 200); }
+        else { renderKpis(); render(); }
+        NRN.toast(action === 'approve' ? 'Payment approved' : 'Payment rejected', code + (action === 'approve' ? ' marked Paid' : ' — customer asked to re-upload'));
+        load();
+        return true;
+    }
+
+    let rejectCode = null;
+    function openReject(code) {
+        rejectCode = code;
+        $('#rejectCode').textContent = code;
+        $('#rejectNote').value = '';
+        $('#rejectAlert').hidden = true;
+        $('#rejectDialog').showModal();
+        $('#rejectNote').focus();
+    }
+    $('#rejectPresets').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { $('#rejectNote').value = b.textContent; $('#rejectNote').focus(); } });
+    $('#rejectCancel').addEventListener('click', () => $('#rejectDialog').close());
+    $('#rejectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const note = $('#rejectNote').value.trim();
+        if (!note) { NRN.showAlert($('#rejectAlert'), 'error', 'Please give the customer a reason.'); return; }
+        const btn = $('#rejectSubmit');
+        NRN.busy(btn, true, 'Rejecting');
+        const ok = await review(rejectCode, 'reject', note);
+        NRN.busy(btn, false);
+        if (ok) { $('#rejectDialog').close(); closeDrawer(); }
+    });
+
+    document.addEventListener('click', async (e) => {
+        const t = e.target;
+        const ap = t.closest('[data-approve]');
+        if (ap) {
+            const code = ap.dataset.approve;
+            if (ap.dataset.confirm && !confirm('Mark ' + code + ' as paid without a slip? Only do this if you confirmed the money arrived.')) return;
+            NRN.busy(ap, true, 'Approving');
+            const ok = await review(code, 'approve');
+            NRN.busy(ap, false);
+            if (ok) closeDrawer();
+            return;
+        }
+        const rj = t.closest('[data-reject]');
+        if (rj) { openReject(rj.dataset.reject); return; }
+        const z = t.closest('[data-zoom]');
+        if (z && z.dataset.zoom) { openLightbox(z.dataset.zoom); return; }
+        const op = t.closest('[data-open]');
+        if (op) { openDrawer(op.dataset.open); return; }
+        if (t.closest('[data-close-drawer]')) { closeDrawer(); return; }
+        const fl = t.closest('[data-filter]');
+        if (fl) { orderFilter = fl.dataset.filter; $$('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === fl))); render(); return; }
+        if (t.closest('[data-signout-admin]')) { stopTimer(); loadedOnce = false; await NRNApi.auth.signOut(); boot(); }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { if ($('.lightbox')) closeLightbox(); else if ($('.drawer')) closeDrawer(); }
+        if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-open]')) openDrawer(e.target.dataset.open);
+    });
+    document.addEventListener('input', (e) => { if (e.target.id === 'orderSearch') { orderQuery = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#orderSearch'); if (s) { s.focus(); s.setSelectionRange(pos, pos); } } });
 
     $('#tabs').addEventListener('click', (e) => {
         const b = e.target.closest('[data-tab]');
         if (!b) return;
         tab = b.dataset.tab;
+        $('#filters').dataset.for = '';
         $$('#tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
         render();
     });
     $('#refresh').addEventListener('click', load);
 
-    const signOut = async () => { stopTimer(); $('#sheetLink').hidden = true; loadedOnce = false; await NRNApi.auth.signOut(); boot(); };
-    $('#signOut').addEventListener('click', signOut);
-    $('#deniedSignOut').addEventListener('click', signOut);
-
+    /* ---------------- sign in ---------------- */
+    $('#googleBtn').addEventListener('click', () => NRNApi.auth.signInWithGoogle('admin.html'));
     const form = $('#signinForm');
     form.addEventListener('submit', async (e) => {
         e.preventDefault();

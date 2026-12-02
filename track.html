@@ -59,6 +59,58 @@
         .recent-title { font-family: var(--font); font-size: 16px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
         .after-pass { display: flex; justify-content: center; margin-top: 16px; }
         .pass { box-shadow: var(--shadow-lg); }
+        .pay-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); margin-bottom: 20px; overflow: hidden; }
+        .pay-card > header { padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+        .pay-card > header h2 { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; }
+        .pay-card > header p { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+        .pay-grid { display: grid; grid-template-columns: 168px 1fr; gap: 18px; padding: 16px; align-items: start; }
+        .pay-grid img.qr { width: 168px; height: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
+        .pay-fields { display: grid; gap: 8px; margin: 0; }
+        .pay-field { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+        .pay-field dt { color: var(--ink-3); font-size: 13px; }
+        .pay-field dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+        .pay-field dd code { font-family: var(--mono); font-size: 13.5px; }
+        .pay-field dd.amount { font-size: 18px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+        .copy-btn { height: 30px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--surface); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+        .copy-btn:hover { background: var(--surface-2); color: var(--ink); }
+        .copy-btn.copied { border-color: #9FDFC0; color: var(--brand-ink); background: var(--brand-soft); }
+        .pay-warn { margin: 0 16px 16px; font-size: 13px; color: var(--ink-2); }
+        .upload { padding: 16px; border-top: 1px solid var(--line); }
+        .upload h3 { font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+        .upload > p { font-size: 13px; color: var(--ink-3); margin-bottom: 12px; }
+        .drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 132px; padding: 18px; border: 1.5px dashed var(--line-2); border-radius: var(--r); background: var(--bg); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+        .drop:hover, .drop.over { border-color: var(--accent-border); background: var(--brand-soft); }
+        .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .drop svg { width: 24px; height: 24px; color: var(--ink-3); }
+        .drop strong { font-size: 14px; font-weight: 500; }
+        .drop span { font-size: 12.5px; color: var(--ink-3); }
+        .drop:focus-within { box-shadow: var(--ring); }
+        .preview { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+        .preview img, .preview .ph { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: var(--surface-2); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+        .preview strong { display: block; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .preview span { font-size: 12.5px; color: var(--ink-3); }
+        .upload-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        .upload .alert { margin-top: 12px; }
+        .reject-note { padding: 14px 16px; border-radius: var(--r); background: var(--danger-soft); border: 1px solid #F6C9CB; color: var(--danger); font-size: 14px; margin-bottom: 20px; }
+        .reject-note strong { display: block; margin-bottom: 4px; }
+        .reject-note q { color: var(--ink); quotes: '"' '"'; }
+        .signin-note { padding: 14px 16px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
+        .new-banner { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--r); background: var(--brand-soft); border: 1px solid #BDE9D3; color: var(--brand-ink); font-size: 14px; margin-bottom: 16px; }
+        .timeline { grid-template-columns: repeat(4, 1fr); }
+        .st-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid; white-space: nowrap; }
+        .st-unpaid { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
+        .st-checking { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
+        .st-paid { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
+        .st-bad { background: var(--danger-soft); color: var(--danger); border-color: #F6C9CB; }
+        .order-row .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+        @media (max-width: 600px) {
+            .pay-grid { grid-template-columns: 1fr; }
+            .pay-grid img.qr { width: 160px; }
+            .timeline { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+            .order-row { align-items: flex-start; }
+        }
+        .pass-top > div { min-width: 0; }
+        @media (max-width: 480px) { .pass-code { font-size: clamp(16px, 4.9vw, 22px); letter-spacing: 0; } .pass-top img, .pass-top .nommy-live { width: 52px !important; padding: 6px !important; } .pass-top { gap: 12px; } }
         @media (max-width: 640px) { .lookup-row { grid-template-columns: 1fr; } }
         @media (max-width: 600px) { .pass-top, .pass-body { padding: 20px; } .pass-tear { margin: 0 20px; } .pass-top img, .pass-top .nommy-live { width: 64px; } }
     </style>
@@ -73,8 +125,8 @@
 
         <section class="card card-pad lookup-card">
             <form id="lookup" class="lookup-row" novalidate>
-                <label class="sr-only" for="code">Enter order code (NRN-YYYYMMDD-XXXX)...</label>
-                <input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter order code (NRN-YYYYMMDD-XXXX)..." maxlength="40">
+                <label class="sr-only" for="code">Enter order code (NRN-YYMMDD-XXXXXXXX)...</label>
+                <input class="input" id="code" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter order code (NRN-YYMMDD-XXXXXXXX)..." maxlength="40">
                 <button class="btn btn-dark" type="submit">Track Order</button>
             </form>
             <div class="alert lookup-alert" id="lookupAlert" hidden></div>
@@ -95,7 +147,7 @@
 <script src="assets/js/app.js?v=17"></script>
 <script>
 (function () {
-    const { DATA, esc, vnd, $, qs, orders } = NRN;
+    const { DATA, esc, vnd, $, qs, orders, icon } = NRN;
 
     // Remove the demo order old builds seeded into everyone's browser.
     try {
@@ -105,15 +157,9 @@
         if (clean.length !== l.length) localStorage.setItem(k, JSON.stringify(clean));
     } catch (e) { /* ignore */ }
 
+    const BANK = { name: 'Techcombank', account: '1903 9245 0990 15', holder: 'NGUYEN HOANG HUYEN TRAM', qr: 'assets/img/vietqr-techcombank.jpg' };
     const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
-    const KEY = 'nomrenom_reservations_v1';
-    function setLocalStatus(code, status, notes) {
-        try {
-            const l = JSON.parse(localStorage.getItem(KEY) || '[]');
-            const o = l.find((x) => x.code === code);
-            if (o) { o.status = status; o.inspectionNotes = notes || ''; o.updatedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(l)); }
-        } catch (e) { /* ignore */ }
-    }
+    const user = NRNApi.auth.current();
 
     function fromRow(r) {
         const st = DATA.stores.find((s) => s.id === Number(r.bakery_id)) || DATA.stores.find((s) => s.name === r.store_name) || {};
@@ -121,19 +167,29 @@
         if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { items = []; } }
         return {
             code: r.reservation_code,
-            customerName: r.customer_name,
-            email: r.customer_email,
-            phone: r.customer_phone,
+            customerName: r.customer_first_name || '',
             storeName: r.store_name || st.name,
             storeAddress: st.address || '',
             slot: r.pickup_slot,
             items: Array.isArray(items) ? items : [],
             total: Number(r.total_amount) || 0,
-            paymentMethod: r.payment_method,
+            paymentMethod: r.payment_method || 'Bank transfer',
             paymentStatus: r.payment_status || 'Unpaid',
             status: r.reservation_status || 'Reserved',
-            createdAt: r.created_at
+            note: r.payment_note || '',
+            slipUploaded: Boolean(r.slip_uploaded),
+            isMine: Boolean(r.is_mine),
+            createdAt: r.created_at,
+            fromServer: true
         };
+    }
+
+    function pill(payment, status) {
+        const p = String(payment || '').toLowerCase(), s = String(status || '').toLowerCase();
+        if (s === 'refunded' || s === 'cancelled') return '<span class="st-pill st-bad">' + esc(status) + '</span>';
+        if (p === 'paid') return '<span class="st-pill st-paid">Received</span>';
+        if (p === 'checking') return '<span class="st-pill st-checking">Checking Payment</span>';
+        return '<span class="st-pill st-unpaid">Unpaid</span>';
     }
 
     function showNotFound() {
@@ -142,35 +198,87 @@
             '<a class="btn btn-primary" href="boxes.html">Browse Snacks Marketplace</a></div>';
     }
 
+    function copyField(label, value, display, cls) {
+        return '<div class="pay-field"><dt>' + esc(label) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + display + '</dd>' +
+            '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" aria-label="Copy ' + esc(label) + '">Copy</button></div>';
+    }
+
+    function paymentCard(o) {
+        return '<section class="pay-card" aria-labelledby="payTitle">' +
+            '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your pickup code as the content, then upload your slip below.</p></header>' +
+            '<div class="pay-grid">' +
+                '<img class="qr" src="' + esc(BANK.qr) + '" alt="Techcombank VietQR Code - ' + esc(BANK.holder) + '" width="168">' +
+                '<dl class="pay-fields">' +
+                    copyField('Amount', String(Math.round(o.total)), vnd(o.total), 'amount') +
+                    copyField('Content', o.code, '<code>' + esc(o.code) + '</code>') +
+                    copyField('Account', BANK.account.replace(/\s/g, ''), '<code>' + esc(BANK.account) + '</code>') +
+                    '<div class="pay-field"><dt>Bank</dt><dd>' + esc(BANK.name) + '</dd><span></span></div>' +
+                    '<div class="pay-field"><dt>Name</dt><dd>' + esc(BANK.holder) + '</dd><span></span></div>' +
+                '</dl>' +
+            '</div>' +
+            '<p class="pay-warn">Pay only the amount shown. Wrong amount or missing content can delay verification.</p>' +
+            '<div class="upload">' +
+                '<h3>' + (o.note ? 'Upload a new slip' : 'Upload your transfer slip') + '</h3>' +
+                '<p>A screenshot of the bank confirmation. JPG, PNG, WEBP or HEIC, up to 5 MB.</p>' +
+                '<div id="slipPick">' +
+                    '<label class="drop" id="drop">' +
+                        '<input type="file" id="slipFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label="Choose transfer slip image">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+                        '<strong>Drop your slip here or choose a file</strong><span>Taking a photo works too on your phone</span>' +
+                    '</label>' +
+                '</div>' +
+                '<div id="slipPreview" hidden></div>' +
+                '<div class="alert" id="slipAlert" hidden role="alert"></div>' +
+                '<div class="upload-actions"><button class="btn btn-primary" type="button" id="slipSend" disabled>Submit slip</button></div>' +
+            '</div>' +
+        '</section>';
+    }
+
     function showPass(o, isNew) {
-        const refunded = o.status === 'Refunded';
+        const s = String(o.status || '').toLowerCase();
         const payState = String(o.paymentStatus || '').toLowerCase();
+        const refunded = s === 'refunded' || s === 'cancelled';
         const isPaid = payState === 'paid';
         const isChecking = payState === 'checking';
-        const done = isPaid;
-        const badge = refunded ? '100% Refunded' : isPaid ? 'Received' : isChecking ? 'Checking Payment' : 'Unpaid • Pending Verification';
-        const pay = o.paymentMethod || 'VietQR';
-        $('#pass').innerHTML = '<article class="card pass" aria-label="Pickup Verification Pass">' +
+        const pickedUp = ['picked up', 'completed', 'collected'].includes(s);
+        const slipDone = isChecking || isPaid || (o.slipUploaded && !o.note);
+        const canPay = o.isMine && !isPaid && !isChecking && !refunded;
+        const badge = refunded ? (o.status === 'Refunded' ? '100% Refunded' : esc(o.status)) : isPaid ? 'Received' : isChecking ? 'Checking Payment' : 'Unpaid • Pending Verification';
+
+        let action = '';
+        if (refunded) {
+            action = '<div class="refund-note"><strong>Order ' + esc(o.status) + '</strong>This order has been ' + esc(s) + ' by NomReNom staff.</div>';
+        } else if (isPaid) {
+            action = '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Show this code at the counter to pick up your snacks.</div>';
+        } else if (isChecking) {
+            action = '<div class="checking-note"><strong>We\'re verifying your payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>';
+        } else if (canPay) {
+            action = (o.note ? '<div class="reject-note"><strong>Your last slip couldn\'t be verified</strong>Reason from staff: <q>' + esc(o.note) + '</q><br>Please check the transfer and upload a new slip.</div>' : '') + paymentCard(o);
+        } else if (!user) {
+            action = '<div class="signin-note">This order is <b>Unpaid</b>. <a class="link" href="login.html?next=' + encodeURIComponent('track.html?code=' + o.code) + '">Sign in</a> with the account that placed it to pay and upload your slip.</div>';
+        } else {
+            action = '<div class="signin-note">This order is <b>Unpaid</b>. Only the account that placed it can upload a payment slip.</div>';
+        }
+
+        $('#pass').innerHTML =
+            (isNew && canPay ? '<div class="new-banner" role="status"><span>Order placed. Complete your bank transfer and upload the slip to confirm it.</span></div>' : '') +
+            '<article class="card pass" aria-label="Pickup Verification Pass">' +
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
                 '<div class="pass-code">' + esc(o.code) + '</div>' +
-                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Order received' : isChecking && !refunded ? 'Staff is currently checking your payment' : 'Show this code at counter • Staff verifies payment') + '</div>' +
-                '<span class="pass-badge">' + esc(badge) + '</span>' +
+                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Show this code at counter' : isChecking && !refunded ? 'Staff is currently checking your payment' : 'Show this code at counter • Staff verifies payment') + '</div>' +
+                '<span class="pass-badge">' + badge + '</span>' +
             '</div>' +
                 '<img src="assets/img/' + (isPaid ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
             '<div class="pass-body">' +
-                '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' • Zero Shipping</p>' +
-                '<ol class="timeline">' +
-                    '<li class="done"><strong>1. Reserved</strong>' + esc(pay) + '</li>' +
-                    '<li class="' + (isPaid || isChecking || refunded ? 'done' : '') + '"><strong>2. Payment Check</strong>' + (isChecking ? 'Checking Now...' : isPaid ? 'Verified by Staff' : 'Pending Staff Check') + '</li>' +
-                    (refunded ? '<li class="bad"><strong>3. Refunded</strong></li>' : isPaid ? '<li class="done"><strong>3. Received</strong>Payment Confirmed</li>' : '<li><strong>3. Received</strong>After Payment</li>') +
+                '<p class="subtle" style="margin-bottom:16px">' + esc(o.paymentMethod || 'Bank transfer') + ' • Zero Shipping</p>' +
+                '<ol class="timeline" aria-label="Order progress">' +
+                    '<li class="done"><strong>Reserved</strong>' + esc(fmtDate(o.createdAt) || 'Order placed') + '</li>' +
+                    '<li class="' + (slipDone ? 'done' : (o.note ? 'bad' : '')) + '"><strong>Slip uploaded</strong>' + (slipDone ? 'Received by staff' : o.note ? 'Please re-upload' : 'Waiting for your slip') + '</li>' +
+                    '<li class="' + (isPaid ? 'done' : '') + '"><strong>Payment verified</strong>' + (isPaid ? 'Verified by Staff' : isChecking ? 'Checking Now...' : 'Pending Staff Check') + '</li>' +
+                    (refunded ? '<li class="bad"><strong>' + esc(o.status) + '</strong></li>' : '<li class="' + (pickedUp ? 'done' : '') + '"><strong>Picked up</strong>' + (pickedUp ? 'Enjoy!' : 'At the store counter') + '</li>') +
                 '</ol>' +
-                (isPaid && !refunded ? '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Thank you for rescuing snacks with NomReNom!</div>' : '') +
-                (isChecking && !refunded ? '<div class="checking-note"><strong>Checking Payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>' : '') +
-                (!done && !isChecking && !refunded ? '<div class="decision"><h2>Payment &amp; Counter Verification</h2>' +
-                    '<p>This order is currently <b>Unpaid</b>. Please complete your payment and show this pickup code to NomReNom staff. Only staff can confirm payment — once verified, this pass will automatically update to <b>Received</b>.</p>' +
-                    '<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>' : '') +
-                (refunded ? '<div class="refund-note"><strong>Order Refunded</strong>This order has been refunded by NomReNom staff.</div>' : '') +
+                action +
                 '<div class="pass-section"><h3>Store Counter Location</h3>' +
                     '<p style="font-weight:500">' + esc(o.storeName) + '</p>' +
                     (o.storeAddress ? '<p class="subtle">' + esc(o.storeAddress) + '</p>' : '') +
@@ -182,10 +290,9 @@
                 '<h3>Snacks in This Pass</h3>' +
                 (o.items || []).map((i) => '<div class="summary-row"><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + esc(i.qty) + '</small></span><span>' + vnd(i.subtotal || (Number(i.price) || 0) * (Number(i.qty) || 0)) + '</span></div>').join('') +
                 '<dl class="kv" style="margin-top:16px">' +
-                    '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
-                    '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
-                    '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
-                    '<dt>Payment Status</dt><dd style="font-weight:600;color:' + (isPaid ? 'var(--brand)' : isChecking ? '#B45309' : 'var(--danger)') + '">' + (isPaid ? 'Paid — Received' : isChecking ? 'Checking (Staff Verifying)' : 'Unpaid (Pending Verification)') + '</dd>' +
+                    (o.customerName ? '<dt>Customer Name</dt><dd>' + esc(o.customerName) + '</dd>' : '') +
+                    '<dt>Payment Method</dt><dd>' + esc(o.paymentMethod || 'Bank transfer') + '</dd>' +
+                    '<dt>Payment Status</dt><dd>' + pill(o.paymentStatus, o.status) + '</dd>' +
                 '</dl>' +
                 '<div class="summary-row total"><span>' + (isPaid ? 'Total Paid' : 'Total To Pay') + '</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
@@ -194,9 +301,77 @@
 
         const refBtn = $('#btnRefresh');
         if (refBtn) refBtn.addEventListener('click', () => lookupByCode(o.code, false));
+        if (canPay) wireUpload(o);
     }
 
-    function renderRecent() {
+    // ---- slip upload ----
+    function wireUpload(o) {
+        const input = $('#slipFile'), drop = $('#drop'), prev = $('#slipPreview'), pick = $('#slipPick'), send = $('#slipSend'), alertEl = $('#slipAlert');
+        let file = null, objUrl = null;
+        const ok = NRNApi.storage.SLIP_TYPES, max = NRNApi.storage.SLIP_MAX;
+
+        function choose(f) {
+            alertEl.hidden = true;
+            if (!f) return;
+            if (!ok.includes(f.type)) { NRN.showAlert(alertEl, 'error', 'Please upload a JPG, PNG, WEBP or HEIC image.'); return; }
+            if (f.size > max) { NRN.showAlert(alertEl, 'error', 'That image is larger than 5 MB. Please upload a smaller one.'); return; }
+            file = f;
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            const canPreview = /^image\/(jpeg|png|webp)$/.test(f.type);
+            objUrl = canPreview ? URL.createObjectURL(f) : null;
+            prev.innerHTML = '<div class="preview">' + (objUrl ? '<img src="' + objUrl + '" alt="Selected slip preview">' : '<span class="ph">HEIC</span>') +
+                '<div style="min-width:0"><strong>' + esc(f.name || 'slip') + '</strong><span>' + (f.size / 1024 / 1024).toFixed(2) + ' MB</span></div>' +
+                '<button type="button" class="btn btn-ghost btn-sm" id="slipChange">Change</button></div>';
+            prev.hidden = false; pick.hidden = true; send.disabled = false;
+            $('#slipChange').addEventListener('click', () => { file = null; prev.hidden = true; pick.hidden = false; send.disabled = true; input.value = ''; input.focus(); });
+        }
+
+        input.addEventListener('change', () => choose(input.files[0]));
+        ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+        ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+        drop.addEventListener('drop', (e) => choose(e.dataTransfer && e.dataTransfer.files[0]));
+
+        send.addEventListener('click', async () => {
+            if (!file) return;
+            alertEl.hidden = true;
+            NRN.busy(send, true, 'Uploading...');
+            const up = await NRNApi.storage.uploadSlip(o.code, file);
+            if (!up.ok) { NRN.busy(send, false); NRN.showAlert(alertEl, 'error', up.error); return; }
+            NRN.busy(send, true, 'Submitting...');
+            const r = await NRNApi.db.rpc('submit_payment_slip', { p_code: o.code, p_path: up.path });
+            NRN.busy(send, false);
+            if (!r.ok) { NRN.showAlert(alertEl, 'error', r.error || 'We couldn\'t submit your slip. Please try again.'); return; }
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            NRN.toast('Slip submitted', 'We\'ll verify your payment soon.');
+            lookupByCode(o.code, false);
+        });
+    }
+
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('.copy-btn');
+        if (!b) return;
+        try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) { return; }
+        b.classList.add('copied'); b.textContent = 'Copied';
+        setTimeout(() => { b.classList.remove('copied'); b.textContent = 'Copy'; }, 1500);
+    });
+
+    // ---- order lists ----
+    let recentSeq = 0;
+    async function renderRecent() {
+        const mine = ++recentSeq;
+        if (user) {
+            const r = await NRNApi.db.rpc('my_orders');
+            if (mine !== recentSeq) return;
+            if (r.ok && Array.isArray(r.data)) {
+                $('#recent').hidden = r.data.length === 0;
+                $('#recentList').innerHTML = r.data.map((o) =>
+                    '<div class="order-row"><div style="min-width:0"><strong>' + esc(o.reservation_code) + '</strong>' +
+                        '<div class="meta">' + pill(o.payment_status, o.reservation_status) + '<span>' + esc(NRN.shortStore(o.store_name)) + (o.pickup_slot ? ' · ' + esc(o.pickup_slot) : '') + (o.created_at ? ' · ' + esc(fmtDate(o.created_at)) : '') + '</span></div></div>' +
+                    '<div class="row" style="gap:10px;flex-shrink:0"><b style="font-size:14px">' + vnd(o.total_amount) + '</b><a class="btn btn-secondary btn-sm" href="track.html?code=' + encodeURIComponent(o.reservation_code) + '">' + (String(o.payment_status) === 'Unpaid' ? 'Pay' : 'View') + '</a></div></div>'
+                ).join('');
+                return;
+            }
+        }
         const list = orders.all();
         $('#recent').hidden = list.length === 0;
         $('#recentList').innerHTML = list.map((o) =>
@@ -208,48 +383,41 @@
     const form = $('#lookup');
     const alertEl = $('#lookupAlert');
 
+    let lookupSeq = 0;
     async function lookupByCode(c, isNew) {
+        const mine = ++lookupSeq; // only the latest lookup may update the page
         alertEl.hidden = true;
         const btn = form.querySelector('button[type=submit]');
-        NRN.busy(btn, true, 'Track Order');
+        if (btn.getAttribute('aria-busy') !== 'true') NRN.busy(btn, true, 'Track Order');
         const r = await NRNApi.db.rpc('get_reservation_by_code', { p_code: c });
+        if (mine !== lookupSeq) return;
         NRN.busy(btn, false);
         if (r.ok && Array.isArray(r.data) && r.data.length) {
             const o = fromRow(r.data[0]);
-            orders.save(o);
-            renderRecent();
             history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(o.code));
             showPass(o, Boolean(isNew));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderRecent();
             return;
         }
-        const local = orders.find(c);
+        // Server unreachable or erroring: fall back to this device's copy (read-only, no upload).
+        const local = !r.ok ? orders.find(c) : null;
         if (local) {
-            history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(local.code));
-            showPass(local, Boolean(isNew));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showPass(Object.assign({}, local, { paymentStatus: local.paymentStatus || 'Unpaid', isMine: false }), false);
+            NRN.showAlert(alertEl, 'info', 'Showing the copy saved on this device. Refresh in a moment to see live status.');
             return;
         }
-        if (r.status === 0) {
-            NRN.showAlert(alertEl, 'error', 'Network error. Check your connection and try again.');
-        } else {
-            history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(c));
-            showNotFound();
-        }
+        if (r.status === 0) { NRN.showAlert(alertEl, 'error', 'Network error. Check your connection and try again.'); return; }
+        history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(c));
+        showNotFound();
     }
 
     const code = qs('code');
     if (code) {
         $('#code').value = code;
-        const o = orders.find(code);
-        if (o) showPass(o, qs('new') === '1');
         lookupByCode(code.trim().toUpperCase(), qs('new') === '1');
     } else {
         const latest = orders.all()[0];
-        if (latest) {
-            showPass(latest, false);
-            lookupByCode(latest.code, false);
-        }
+        if (latest) lookupByCode(latest.code, false);
     }
     renderRecent();
 
@@ -258,6 +426,7 @@
         const c = form.code.value.trim().toUpperCase();
         if (!c) { form.reportValidity(); return; }
         await lookupByCode(c, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 })();
 </script>

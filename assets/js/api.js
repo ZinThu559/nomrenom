@@ -31,7 +31,7 @@
             access_token: data.access_token,
             refresh_token: data.refresh_token,
             expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-            user: { id: u.id, email: u.email, name: meta.full_name || '', phone: meta.phone || '' }
+            user: { id: u.id, email: u.email, name: meta.full_name || meta.name || '', phone: meta.phone || '', avatar: meta.avatar_url || '' }
         };
     }
 
@@ -108,8 +108,52 @@
             return { ok: r.ok, error: r.error };
         },
 
+        // Google sign-in (OAuth 2.0 + PKCE). Redirects to Google, then back to /login.html,
+        // where completeOAuth() exchanges the one-time code for a session.
+        async signInWithGoogle(next) {
+            const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+            const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+            try {
+                sessionStorage.setItem('nrn_pkce', verifier);
+                sessionStorage.setItem('nrn_oauth_next', safeNext(next));
+            } catch (e) { /* ignore */ }
+            const redirect = location.origin + location.pathname.replace(/[^/]*$/, '') + 'login.html';
+            location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google' +
+                '&redirect_to=' + encodeURIComponent(redirect) +
+                '&code_challenge=' + challenge + '&code_challenge_method=s256';
+        },
+
+        // Call on the login page. Returns {ok, next} when an OAuth code was present, or null.
+        async completeOAuth() {
+            const params = new URLSearchParams(location.search);
+            const hashErr = new URLSearchParams(location.hash.slice(1)).get('error_description');
+            const err = params.get('error_description') || hashErr;
+            const code = params.get('code');
+            if (!code && !err) return null;
+            history.replaceState(null, '', location.pathname);
+            if (err) return { ok: false, error: 'Google sign-in was cancelled or failed. Please try again.' };
+            let verifier = null, next = 'index.html';
+            try { verifier = sessionStorage.getItem('nrn_pkce'); next = sessionStorage.getItem('nrn_oauth_next') || next; sessionStorage.removeItem('nrn_pkce'); } catch (e) { /* ignore */ }
+            if (!verifier) return { ok: false, error: 'Sign-in expired. Please try again.' };
+            const r = await request('/auth/v1/token?grant_type=pkce', { method: 'POST', body: { auth_code: code, code_verifier: verifier } });
+            if (!r.ok) return { ok: false, error: 'Google sign-in failed. Please try again.' };
+            writeSession(toSession(r.data));
+            return { ok: true, next };
+        },
+
         token: validToken
     };
+
+    function b64url(bytes) {
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    // Only allow same-site relative destinations after sign-in.
+    function safeNext(next) {
+        const n = String(next || 'index.html');
+        return /^[a-z0-9_\-]+(\.html)?([?#][^:]*)?$/i.test(n) ? n : 'index.html';
+    }
 
     const db = {
         async insert(table, row) {
@@ -126,5 +170,43 @@
         }
     };
 
-    window.NRNApi = { auth, db };
+    const SLIP_BUCKET = 'payment-slips';
+    const SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+    const SLIP_MAX = 5 * 1024 * 1024;
+
+    const storage = {
+        SLIP_TYPES, SLIP_MAX,
+
+        // Uploads a payment slip to payment-slips/<uid>/<code>/<timestamp>.<ext> and returns its path.
+        async uploadSlip(code, file) {
+            if (!file) return { ok: false, error: 'Choose a photo of your transfer slip.' };
+            if (!SLIP_TYPES.includes(file.type)) return { ok: false, error: 'Please upload a JPG, PNG, WEBP or HEIC image.' };
+            if (file.size > SLIP_MAX) return { ok: false, error: 'That image is larger than 5 MB. Please upload a smaller one.' };
+            const token = await validToken();
+            const user = auth.current();
+            if (!token || !user) return { ok: false, error: 'Please sign in again to upload your slip.' };
+            const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' })[file.type];
+            const path = user.id + '/' + String(code).toUpperCase() + '/' + Date.now() + '.' + ext;
+            let res;
+            try {
+                res = await fetch(SUPABASE_URL + '/storage/v1/object/' + SLIP_BUCKET + '/' + path, {
+                    method: 'POST',
+                    headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': file.type, 'x-upsert': 'false' },
+                    body: file
+                });
+            } catch (e) { return { ok: false, error: 'Network error. Check your connection and try again.' }; }
+            if (!res.ok) return { ok: false, error: 'Upload failed. Please try again.' };
+            return { ok: true, path };
+        },
+
+        // Short-lived link to view a slip (owner or admin only; enforced by storage policies).
+        async slipUrl(path, seconds) {
+            const token = await validToken();
+            const r = await request('/storage/v1/object/sign/' + SLIP_BUCKET + '/' + path, { method: 'POST', token, body: { expiresIn: seconds || 300 } });
+            if (!r.ok || !r.data || !r.data.signedURL) return null;
+            return SUPABASE_URL + '/storage/v1' + r.data.signedURL;
+        }
+    };
+
+    window.NRNApi = { auth, db, storage };
 })();

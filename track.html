@@ -49,6 +49,8 @@
         .received-note { padding: 14px 16px; border-radius: var(--r); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 14px; margin-bottom: 20px; }
         .received-note strong { display: block; margin-bottom: 4px; }
         .checking-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
+
+        .cod-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
         .checking-note strong { display: block; margin-bottom: 4px; }
         .checking-note .row { margin-top: 12px; }
         .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -142,9 +144,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=17"></script>
-<script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=17"></script>
+<script src="assets/js/data.js?v=20"></script>
+<script src="assets/js/api.js?v=20"></script>
+<script src="assets/js/app.js?v=20"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders, icon } = NRN;
@@ -242,8 +244,9 @@
         const isChecking = payState === 'checking';
         const pickedUp = ['picked up', 'completed', 'collected'].includes(s);
         const slipDone = isChecking || isPaid || (o.slipUploaded && !o.note);
-        const canPay = o.isMine && !isPaid && !isChecking && !refunded;
-        const badge = refunded ? (o.status === 'Refunded' ? '100% Refunded' : esc(o.status)) : isPaid ? 'Received' : isChecking ? 'Checking Payment' : 'Unpaid • Pending Verification';
+        const isCod = /cash/i.test(o.paymentMethod || '');
+        const canPay = o.isMine && !isPaid && !isChecking && !refunded && !isCod;
+        const badge = refunded ? (o.status === 'Refunded' ? '100% Refunded' : esc(o.status)) : isPaid ? 'Received' : isChecking ? 'Checking Payment' : isCod ? 'Cash on Pickup • Pay at Counter' : 'Unpaid • Pending Verification';
 
         let action = '';
         if (refunded) {
@@ -252,6 +255,8 @@
             action = '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Show this code at the counter to pick up your snacks.</div>';
         } else if (isChecking) {
             action = '<div class="checking-note"><strong>We\'re verifying your payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>';
+        } else if (isCod) {
+            action = '<div class="cod-note"><strong>Pay cash at pickup</strong>Show this code at the store counter during your pickup window, check your items, then pay <b>' + NRN.vnd(o.total) + '</b> in cash. Staff will mark the order as paid.</div>';
         } else if (canPay) {
             action = (o.note ? '<div class="reject-note"><strong>Your last slip couldn\'t be verified</strong>Reason from staff: <q>' + esc(o.note) + '</q><br>Please check the transfer and upload a new slip.</div>' : '') + paymentCard(o);
         } else if (!user) {
@@ -262,6 +267,7 @@
 
         $('#pass').innerHTML =
             (isNew && canPay ? '<div class="new-banner" role="status"><span>Order placed. Complete your bank transfer and upload the slip to confirm it.</span></div>' : '') +
+            (isNew && isCod && !isPaid ? '<div class="new-banner" role="status"><span>Order placed. Pay cash at the counter when you pick it up.</span></div>' : '') +
             '<article class="card pass" aria-label="Pickup Verification Pass">' +
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
@@ -274,8 +280,10 @@
                 '<p class="subtle" style="margin-bottom:16px">' + esc(o.paymentMethod || 'Bank transfer') + ' • Zero Shipping</p>' +
                 '<ol class="timeline" aria-label="Order progress">' +
                     '<li class="done"><strong>Reserved</strong>' + esc(fmtDate(o.createdAt) || 'Order placed') + '</li>' +
-                    '<li class="' + (slipDone ? 'done' : (o.note ? 'bad' : '')) + '"><strong>Slip uploaded</strong>' + (slipDone ? 'Received by staff' : o.note ? 'Please re-upload' : 'Waiting for your slip') + '</li>' +
-                    '<li class="' + (isPaid ? 'done' : '') + '"><strong>Payment verified</strong>' + (isPaid ? 'Verified by Staff' : isChecking ? 'Checking Now...' : 'Pending Staff Check') + '</li>' +
+                    (isCod
+                        ? '<li class="' + (isPaid ? 'done' : '') + '"><strong>Pay cash at counter</strong>' + (isPaid ? 'Cash received' : 'During your pickup window') + '</li>'
+                        : '<li class="' + (slipDone ? 'done' : (o.note ? 'bad' : '')) + '"><strong>Slip uploaded</strong>' + (slipDone ? 'Received by staff' : o.note ? 'Please re-upload' : 'Waiting for your slip') + '</li>' +
+                          '<li class="' + (isPaid ? 'done' : '') + '"><strong>Payment verified</strong>' + (isPaid ? 'Verified by Staff' : isChecking ? 'Checking Now...' : 'Pending Staff Check') + '</li>') +
                     (refunded ? '<li class="bad"><strong>' + esc(o.status) + '</strong></li>' : '<li class="' + (pickedUp ? 'done' : '') + '"><strong>Picked up</strong>' + (pickedUp ? 'Enjoy!' : 'At the store counter') + '</li>') +
                 '</ol>' +
                 action +

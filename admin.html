@@ -273,9 +273,9 @@
     </form>
 </dialog>
 
-<script src="assets/js/data.js?v=14"></script>
-<script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=15"></script>
+<script src="assets/js/data.js?v=20"></script>
+<script src="assets/js/api.js?v=20"></script>
+<script src="assets/js/app.js?v=20"></script>
 <script>
 (function () {
     const { esc, vnd, $, $$, icon } = NRN;
@@ -285,6 +285,7 @@
     let data = { orders: [], customers: [], waitlist: [], reviews: [], leads: [], stock: [] };
     let tab = 'verify';
     let orderFilter = 'all', orderQuery = '';
+    const isCod = (r) => /cash/i.test(r.payment_method || '');
     let timer = null, busy = false, loadedOnce = false;
     const hidden = new Set(); // codes optimistically removed from the queue
     const slipCache = new Map(); // path -> { url, until }
@@ -437,7 +438,7 @@
             hydrateThumbs(p);
         } else if (tab === 'orders') {
             const q = orderQuery.trim().toLowerCase();
-            const list = data.orders.filter((r) => (orderFilter === 'all' || r.payment_status === orderFilter) &&
+            const list = data.orders.filter((r) => (orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter)) &&
                 (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
             p.innerHTML = table('<th>Order Code</th><th>Customer Details</th><th>Store &amp; Window</th><th>Items Ordered</th><th style="text-align:right">Total VND</th><th>Payment</th><th>Status</th>',
                 list.map((r) => '<tr class="clickable" tabindex="0" data-open="' + esc(r.reservation_code) + '">' +
@@ -474,7 +475,7 @@
         if (tab !== 'orders') { f.innerHTML = tab === 'verify' ? '<span class="subtle">Oldest first</span>' : ''; return; }
         if (f.dataset.for === 'orders') return; // keep the search box focused while typing
         f.dataset.for = 'orders';
-        const chips = [['all', 'All'], ['Unpaid', 'Unpaid'], ['Checking', 'Checking'], ['Paid', 'Paid']];
+        const chips = [['all', 'All'], ['Unpaid', 'Unpaid'], ['Checking', 'Checking'], ['Paid', 'Paid'], ['cod', 'Cash on pickup']];
         f.innerHTML = '<div class="input-wrap">' + icon('search') + '<input class="input" id="orderSearch" type="search" placeholder="Search code, name, email, phone" value="' + esc(orderQuery) + '"></div>' +
             chips.map(([v, l]) => '<button type="button" class="chip" data-filter="' + v + '" aria-pressed="' + (orderFilter === v) + '">' + l + '</button>').join('');
     }
@@ -510,9 +511,11 @@
         const items = Array.isArray(r.items_json) ? r.items_json : [];
         const actions = r.payment_status === 'Checking'
             ? '<button class="btn btn-secondary" type="button" data-reject="' + esc(code) + '">Reject</button><button class="btn btn-primary" type="button" data-approve="' + esc(code) + '">Approve payment</button>'
-            : r.payment_status === 'Unpaid'
-                ? '<button class="btn btn-secondary" type="button" data-approve="' + esc(code) + '" data-confirm="1">Mark as paid (no slip)</button>'
-                : '';
+            : r.payment_status === 'Unpaid' && isCod(r)
+                ? '<button class="btn btn-primary" type="button" data-approve="' + esc(code) + '" data-confirm="cod">Cash collected — mark as paid</button>'
+                : r.payment_status === 'Unpaid'
+                    ? '<button class="btn btn-secondary" type="button" data-approve="' + esc(code) + '" data-confirm="1">Mark as paid (no slip)</button>'
+                    : '';
         const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.dataset.closeDrawer = '1';
         const d = document.createElement('aside');
         d.className = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Order ' + code);
@@ -594,7 +597,9 @@
         const ap = t.closest('[data-approve]');
         if (ap) {
             const code = ap.dataset.approve;
-            if (ap.dataset.confirm && !confirm('Mark ' + code + ' as paid without a slip? Only do this if you confirmed the money arrived.')) return;
+            if (ap.dataset.confirm && !confirm(ap.dataset.confirm === 'cod'
+                ? 'Confirm you collected the cash for ' + code + ' at the counter?'
+                : 'Mark ' + code + ' as paid without a slip? Only do this if you confirmed the money arrived.')) return;
             NRN.busy(ap, true, 'Approving');
             const ok = await review(code, 'approve');
             NRN.busy(ap, false);

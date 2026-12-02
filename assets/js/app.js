@@ -184,6 +184,7 @@
         const account = user
             ? '<details class="account-menu"><summary class="icon-btn" aria-label="Account"><span class="avatar">' + esc(initials) + '</span></summary>' +
                 '<div class="menu-panel"><div class="menu-head"><strong>' + esc(user.name || 'Your account') + '</strong><span>' + esc(user.email) + '</span></div>' +
+                '<a href="admin.html" data-admin-only hidden>' + icon('shield') + 'Admin dashboard</a>' +
                 '<a href="track.html">' + icon('receipt') + 'Track Pickups</a>' +
                 '<a href="cart.html">' + icon('bag') + 'My Cart</a>' +
                 '<button type="button" data-signout>' + icon('logout') + 'Log Out</button></div></details>'
@@ -203,6 +204,7 @@
                 '<div class="nav-actions">' +
                     
                     '<a class="icon-btn" href="cart.html" aria-label="Cart">' + icon('bag') + '<span class="count-badge" data-cart-count hidden></span></a>' +
+                    '<a class="btn btn-secondary btn-sm hide-mobile" href="admin.html" data-admin-only hidden>' + icon('shield') + 'Admin</a>' +
                     account +
                     '<a class="btn btn-primary btn-sm hide-mobile" href="boxes.html">Reserve Snacks</a>' +
                 '</div>' +
@@ -258,6 +260,22 @@
 
     const redirecting = guard();
 
+    // Admin entry points: shown only when the database confirms the signed-in account is an admin.
+    // The links are a convenience; /admin and every admin action are enforced by RLS server-side.
+    async function showAdminLinks() {
+        const user = NRNApi.auth.current();
+        if (!user) return;
+        const key = 'nrn_is_admin:' + user.id;
+        let isAdmin = null;
+        try { isAdmin = sessionStorage.getItem(key); } catch (e) { /* ignore */ }
+        if (isAdmin === null) {
+            const r = await NRNApi.db.rpc('is_admin');
+            isAdmin = r.ok && r.data === true ? '1' : '0';
+            try { sessionStorage.setItem(key, isAdmin); } catch (e) { /* ignore */ }
+        }
+        if (isAdmin === '1') document.querySelectorAll('[data-admin-only]').forEach((el) => { el.hidden = false; });
+    }
+
     function mountShell() {
         if (redirecting) return;
         if (document.body.hasAttribute('data-no-shell')) return;
@@ -266,6 +284,7 @@
         const foot = $('#app-footer');
         if (foot) foot.outerHTML = footer() + tabbar();
         renderBadges();
+        showAdminLinks();
         const h = $('.site-header');
         if (h) {
             const onScroll = () => h.classList.toggle('scrolled', window.scrollY > 4);

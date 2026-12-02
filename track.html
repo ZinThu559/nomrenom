@@ -63,10 +63,13 @@
         .pay-split { border: 1px solid var(--line); border-radius: var(--r-sm); background: #FAFAFA; padding: 12px 14px; margin-bottom: 16px; font-size: 13.5px; }
         .pay-split p { color: var(--ink-2); margin-bottom: 6px; }
         .pay-split ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-        .pay-split li { display: flex; justify-content: space-between; gap: 12px; }
-        .pay-split li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+        .pay-split li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+        .pay-split .ps-main { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+        .pay-split .ps-main code { font-size: 12.5px; }
+        .pay-split .ps-main span { color: var(--ink-2); }
+        .pay-split .ps-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
         .pay-split li b { font-weight: 500; font-variant-numeric: tabular-nums; }
-        .pay-split li.sum { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
+        .pay-split li.sum { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
         .pay-split li.sum span, .pay-split li.sum b { color: var(--ink); font-weight: 600; }
         .cod-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
         .checking-note strong { display: block; margin-bottom: 4px; }
@@ -121,20 +124,17 @@
         .st-unpaid { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
         .st-checking { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
         .st-paid { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
+        .fast-pay { display: grid; gap: 6px; margin-bottom: 16px; }
+        .fast-pay small { color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
         .qr-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; }
         .qr-col .qr { width: 168px; height: auto; }
         .qr-col .qr-save { width: 100%; }
         .qr-hint { font-size: 11.5px; color: var(--ink-3); text-align: center; line-height: 1.4; }
-        .bank-apps { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-bottom: 16px; background: #FAFAFA; }
-        .bank-apps h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
         .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
         .app-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 8px 6px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 13.5px; font-weight: 500; color: var(--ink); text-align: center; transition: border-color .15s, background-color .15s; }
         .app-btn:hover { border-color: var(--accent-border); background: var(--brand-soft); }
         .app-btn small { font-family: var(--mono); font-size: 10px; color: var(--brand); letter-spacing: .02em; }
         .apps-note { font-size: 12px; color: var(--ink-3); margin-top: 10px; line-height: 1.5; }
-        .apps-wrap { margin: 4px 0 12px; }
-        .apps-wrap summary { cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--brand); padding: 6px 0; }
-        .apps-wrap .bank-apps { margin-top: 8px; }
         @media (max-width: 600px) { .qr-col { width: 100%; } .qr-col .qr { width: 200px; } }
         .pass-foot { border-top: 1px solid var(--line); padding: 14px 26px; font-size: 13px; color: var(--ink-3); text-align: right; }
         .cancel-link { border: 0; background: none; padding: 4px 0; font-size: 13px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -222,9 +222,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=28"></script>
-<script src="assets/js/api.js?v=28"></script>
-<script src="assets/js/app.js?v=28"></script>
+<script src="assets/js/data.js?v=29"></script>
+<script src="assets/js/api.js?v=29"></script>
+<script src="assets/js/app.js?v=29"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders, icon } = NRN;
@@ -349,22 +349,14 @@
 
     // Phones can't scan a QR on their own screen: offer bank-app deep links and "save QR".
     const isPhone = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 760;
-    function vietQrUrl(amount, ref) {
-        return 'https://img.vietqr.io/image/' + encodeURIComponent(BANK.bin) + '-' + encodeURIComponent(BANK.account) + '-compact2.svg' +
-            '?amount=' + Math.round(amount) + '&addInfo=' + encodeURIComponent(ref) + '&accountName=' + encodeURIComponent(BANK.holder);
-    }
-    function bankAppLink(app, amount, ref) {
-        return 'https://dl.vietqr.io/pay?app=' + encodeURIComponent(app.id) +
-            '&ba=' + encodeURIComponent(BANK.account + '@' + BANK.code) + '&am=' + Math.round(amount) +
-            '&tn=' + encodeURIComponent(ref) + '&bn=' + encodeURIComponent(BANK.holder) + '&url=' + encodeURIComponent(location.href);
-    }
-    function bankAppsPanel(amount, ref) {
-        const apps = NRN.DATA.bankApps || [];
-        if (!apps.length) return '';
-        return '<div class="bank-apps"><h3>Pay with your banking app</h3>' +
-            '<div class="apps-grid">' + apps.map((a) =>
-                '<a class="app-btn" href="' + esc(bankAppLink(a, amount, ref)) + '" rel="noopener" title="' + esc(a.name) + '"><span>' + esc(a.short) + '</span>' + (a.autofill ? '<small>Auto-fill</small>' : '') + '</a>').join('') +
-            '</div><p class="apps-note">Banks marked Auto-fill fill in the amount and content for you. Others open your app — paste the details with the Copy buttons above.</p></div>';
+    // Fast transfer: VietQR deep link straight into BIDV SmartBanking (auto-fills account, amount, content).
+    function bidvTransferLink(amount, ref) {
+        return 'https://dl.vietqr.io/pay?app=bidv' +
+            '&ba=' + encodeURIComponent(BANK.account + '@' + BANK.code) +
+            '&am=' + Math.round(amount) +
+            '&tn=' + encodeURIComponent(ref) +
+            '&bn=' + encodeURIComponent(BANK.holder) +
+            '&url=' + encodeURIComponent(location.href);
     }
     function wirePayExtras() {
         const img = $('#payQr');
@@ -416,21 +408,21 @@
         const group = (o.paymentOrders || []).filter((g) => !/cancel/i.test(g.status || ''));
         const split = group.length > 1
             ? '<div class="pay-split"><p>This payment covers ' + group.length + ' store pickups:</p><ul>' + group.map((g) =>
-                '<li><span><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a> · ' + esc(NRN.shortStore(g.store || '')) + ' ' + pill(g.payment_status, g.status) + '</span><b>' + vnd(g.total) + '</b></li>').join('') +
-              '<li class="sum"><span>Total</span><b>' + vnd(amount) + '</b></li></ul></div>'
+                '<li><div class="ps-main"><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a><span>' + esc(NRN.shortStore(g.store || '')) + '</span></div>' +
+                '<div class="ps-meta">' + pill(g.payment_status, g.status) + '<b>' + vnd(g.total) + '</b></div></li>').join('') +
+              '<li class="sum"><div class="ps-main"><span>Total</span></div><div class="ps-meta"><b>' + vnd(amount) + '</b></div></li></ul></div>'
             : '';
-        const qrUrl = vietQrUrl(amount, ref);
         const phone = isPhone();
-        const apps = bankAppsPanel(amount, ref);
         return '<section class="pay-card" aria-labelledby="payTitle">' +
             '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your payment reference as the content, then upload your slip below.</p></header>' +
             split +
-            (phone ? apps : '') +
+            (phone ? '<div class="fast-pay"><a class="btn btn-primary btn-lg btn-block" href="' + esc(bidvTransferLink(amount, ref)) + '" rel="noopener">Transfer now with BIDV</a>' +
+                '<small>Opens BIDV SmartBanking with the account, amount and content filled in. Other banks: save the QR below and scan it from your photos in your bank app.</small></div>' : '') +
             '<div class="pay-grid">' +
                 '<div class="qr-col">' +
-                    '<img class="qr" id="payQr" src="' + esc(qrUrl) + '" data-fallback="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' VietQR code for ' + esc(vnd(amount)) + ' – ' + esc(ref) + '" width="168">' +
-                    '<button class="btn btn-secondary btn-sm qr-save" type="button" id="qrSave" data-src="' + esc(qrUrl) + '" data-ref="' + esc(ref) + '">Save QR to photos</button>' +
-                    '<small class="qr-hint">Then open your bank app → Scan QR → choose the image from your photos.</small>' +
+                    '<img class="qr" id="payQr" src="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' QR code – ' + esc(BANK.holder) + ' ' + esc(BANK.account) + '" width="168">' +
+                    '<button class="btn btn-secondary btn-sm qr-save" type="button" id="qrSave" data-src="' + esc(BANK.qr) + '" data-ref="' + esc(ref) + '">Save QR to photos</button>' +
+                    '<small class="qr-hint">Then open your bank app → Scan QR → choose the image. Enter the amount and content shown here.</small>' +
                 '</div>' +
                 '<dl class="pay-fields">' +
                     copyField('Amount', String(Math.round(amount)), vnd(amount), 'amount') +
@@ -440,7 +432,6 @@
                     '<div class="pay-field"><dt>Name</dt><dd>' + esc(BANK.holder) + '</dd><span></span></div>' +
                 '</dl>' +
             '</div>' +
-            (phone ? '' : '<details class="apps-wrap"><summary>On your phone? Pay with your banking app</summary>' + apps + '</details>') +
             '<p class="pay-warn">Pay only the amount shown. Wrong amount or missing content can delay verification.</p>' +
             '<div class="upload">' +
                 '<h3>' + (o.note ? 'Upload a new slip' : 'Upload your transfer slip') + '</h3>' +

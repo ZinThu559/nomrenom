@@ -15,24 +15,6 @@ const NOMRENOM_DATA = {
         holder: 'ZIN THU HEIN HTET',
         qr: 'assets/img/vietqr-bidv.jpg'
     },
-
-    // Banking apps that VietQR deep links can open (https://dl.vietqr.io/pay).
-    // autofill: the app pre-fills account, amount and content; others just open and the customer pastes.
-    bankApps: [
-        { id: 'bidv', name: 'BIDV SmartBanking', short: 'BIDV', autofill: true },
-        { id: 'mb', name: 'MB Bank', short: 'MB', autofill: true },
-        { id: 'icb', name: 'VietinBank iPay', short: 'VietinBank', autofill: true },
-        { id: 'acb', name: 'ACB ONE', short: 'ACB', autofill: true },
-        { id: 'ocb', name: 'OCB OMNI', short: 'OCB', autofill: true },
-        { id: 'vcb', name: 'VCB Digibank', short: 'Vietcombank', autofill: false },
-        { id: 'tcb', name: 'Techcombank Mobile', short: 'Techcombank', autofill: false },
-        { id: 'vba', name: 'Agribank Plus', short: 'Agribank', autofill: false },
-        { id: 'vpb', name: 'VPBank NEO', short: 'VPBank', autofill: false },
-        { id: 'tpb', name: 'TPBank Mobile', short: 'TPBank', autofill: false },
-        { id: 'cake', name: 'Cake by VPBank', short: 'Cake', autofill: false },
-        { id: 'timo', name: 'Timo', short: 'Timo', autofill: false }
-    ],
-
     // Optional Google Apps Script Webhook URL for instant Google Sheet sync
     sheetWebhook: "",
 

@@ -60,10 +60,12 @@ while ($true) {
         # 1. Sync Orders (Supabase -> Google Sheets using direct write to preserve L2:L500 dropdowns)
         $orders = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?select=*&order=created_at.asc" -Headers $headers -Method Get
         $dbPayStatus = @{}
+        $dbOrderStatus = @{}
         foreach ($o in $orders) {
             $code = $o.reservation_code
             if ($code) {
                 $dbPayStatus[$code] = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
+                $dbOrderStatus[$code] = if ($o.reservation_status) { $o.reservation_status } else { "Reserved" }
             }
             if ($code -and (-not $seenOrders.ContainsKey($code))) {
                 $name = if ($o.customer_name) { $o.customer_name.Replace(',', ' ') } else { "Customer" }
@@ -76,9 +78,9 @@ while ($true) {
                 $items = if ($o.items_summary) { $o.items_summary.Replace(',', ';') } else { "Snacks" }
                 $total = $o.total_amount
                 $payMethod = if ($o.payment_method) { $o.payment_method } else { "VietQR" }
-                $status = if ($o.reservation_status) { $o.reservation_status } else { "Ready for Inspection" }
-                $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
                 $payStatus = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
+                $status = if ($payStatus -eq "Paid") { "Received" } else { "Reserved" }
+                $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date,$payStatus"
                 $targetRange = "Orders!A${nextOrderRow}:L${nextOrderRow}"
@@ -89,30 +91,41 @@ while ($true) {
             }
         }
 
-        # 1b. Two-Way Sync: Google Sheets Payment Status (Col L) -> Supabase
+        # 1b. Two-Way Sync: Google Sheets Payment Status (Col L) -> Supabase & Col J Status (Received / Reserved)
         $sheetOrderRows = (gsheets readonly read $sheetId "Orders!A2:L200" 2>$null) -split "`n"
+        $rowNum = 2
         foreach ($rowLine in $sheetOrderRows) {
-            if (-not $rowLine.Trim()) { continue }
+            if (-not $rowLine.Trim()) { $rowNum++; continue }
             $cols = $rowLine -split "`t"
             if ($cols.Length -ge 12) {
                 $sCode = $cols[0].Trim()
+                $sStatus = $cols[9].Trim()
                 $sPayStatus = $cols[11].Trim()
                 if ($sCode -and ($sPayStatus -eq "Paid" -or $sPayStatus -eq "Unpaid")) {
-                    if ($dbPayStatus.ContainsKey($sCode) -and $dbPayStatus[$sCode] -ne $sPayStatus) {
+                    $expectedStatus = if ($sPayStatus -eq "Paid") { "Received" } else { "Reserved" }
+
+                    if ($dbPayStatus.ContainsKey($sCode) -and ($dbPayStatus[$sCode] -ne $sPayStatus -or $dbOrderStatus[$sCode] -ne $expectedStatus)) {
                         $patchHeaders = @{
                             "apikey" = $supabaseKey
                             "Authorization" = "Bearer $supabaseKey"
                             "Content-Type" = "application/json"
                             "Prefer" = "return=minimal"
                         }
-                        $patchBody = @{ payment_status = $sPayStatus } | ConvertTo-Json -Compress
+                        $patchBody = @{ payment_status = $sPayStatus; reservation_status = $expectedStatus } | ConvertTo-Json -Compress
                         $encodedCode = [uri]::EscapeDataString($sCode)
                         Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?reservation_code=eq.$encodedCode" -Headers $patchHeaders -Method Patch -Body $patchBody | Out-Null
                         $dbPayStatus[$sCode] = $sPayStatus
-                        Write-Host "[LIVE] Synced Payment Status to Supabase: $sCode -> $sPayStatus" -ForegroundColor Cyan
+                        $dbOrderStatus[$sCode] = $expectedStatus
+                        Write-Host "[LIVE] Synced to Supabase: $sCode -> $sPayStatus / $expectedStatus" -ForegroundColor Cyan
+                    }
+
+                    if ($sStatus -ne $expectedStatus) {
+                        gsheets mutate write $sheetId "Orders!J${rowNum}" $expectedStatus | Out-Null
+                        Write-Host "[LIVE] Updated Google Sheet Status (J${rowNum}): $sCode -> $expectedStatus" -ForegroundColor Cyan
                     }
                 }
             }
+            $rowNum++
         }
 
         # 2. Sync Waitlist (# | Name | Phone Number | Email | Joined At)

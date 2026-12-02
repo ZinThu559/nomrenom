@@ -4,24 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow">
-    <title>NomReNom – Live Operations &amp; Admin Dashboard</title>
-    <meta name="theme-color" content="#FCFCFC">
+    <title>Admin – NomReNom</title>
+    <meta name="theme-color" content="#FFFFFF">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/app.css?v=14">
     <style>
-        body { background: var(--bg); }
-        /* top bar */
-        .admin-bar { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.6) blur(12px); border-bottom: 1px solid var(--line); }
-        .admin-bar .container { height: 56px; display: flex; align-items: center; gap: 14px; }
-        .admin-bar .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); min-width: 0; }
-        .admin-bar .who span.email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-        .pill { font-size: 11px; font-weight: 500; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-        .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--brand); white-space: nowrap; }
-        .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(62, 207, 142, .2); }
+        body { background: #FAFAFA; }
+        main { animation: none; }
 
-        /* gates */
+        /* ---------- gates (signed out / no access) ---------- */
+        .gate-bar { height: 56px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
         .gate { max-width: 400px; margin: 72px auto; padding: 0 16px; text-align: center; }
         .gate .card { padding: 24px; margin-top: 18px; text-align: left; box-shadow: var(--shadow-lg); }
         .gate .field + .field { margin-top: 16px; }
@@ -31,79 +25,73 @@
         .or { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 12px; color: var(--ink-3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
         .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-        /* header + kpis */
-        .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 28px 0 20px; flex-wrap: wrap; }
-        .dash-head h1 { font-size: 24px; }
-        .dash-head p { margin-top: 4px; }
+        /* ---------- shell ---------- */
+        .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+        .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); }
+        .side-brand { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+        .side-brand .brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+        .side-brand .brand-mark svg { width: 14px; height: 14px; }
+        .side-brand small { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--ink-3); letter-spacing: .04em; }
+        .side-nav { flex: 1; overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; gap: 1px; }
+        .side-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 10px 10px 6px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: 0; background: none; border-radius: 6px; font-size: 13.5px; color: var(--ink-2); text-align: left; width: 100%; white-space: nowrap; }
+        .nav-item svg { width: 16px; height: 16px; color: var(--ink-3); flex-shrink: 0; }
+        .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+        .nav-item[aria-current="page"] { background: #F1F1F1; color: var(--ink); font-weight: 500; }
+        .nav-item[aria-current="page"] svg { color: var(--ink); }
+        .nav-item .count { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+        .nav-item .count.hot { color: #fff; background: #D9850B; border-radius: 999px; padding: 0 7px; line-height: 18px; font-weight: 500; }
+        .side-sep { height: 1px; background: var(--line); margin: 8px 6px; }
+        .side-foot { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 8px; }
+        .side-foot .email { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .side-foot .row { gap: 6px; }
+        .side-foot .btn { flex: 1; }
+
+        .content { min-width: 0; padding: 0 32px 64px; }
+        .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 18px 0 16px; margin: 0; border: 0; flex-wrap: wrap; }
+        .page-head h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+        .page-head p { margin-top: 2px; font-size: 13.5px; color: var(--ink-3); max-width: none; }
         .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .updated { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+        .updated { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+        .head-actions .btn svg { width: 15px; height: 15px; }
         .sheet-menu { position: relative; }
         .sheet-menu summary { list-style: none; }
         .sheet-menu summary::-webkit-details-marker { display: none; }
-        .sheet-menu .menu-panel { width: 300px; right: 0; }
+        .sheet-menu .menu-panel { width: 260px; right: 0; }
         .sheet-menu .menu-panel p { padding: 8px 12px 6px; font-size: 12px; color: var(--ink-3); }
-        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); margin-bottom: 22px; }
-        .kpi { padding: 16px 18px; min-width: 0; }
+        .sheet-menu .menu-panel button { color: var(--brand); }
+
+        /* ---------- KPIs ---------- */
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 20px; }
+        .kpis[hidden] { display: none; }
+        .kpi { padding: 14px 16px; min-width: 0; }
         .kpi + .kpi { border-left: 1px solid var(--line); }
-        .kpi .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
-        .kpi strong { display: block; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .kpi small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .kpi .k { font-size: 12.5px; color: var(--ink-3); }
+        .kpi strong { display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .kpi.alert-kpi strong { color: #9A5B00; }
-        @media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--line); } }
 
-        /* tabs */
-        .tabs { display: flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; max-width: 100%; overflow-x: auto; scrollbar-width: none; width: max-content; }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tabs button { border: 0; background: none; padding: 7px 12px; border-radius: var(--r-sm); font-size: 13px; color: var(--ink-2); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
-        .tabs button:hover { color: var(--ink); }
-        .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px var(--line); }
-        .tabs .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
-        .tabs .n.hot { color: #fff; background: #D9850B; border-radius: 999px; padding: 0 6px; line-height: 17px; }
-        .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 12px; flex-wrap: wrap; }
-        .panel-head h2 { font-size: 16px; font-weight: 500; }
-        .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .filters .input-wrap { width: 260px; }
-        .filters .input { height: 34px; }
-        .filters .chip { height: 30px; }
-        @media (max-width: 600px) { .filters, .filters .input-wrap { width: 100%; } }
+        /* ---------- toolbar ---------- */
+        .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; min-height: 0; }
+        .toolbar:empty { display: none; }
+        .toolbar .input-wrap { width: 280px; }
+        .toolbar .input { height: 34px; }
+        .toolbar .chip { height: 30px; }
+        .toolbar .hint { font-size: 12.5px; color: var(--ink-3); }
 
-        /* verification queue */
-        .queue { display: grid; gap: 12px; }
-        .qcard { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 18px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); transition: opacity .2s, transform .2s; }
-        .qcard.leaving { opacity: 0; transform: translateX(12px); }
-        .qcard.busy { opacity: .6; pointer-events: none; }
-        .thumb { width: 132px; aspect-ratio: 3 / 4; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; padding: 0; display: grid; place-items: center; cursor: zoom-in; }
-        .thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .thumb > span:not([data-slip]) { font-size: 12px; color: var(--ink-3); padding: 8px; text-align: center; }
-        .thumb [data-slip] { display: block; width: 100%; height: 100%; }
-        .thumb [data-slip] > span:not(.skeleton) { display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--ink-3); padding: 8px; text-align: center; }
-        .qinfo h3 { font-family: var(--mono); font-size: 14px; font-weight: 500; }
-        .qinfo .amount { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
-        .qinfo dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; font-size: 13px; margin: 0; }
-        .qinfo dt { color: var(--ink-3); }
-        .qinfo dd { margin: 0; overflow-wrap: anywhere; }
-        .qactions { display: flex; flex-direction: column; gap: 8px; min-width: 140px; }
-        @media (max-width: 760px) {
-            .qcard { grid-template-columns: 96px minmax(0, 1fr); }
-            .thumb { width: 96px; }
-            .qactions { grid-column: 1 / -1; flex-direction: row; }
-            .qactions .btn { flex: 1; }
-        }
-        .empty-state { text-align: center; padding: 48px 16px; border: 1px dashed var(--line-2); border-radius: 10px; background: var(--surface); }
-        .empty-state img { width: 84px; margin: 0 auto 12px; }
-        .empty-state h3 { font-size: 16px; font-weight: 500; }
-        .empty-state p { color: var(--ink-3); font-size: 13.5px; margin-top: 4px; }
-
-        /* tables */
-        .table-wrap { max-height: 64vh; overflow: auto; box-shadow: var(--shadow); }
+        /* ---------- panel / tables ---------- */
+        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+        .table-wrap { max-height: calc(100vh - 260px); min-height: 160px; overflow: auto; border: 0; border-radius: 0; background: transparent; }
         .table { min-width: 820px; }
-        .table thead th { position: sticky; top: 0; z-index: 1; background: #FAFAFA; box-shadow: inset 0 -1px 0 var(--line); border-bottom: 0; font-family: var(--mono); font-size: 11.5px; }
+        .table thead th { position: sticky; top: 0; z-index: 1; background: #FAFAFA; box-shadow: inset 0 -1px 0 var(--line); border-bottom: 0; font-family: var(--font); text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; color: var(--ink-3); padding: 9px 14px; }
         .table td { padding: 10px 14px; font-size: 13.5px; }
-        .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .table th.num, .table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .table td .sub { display: block; font-size: 12px; color: var(--ink-3); }
-        .table td.wrap { max-width: 340px; }
+        .table td.wrap { max-width: 320px; }
+        .table td.muted { color: var(--ink-3); }
+        .table tbody tr:hover { background: #FAFAFA; }
         .table tbody tr.clickable { cursor: pointer; }
-        .status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid; }
+        .status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid; }
         .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .status-amber { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
         .status-blue { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
@@ -112,16 +100,50 @@
         .status-grey { background: var(--surface-2); color: var(--ink-2); border-color: var(--line-2); }
         .loading-rows { padding: 16px; display: grid; gap: 10px; }
         .loading-rows span { height: 14px; }
+        .empty-quiet { padding: 40px 16px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
+        .empty-quiet strong { display: block; color: var(--ink); font-weight: 500; font-size: 14px; margin-bottom: 2px; }
 
-        /* drawer */
-        .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .32); z-index: 60; animation: fade .15s; }
+        /* ---------- payments queue (dense rows) ---------- */
+        .q-head, .q-row { display: grid; grid-template-columns: 64px minmax(0, 1.25fr) minmax(0, 1.2fr) 110px 120px 188px; gap: 16px; align-items: center; padding: 0 16px; }
+        .q-head { height: 36px; background: #FAFAFA; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--ink-3); }
+        .q-head .num { text-align: right; }
+        .q-row { padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); transition: opacity .2s, transform .2s; }
+        .q-row:last-child { border-bottom: 0; }
+        .q-row:hover { background: #FCFCFC; }
+        .q-row.leaving { opacity: 0; transform: translateX(10px); }
+        .q-row.busy { opacity: .55; pointer-events: none; }
+        .q-cell { min-width: 0; font-size: 13.5px; line-height: 1.4; }
+        .q-cell .sub { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .q-code { font-family: var(--mono); font-size: 13px; color: var(--brand); border: 0; background: none; padding: 0; text-align: left; }
+        .q-code:hover { text-decoration: underline; }
+        .q-amount { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .q-actions { display: flex; gap: 6px; justify-content: flex-end; }
+        .thumb { width: 64px; height: 80px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; padding: 0; display: grid; place-items: center; cursor: zoom-in; }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb > span, .thumb [data-slip] > span:not(.skeleton) { font-size: 10.5px; color: var(--ink-3); padding: 4px; text-align: center; line-height: 1.2; }
+        .thumb [data-slip] { display: grid; place-items: center; width: 100%; height: 100%; }
+
+        /* ---------- settings ---------- */
+        .settings { max-width: 720px; }
+        .settings .panel { padding: 20px; }
+        .settings h2 { font-size: 15px; font-weight: 600; }
+        .settings .lead { font-size: 13.5px; color: var(--ink-3); margin-top: 2px; margin-bottom: 16px; }
+        .tab-rows { display: grid; gap: 8px; margin-top: 6px; }
+        .tab-row { display: grid; grid-template-columns: minmax(0, 1fr) 160px 36px; gap: 8px; align-items: center; }
+        .tab-row .input { height: 36px; }
+        .tab-head { display: grid; grid-template-columns: minmax(0, 1fr) 160px 36px; gap: 8px; font-size: 12px; color: var(--ink-3); margin-top: 16px; }
+        .settings-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+        .settings-foot .subtle { font-size: 12.5px; }
+
+        /* ---------- drawer ---------- */
+        .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .28); z-index: 60; animation: fade .15s; }
         .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100%); background: var(--surface); z-index: 61; border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(0, 0, 0, .12); display: flex; flex-direction: column; animation: slide .2s var(--ease); }
         .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
         .drawer-head h2 { font-family: var(--mono); font-size: 15px; font-weight: 500; }
         .drawer-body { flex: 1; overflow-y: auto; padding: 18px; display: grid; gap: 20px; align-content: start; }
         .drawer-foot { padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: flex; gap: 8px; }
         .drawer-foot .btn { flex: 1; }
-        .drawer h3 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-bottom: 8px; }
+        .drawer h3 { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-bottom: 8px; font-family: var(--font); }
         .kv { grid-template-columns: 110px minmax(0, 1fr); }
         .kv dd { overflow-wrap: anywhere; }
         .items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
@@ -134,29 +156,60 @@
         @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
         @keyframes fade { from { opacity: 0; } }
 
-        /* lightbox */
+        /* ---------- lightbox ---------- */
         .lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(10, 10, 10, .9); display: grid; place-items: center; overflow: auto; animation: fade .15s; }
-        .lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 6px; cursor: zoom-in; transition: transform .2s var(--ease); }
+        .lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 6px; cursor: zoom-in; }
         .lightbox.zoomed img { max-width: none; max-height: none; width: min(1600px, 180vw); cursor: zoom-out; }
         .lightbox.zoomed { place-items: start center; }
         .lb-bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 81; }
         .lb-bar .btn { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .2); box-shadow: none; }
         .lb-bar .btn:hover { background: rgba(255, 255, 255, .2); }
 
-        /* reject dialog */
+        /* ---------- reject dialog ---------- */
         dialog.reject { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(440px, calc(100% - 32px)); box-shadow: var(--shadow-lg); }
         dialog.reject::backdrop { background: rgba(0, 0, 0, .35); }
         dialog.reject form { padding: 20px; display: grid; gap: 14px; }
-        dialog.reject h2 { font-size: 17px; font-weight: 600; }
+        dialog.reject h2 { font-size: 16px; font-weight: 600; }
         dialog.reject .presets { display: flex; flex-wrap: wrap; gap: 6px; }
         dialog.reject .presets .chip { height: 28px; font-size: 12.5px; }
         dialog.reject .row { justify-content: flex-end; }
 
-        @media (max-width: 600px) {
-            .admin-bar .pill, .admin-bar .live, .admin-bar .email { display: none; }
-            .dash-head h1 { font-size: 21px; }
-            .kpi strong { font-size: 21px; }
+        /* ---------- responsive ---------- */
+        @media (max-width: 1100px) {
+            .q-head, .q-row { grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1fr) 110px 172px; }
+            .q-head .h-up, .q-row .c-up { display: none; }
         }
+        @media (max-width: 860px) {
+            .shell { grid-template-columns: 1fr; }
+            .side { position: sticky; top: 0; z-index: 40; height: auto; flex-direction: column; border-right: 0; border-bottom: 1px solid var(--line); }
+            .side-brand { height: 52px; justify-content: space-between; }
+            .side-brand .mobile-actions { display: flex; gap: 6px; margin-left: auto; }
+            .side-nav { flex-direction: row; overflow-x: auto; padding: 0 8px 8px; gap: 4px; scrollbar-width: none; }
+            .side-nav::-webkit-scrollbar { display: none; }
+            .side-label, .side-sep, .side-foot { display: none; }
+            .nav-item { width: auto; flex-shrink: 0; height: 32px; padding: 0 10px; }
+            .nav-item svg { display: none; }
+            .nav-item .count { margin-left: 6px; }
+            .content { padding: 0 16px 48px; }
+            .page-head { padding-top: 14px; }
+            .kpis { grid-template-columns: 1fr 1fr; }
+            .kpi:nth-child(3) { border-left: 0; }
+            .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+            .toolbar .input-wrap { width: 100%; }
+            .table-wrap { max-height: none; }
+            .q-head { display: none; }
+            .q-row { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "thumb order amount" "thumb cust cust" "thumb pick pick" "act act act"; gap: 4px 12px; padding: 14px; }
+            .q-row .c-thumb { grid-area: thumb; align-self: start; }
+            .q-row .c-order { grid-area: order; }
+            .q-row .c-cust { grid-area: cust; }
+            .q-row .c-pick { grid-area: pick; }
+            .q-row .c-up { display: none; }
+            .q-row .q-amount { grid-area: amount; }
+            .q-row .q-actions { grid-area: act; margin-top: 8px; }
+            .q-row .q-actions .btn { flex: 1; }
+            .tab-row, .tab-head { grid-template-columns: minmax(0, 1fr) 110px 36px; }
+        }
+        @media (min-width: 861px) { .mobile-actions { display: none; } }
     </style>
 </head>
 <body data-no-shell>
@@ -166,88 +219,85 @@
     Postgres Row Level Security (private.is_admin()) on the Supabase side,
     so a non-admin session gets no rows no matter what this page does.
 -->
-<header class="admin-bar">
-    <div class="container">
-        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span></a>
-        <span class="pill">Admin Portal</span>
-        <div class="who" id="who" hidden>
-            <span class="live" id="live" hidden><i></i>Live Cloud Connected</span>
-            <span class="email" id="whoEmail"></span>
-            <a class="btn btn-ghost btn-sm" href="index.html">View Site</a>
-            <button class="btn btn-secondary btn-sm" type="button" data-signout-admin>Sign out</button>
-        </div>
-    </div>
-</header>
-
 <main id="main">
-    <section class="gate" id="signinView" hidden>
-        <h1 style="font-size:24px">Staff sign in</h1>
-        <p class="muted" style="margin-top:6px">Use your NomReNom staff account.</p>
-        <div class="card">
-            <form id="signinForm" novalidate>
-                <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
-                <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
-                <div class="alert" id="signinAlert" hidden role="alert" style="margin-top:14px"></div>
-                <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Sign in</button>
-            </form>
-            <div class="or" aria-hidden="true">or</div>
-            <button class="btn-google" type="button" id="googleBtn">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                Continue with Google
-            </button>
+    <div id="gateView" hidden>
+        <div class="gate-bar">
+            <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span></a>
         </div>
-    </section>
 
-    <section class="gate" id="deniedView" hidden>
-        <h1 style="font-size:24px">No access</h1>
-        <p class="muted" style="margin-top:8px">This account doesn't have admin access. Ask an existing admin to grant your account the admin role.</p>
-        <button class="btn btn-secondary" type="button" data-signout-admin style="margin-top:18px">Sign in with another account</button>
-    </section>
-
-    <div class="container" id="dashView" hidden style="padding-bottom:56px">
-        <div class="dash-head">
-            <div>
-                <h1>Live Operations Dashboard</h1>
-                <p class="muted">Real-time orders, customer waitlist, and feedback for Bình Thạnh pilot</p>
+        <section class="gate" id="signinView" hidden>
+            <h1 style="font-size:24px">Staff sign in</h1>
+            <p class="muted" style="margin-top:6px">Use your NomReNom staff account.</p>
+            <div class="card">
+                <form id="signinForm" novalidate>
+                    <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
+                    <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+                    <div class="alert" id="signinAlert" hidden role="alert" style="margin-top:14px"></div>
+                    <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Sign in</button>
+                </form>
+                <div class="or" aria-hidden="true">or</div>
+                <button class="btn-google" type="button" id="googleBtn">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    Continue with Google
+                </button>
             </div>
-            <div class="head-actions">
-                <span class="updated" id="updated"></span>
-                <details class="sheet-menu account-menu" id="sheetMenu" hidden>
-                    <summary class="btn btn-secondary btn-sm">Open Google Sheet</summary>
-                    <div class="menu-panel">
-                        <p>Google Sheet Tabs Quick Switcher</p>
-                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=1628576689">Orders Tab</a>
-                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=361628714">Waitlist Tab</a>
-                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=0">Customers Tab</a>
-                        <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM/edit#gid=2047902884">Feedback Tab</a>
-                    </div>
-                </details>
-                <button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh Live Data</button>
+        </section>
+
+        <section class="gate" id="deniedView" hidden>
+            <h1 style="font-size:24px">No access</h1>
+            <p class="muted" style="margin-top:8px">This account doesn't have admin access. Ask an existing admin to grant your account the admin role.</p>
+            <button class="btn btn-secondary" type="button" data-signout-admin style="margin-top:18px">Sign in with another account</button>
+        </section>
+    </div>
+
+    <div class="shell" id="dashView" hidden>
+        <aside class="side" aria-label="Admin navigation">
+            <div class="side-brand">
+                <a class="row" href="index.html" style="gap:10px"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.929 1.757a.5.5 0 1 0-.858-.514L2.217 6H.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h.623l1.844 6.456A.75.75 0 0 0 3.69 15h8.622a.75.75 0 0 0 .722-.544L14.877 8h.623a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1.717L10.93 1.243a.5.5 0 1 0-.858.514L12.617 6H3.383zM4 10a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 1 1-2 0zm4-1a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1"/></svg></span><span>NomReNom</span><small>Admin</small></a>
+                <div class="mobile-actions">
+                    <a class="btn btn-ghost btn-sm" href="index.html">View site</a>
+                    <button class="btn btn-secondary btn-sm" type="button" data-signout-admin>Sign out</button>
+                </div>
             </div>
-        </div>
+            <nav class="side-nav" id="sideNav"></nav>
+            <div class="side-foot">
+                <span class="email" id="whoEmail"></span>
+                <div class="row">
+                    <a class="btn btn-ghost btn-sm" href="index.html">View site</a>
+                    <button class="btn btn-secondary btn-sm" type="button" data-signout-admin>Sign out</button>
+                </div>
+            </div>
+        </aside>
 
-        <div class="kpis">
-            <div class="kpi" id="kpiVerify"><span class="k">Payments to verify</span><strong id="kVerify">0</strong><small>Slips waiting for review</small></div>
-            <div class="kpi"><span class="k">Unpaid orders</span><strong id="kUnpaid">0</strong><small id="kUnpaidSub">Awaiting bank transfer</small></div>
-            <div class="kpi"><span class="k">Paid revenue</span><strong id="kRevenue">0 ₫</strong><small id="kRevenueSub">Today 0 ₫</small></div>
-            <div class="kpi"><span class="k">Orders today</span><strong id="kToday">0</strong><small id="kTodaySub">0 total</small></div>
-        </div>
+        <div class="content">
+            <header class="page-head">
+                <div>
+                    <h1 id="pageTitle">Payments</h1>
+                    <p id="pageDesc"></p>
+                </div>
+                <div class="head-actions">
+                    <span class="updated" id="updated"></span>
+                    <button class="btn btn-secondary btn-sm" type="button" id="exportBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV
+                    </button>
+                    <details class="sheet-menu account-menu" id="sheetMenu">
+                        <summary class="btn btn-secondary btn-sm">Open Google Sheet</summary>
+                        <div class="menu-panel" id="sheetLinks"></div>
+                    </details>
+                    <button class="btn btn-secondary btn-sm" type="button" id="refresh">Refresh</button>
+                </div>
+            </header>
 
-        <div class="tabs" role="tablist" id="tabs">
-            <button role="tab" data-tab="verify" aria-selected="true">Verify payments <span class="n" id="nVerify">0</span></button>
-            <button role="tab" data-tab="orders" aria-selected="false">Customer Orders <span class="n" id="nOrders">0</span></button>
-            <button role="tab" data-tab="customers" aria-selected="false">Registered Customers <span class="n" id="nCustomers">0</span></button>
-            <button role="tab" data-tab="waitlist" aria-selected="false">VIP Waitlist <span class="n" id="nWaitlist">0</span></button>
-            <button role="tab" data-tab="reviews" aria-selected="false">Reviews &amp; Feedback <span class="n" id="nReviews">0</span></button>
-            <button role="tab" data-tab="leads" aria-selected="false">Partner leads <span class="n" id="nLeads">0</span></button>
-            <button role="tab" data-tab="stock" aria-selected="false">Stock <span class="n" id="nStock">0</span></button>
-        </div>
+            <div class="kpis" id="kpis">
+                <div class="kpi" id="kpiVerify"><span class="k">Payments to verify</span><strong id="kVerify">0</strong><small>Slips waiting for review</small></div>
+                <div class="kpi"><span class="k">Unpaid orders</span><strong id="kUnpaid">0</strong><small id="kUnpaidSub">0 ₫ outstanding</small></div>
+                <div class="kpi"><span class="k">Paid revenue</span><strong id="kRevenue">0 ₫</strong><small id="kRevenueSub">Today 0 ₫</small></div>
+                <div class="kpi"><span class="k">Orders today</span><strong id="kToday">0</strong><small id="kTodaySub">0 total</small></div>
+            </div>
 
-        <div class="panel-head">
-            <h2 id="panelTitle">Verify payments</h2>
-            <div class="filters" id="filters"></div>
+            <div class="toolbar" id="toolbar"></div>
+            <div id="panel"></div>
         </div>
-        <div id="panel" role="tabpanel"></div>
     </div>
 </main>
 
@@ -273,32 +323,59 @@
     </form>
 </dialog>
 
-<script src="assets/js/data.js?v=20"></script>
-<script src="assets/js/api.js?v=20"></script>
-<script src="assets/js/app.js?v=20"></script>
+<script src="assets/js/data.js?v=21"></script>
+<script src="assets/js/api.js?v=21"></script>
+<script src="assets/js/app.js?v=21"></script>
 <script>
 (function () {
     const { esc, vnd, $, $$, icon } = NRN;
-    const views = { signin: $('#signinView'), denied: $('#deniedView'), dash: $('#dashView') };
     const REFRESH_MS = 15000;
 
+    // Section registry: navigation, page header and export behaviour.
+    const ICONS = {
+        payments: '<path d="M3 7h18v10H3z"/><path d="M3 11h18M7 15h3"/>',
+        orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/>',
+        customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+        waitlist: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 17 2 2 4-4"/>',
+        reviews: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
+        partners: '<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/>',
+        stock: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'
+    };
+    const SECTIONS = [
+        { id: 'payments', label: 'Payments', title: 'Payments', desc: 'Bank-transfer slips waiting for review. Oldest first.', kpis: true },
+        { id: 'orders', label: 'Orders', title: 'Orders', desc: 'Every reservation across the partner stores.', kpis: true },
+        { id: 'customers', label: 'Customers', title: 'Customers', desc: 'Registered accounts.' },
+        { id: 'waitlist', label: 'Waitlist', title: 'Waitlist', desc: 'Sign-ups for new snack drops.' },
+        { id: 'reviews', label: 'Reviews', title: 'Reviews', desc: 'Counter inspection ratings and feedback.' },
+        { id: 'partners', label: 'Partners', title: 'Partners', desc: 'Store partnership applications.' },
+        { id: 'stock', label: 'Stock', title: 'Stock', desc: 'Catalog prices and stock checkout uses.' },
+        { id: 'settings', label: 'Settings', title: 'Settings', desc: 'Operations settings shared by all admins.', noExport: true }
+    ];
+    const SEC = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+    const svg = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+
     let data = { orders: [], customers: [], waitlist: [], reviews: [], leads: [], stock: [] };
-    let tab = 'verify';
+    let sheet = null;          // { url, tabs: [{label, gid}] } from app_settings
+    let sheetLoaded = false;
+    let section = 'payments';
     let orderFilter = 'all', orderQuery = '';
     const isCod = (r) => /cash/i.test(r.payment_method || '');
     let timer = null, busy = false, loadedOnce = false;
-    const hidden = new Set(); // codes optimistically removed from the queue
-    const slipCache = new Map(); // path -> { url, until }
+    const hiddenCodes = new Set(); // codes optimistically removed from the queue
+    const slipCache = new Map();   // path -> { url, until }
 
     function show(name) {
-        Object.keys(views).forEach((k) => { views[k].hidden = k !== name; });
-        $('#live').hidden = name !== 'dash';
-        $('#sheetMenu').hidden = name !== 'dash';
+        $('#gateView').hidden = name === 'dash';
+        $('#signinView').hidden = name !== 'signin';
+        $('#deniedView').hidden = name !== 'denied';
+        $('#dashView').hidden = name !== 'dash';
     }
 
     // Timestamps without a zone are stored in UTC.
     const toDate = (v) => { if (!v) return null; const s = String(v); const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z'); return isNaN(d) ? null : d; };
     const when = (v) => { const d = toDate(v); return d ? d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+    const isoStamp = (v) => { const d = toDate(v); return d ? d.toISOString().replace('T', ' ').slice(0, 16) : ''; };
     const ago = (v) => {
         const d = toDate(v); if (!d) return '';
         const m = Math.round((Date.now() - d) / 60000);
@@ -312,20 +389,53 @@
     const pill = (text) => {
         const t = String(text || '');
         const tone = /refus|cancel|fail|reject/i.test(t) ? 'red'
-            : /received|picked|complete|collected|paid|confirm/i.test(t) ? 'green'
+            : /received|picked|complete|collected|paid|confirm|active/i.test(t) ? 'green'
             : /checking|verif/i.test(t) ? 'blue'
             : /reserv|pending|unpaid|wait/i.test(t) ? 'amber' : 'grey';
         return '<span class="status status-' + tone + '">' + esc(t) + '</span>';
     };
 
+    /* ---------------- navigation ---------------- */
+    function renderNav() {
+        const main = SECTIONS.filter((s) => s.id !== 'settings');
+        const item = (s) => '<button class="nav-item" type="button" data-section="' + s.id + '"' + (section === s.id ? ' aria-current="page"' : '') + '>' +
+            svg(ICONS[s.id]) + '<span>' + esc(s.label) + '</span>' + (s.id === 'settings' ? '' : '<span class="count" id="n-' + s.id + '">0</span>') + '</button>';
+        $('#sideNav').innerHTML = '<div class="side-label">Operations</div>' + main.map(item).join('') + '<div class="side-sep" role="separator"></div>' + item(SEC.settings);
+    }
+    function setCounts() {
+        const q = queue().length;
+        const set = (id, n) => { const el = $('#n-' + id); if (el) el.textContent = n; };
+        set('payments', q);
+        const nP = $('#n-payments'); if (nP) nP.classList.toggle('hot', q > 0);
+        set('orders', data.orders.length);
+        set('customers', data.customers.length);
+        set('waitlist', data.waitlist.length);
+        set('reviews', data.reviews.length);
+        set('partners', data.leads.length);
+        set('stock', data.stock.filter((s) => Number(s.is_active) === 1).length);
+    }
+    function go(id) {
+        if (!SEC[id]) return;
+        section = id;
+        $$('#sideNav [data-section]').forEach((b) => { if (b.dataset.section === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        const cur = $('#sideNav [aria-current="page"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        $('#toolbar').dataset.for = '';
+        $('#panel').dataset.for = '';
+        render();
+        try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignore */ }
+    }
+
     /* ---------------- auth gate ---------------- */
     async function boot() {
         const user = NRNApi.auth.current();
-        $('#who').hidden = !user;
         if (!user) { stopTimer(); show('signin'); return; }
         $('#whoEmail').textContent = user.email;
+        $('#whoEmail').title = user.email;
         const check = await NRNApi.db.rpc('is_admin');
         if (!check.ok || check.data !== true) { stopTimer(); show('denied'); return; }
+        const fromHash = location.hash.replace('#', '');
+        if (SEC[fromHash]) section = fromHash;
+        renderNav();
         show('dash');
         await load();
         startTimer();
@@ -334,54 +444,67 @@
     /* ---------------- data ---------------- */
     async function load() {
         if (busy) return;
-        if (!loadedOnce) $('#panel').innerHTML = '<div class="card loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
-        const [o, c, w, f, l, s] = await Promise.all([
+        if (!loadedOnce) $('#panel').innerHTML = '<div class="panel loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
+        const [o, c, w, f, l, s, st] = await Promise.all([
             NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('partner_leads', 'select=store_name,district,contact_name,phone,email,snack_types,notes,created_at&order=created_at.desc&limit=500'),
-            NRNApi.db.select('food_boxes', 'select=id,name,price,original_value,available_qty,is_active,expiry_date&order=id.asc')
+            NRNApi.db.select('food_boxes', 'select=id,name,price,original_value,available_qty,is_active,expiry_date&order=id.asc'),
+            NRNApi.db.select('app_settings', 'select=key,value&key=eq.google_sheet')
         ]);
-        if (o.status === 401 || o.status === 403 || denied(o)) { stopTimer(); show('denied'); return; }
+        if (denied(o)) { stopTimer(); show('denied'); return; }
         const arr = (r) => (r.ok && Array.isArray(r.data) ? r.data : []);
         data = { orders: arr(o), customers: arr(c), waitlist: arr(w), reviews: arr(f), leads: arr(l), stock: arr(s) };
+        if (st.ok) { const row = arr(st)[0]; sheet = row && row.value && row.value.url ? row.value : null; sheetLoaded = true; }
         // Forget optimistic removals once the server agrees.
-        hidden.forEach((code) => { const r = data.orders.find((x) => x.reservation_code === code); if (!r || r.payment_status !== 'Checking') hidden.delete(code); });
+        hiddenCodes.forEach((code) => { const r = data.orders.find((x) => x.reservation_code === code); if (!r || r.payment_status !== 'Checking') hiddenCodes.delete(code); });
         loadedOnce = true;
-        $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        renderSheetMenu();
         renderKpis();
+        setCounts();
         render();
     }
-    function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden && !openOverlay()) load(); }, REFRESH_MS); }
+    function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden && !openOverlay() && section !== 'settings') load(); }, REFRESH_MS); }
     function stopTimer() { if (timer) clearInterval(timer); timer = null; }
-    const openOverlay = () => !!document.querySelector('.drawer, .lightbox') || $('#rejectDialog').open;
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) load(); });
+    const openOverlay = () => !!document.querySelector('.drawer, .lightbox') || $('#rejectDialog').open || $('#sheetMenu').open;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && timer && section !== 'settings') load(); });
 
-    const queue = () => data.orders.filter((r) => r.payment_status === 'Checking' && !hidden.has(r.reservation_code))
+    const queue = () => data.orders.filter((r) => r.payment_status === 'Checking' && !hiddenCodes.has(r.reservation_code))
         .sort((a, b) => String(a.slip_uploaded_at || a.created_at).localeCompare(String(b.slip_uploaded_at || b.created_at)));
 
     function renderKpis() {
         const q = queue().length;
         const unpaid = data.orders.filter((r) => r.payment_status === 'Unpaid' && !/cancel/i.test(r.reservation_status || ''));
         const paid = data.orders.filter((r) => r.payment_status === 'Paid');
-        const sum = (l) => l.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
+        const sum = (list) => list.reduce((n, r) => n + (Number(r.total_amount) || 0), 0);
         const today = data.orders.filter((r) => isToday(r.created_at));
         $('#kVerify').textContent = q;
         $('#kpiVerify').classList.toggle('alert-kpi', q > 0);
         $('#kUnpaid').textContent = unpaid.length;
-        $('#kUnpaidSub').textContent = vnd(sum(unpaid)) + ' awaiting transfer';
+        $('#kUnpaidSub').textContent = vnd(sum(unpaid)) + ' outstanding';
         $('#kRevenue').textContent = vnd(sum(paid));
-        $('#kRevenueSub').textContent = 'Today ' + vnd(sum(paid.filter((r) => isToday(r.verified_at || r.created_at)))) + ' · all-time total';
+        $('#kRevenueSub').textContent = 'Today ' + vnd(sum(paid.filter((r) => isToday(r.verified_at || r.created_at)))) + ' · all time';
         $('#kToday').textContent = today.length;
         $('#kTodaySub').textContent = data.orders.length + ' total';
-        const nV = $('#nVerify'); nV.textContent = q; nV.classList.toggle('hot', q > 0);
-        $('#nOrders').textContent = data.orders.length;
-        $('#nCustomers').textContent = data.customers.length;
-        $('#nWaitlist').textContent = data.waitlist.length;
-        $('#nReviews').textContent = data.reviews.length;
-        $('#nLeads').textContent = data.leads.length;
-        $('#nStock').textContent = data.stock.filter((s) => Number(s.is_active) === 1).length;
+    }
+
+    /* ---------------- Google Sheet (from app_settings) ---------------- */
+    const SHEET_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,}/;
+    const sheetBase = (url) => String(url || '').split('#')[0];
+    function renderSheetMenu() {
+        const box = $('#sheetLinks');
+        if (sheet && SHEET_RE.test(sheet.url)) {
+            const tabs = Array.isArray(sheet.tabs) ? sheet.tabs : [];
+            box.innerHTML = '<p>Google Sheet tabs</p>' +
+                (tabs.length ? tabs.map((t) => '<a target="_blank" rel="noopener noreferrer" href="' + esc(sheetBase(sheet.url) + '#gid=' + t.gid) + '">' + esc(t.label) + '</a>').join('')
+                    : '<a target="_blank" rel="noopener noreferrer" href="' + esc(sheetBase(sheet.url)) + '">Open sheet</a>') +
+                '<button type="button" data-section="settings">Edit sheet links</button>';
+        } else {
+            box.innerHTML = '<p>No Google Sheet is set up yet.</p><button type="button" data-section="settings">Add sheet in Settings</button>';
+        }
     }
 
     /* ---------------- slips ---------------- */
@@ -422,85 +545,193 @@
     }
     function closeLightbox() { const lb = $('.lightbox'); if (lb) lb.remove(); if (!$('.drawer')) document.body.style.overflow = ''; }
 
+    /* ---------------- rows per section (shared by render + CSV) ---------------- */
+    function filteredOrders() {
+        const q = orderQuery.trim().toLowerCase();
+        return data.orders.filter((r) => (orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter)) &&
+            (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
+    }
+    const itemsText = (r) => {
+        const items = Array.isArray(r.items_json) ? r.items_json : [];
+        return items.length ? items.map((i) => i.name + ' x' + i.qty).join('; ') : (r.items_summary || '');
+    };
+    const ORDER_COLS = [
+        ['Order code', (r) => r.reservation_code], ['Created (UTC)', (r) => isoStamp(r.created_at)], ['Customer', (r) => r.customer_name],
+        ['Email', (r) => r.customer_email], ['Phone', (r) => r.customer_phone], ['Store', (r) => r.store_name], ['Pickup slot', (r) => r.pickup_slot],
+        ['Items', itemsText], ['Total (VND)', (r) => Number(r.total_amount) || 0], ['Payment method', (r) => r.payment_method],
+        ['Payment status', (r) => r.payment_status], ['Order status', (r) => r.reservation_status], ['Payment note', (r) => r.payment_note]
+    ];
+    const EXPORTS = {
+        payments: () => ({ rows: queue(), cols: ORDER_COLS.concat([['Slip uploaded (UTC)', (r) => isoStamp(r.slip_uploaded_at)]]) }),
+        orders: () => ({ rows: filteredOrders(), cols: ORDER_COLS }),
+        customers: () => ({ rows: data.customers, cols: [['ID', (r) => r.id], ['Full name', (r) => r.full_name], ['Email', (r) => r.email], ['Phone', (r) => r.phone], ['Role', (r) => r.role], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
+        waitlist: () => ({ rows: data.waitlist, cols: [['Name', (r) => r.name || r.full_name], ['Phone', (r) => r.phone], ['Email', (r) => r.email], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
+        reviews: () => ({ rows: data.reviews, cols: [['Customer', (r) => r.customer_name], ['Rating', (r) => Number(r.rating) || 0], ['Comment', (r) => r.comment], ['Date (UTC)', (r) => isoStamp(r.created_at)]] }),
+        partners: () => ({ rows: data.leads, cols: [['Store', (r) => r.store_name], ['District', (r) => r.district], ['Contact', (r) => r.contact_name], ['Phone', (r) => r.phone], ['Email', (r) => r.email], ['Snack types', (r) => r.snack_types], ['Notes', (r) => r.notes], ['Received (UTC)', (r) => isoStamp(r.created_at)]] }),
+        stock: () => ({ rows: data.stock, cols: [['ID', (r) => r.id], ['Product', (r) => r.name], ['Price (VND)', (r) => Number(r.price) || 0], ['Original (VND)', (r) => Number(r.original_value) || 0], ['Stock', (r) => Number(r.available_qty) || 0], ['Best before', (r) => r.expiry_date], ['Active', (r) => (Number(r.is_active) === 1 ? 'yes' : 'no')]] })
+    };
+
+    /* ---------------- CSV export ---------------- */
+    function csvCell(v) {
+        if (v == null) return '';
+        if (typeof v === 'number') return String(v);
+        let s = String(v);
+        // Neutralise spreadsheet formula injection.
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function toCsv(cols, rows) {
+        const lines = [cols.map((c) => csvCell(c[0])).join(',')];
+        rows.forEach((r) => lines.push(cols.map((c) => csvCell(c[1](r))).join(',')));
+        return '﻿' + lines.join('\r\n') + '\r\n';
+    }
+    function exportCsv() {
+        const make = EXPORTS[section];
+        if (!make) return;
+        const { rows, cols } = make();
+        if (!rows.length) { NRN.toast('Nothing to export', 'This view has no rows.'); return; }
+        const d = new Date();
+        const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const blob = new Blob([toCsv(cols, rows)], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nomrenom-' + section + '-' + stamp + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        NRN.toast('Export ready', rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' · ' + a.download);
+    }
+
     /* ---------------- render ---------------- */
-    const TITLES = { verify: 'Verify payments', orders: 'Recent Customer Reservations', customers: 'Registered Student Accounts', waitlist: 'VIP Snack Drop Waitlist Sign-ups', reviews: 'Counter Inspection Ratings & Feedback', leads: 'Store partner applications', stock: 'Catalog stock' };
-    const emptyRow = (cols, msg) => '<tr><td colspan="' + cols + '" class="subtle" style="padding:28px;text-align:center">' + esc(msg) + '</td></tr>';
-    const table = (head, rows) => '<div class="table-wrap"><table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    const emptyRow = (cols, msg) => '<tr><td colspan="' + cols + '" class="empty-quiet">' + esc(msg) + '</td></tr>';
+    const table = (head, rows) => '<div class="panel"><div class="table-wrap"><table class="table"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 
     function render() {
-        $('#panelTitle').textContent = TITLES[tab];
-        renderFilters();
+        const s = SEC[section];
+        $('#pageTitle').textContent = s.title;
+        $('#pageDesc').textContent = s.desc;
+        $('#kpis').hidden = !s.kpis;
+        $('#exportBtn').hidden = !!s.noExport;
+        document.title = s.title + ' · Admin – NomReNom';
+        renderToolbar();
         const p = $('#panel');
-        if (tab === 'verify') {
+        if (section === 'settings') { if (p.dataset.for !== 'settings') renderSettings(); return; }
+        p.dataset.for = section;
+        if (section === 'payments') {
             const list = queue();
-            p.innerHTML = list.length ? '<div class="queue">' + list.map(queueCard).join('') + '</div>'
-                : '<div class="empty-state"><img src="assets/img/nommy-happy.svg?v=5" alt=""><h3>All caught up</h3><p>No payment slips are waiting for review. New uploads appear here automatically.</p></div>';
+            p.innerHTML = list.length
+                ? '<div class="panel"><div class="q-head" aria-hidden="true"><span>Slip</span><span>Order</span><span>Pickup</span><span class="h-up">Uploaded</span><span class="num">Amount</span><span></span></div>' + list.map(queueRow).join('') + '</div>'
+                : '<div class="panel empty-quiet"><strong>All caught up</strong>No slips are waiting for review. New uploads appear here automatically.</div>';
             hydrateThumbs(p);
-        } else if (tab === 'orders') {
-            const q = orderQuery.trim().toLowerCase();
-            const list = data.orders.filter((r) => (orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter)) &&
-                (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
-            p.innerHTML = table('<th>Order Code</th><th>Customer Details</th><th>Store &amp; Window</th><th>Items Ordered</th><th style="text-align:right">Total VND</th><th>Payment</th><th>Status</th>',
+        } else if (section === 'orders') {
+            const list = filteredOrders();
+            p.innerHTML = table('<th>Order</th><th>Customer</th><th>Store &amp; pickup</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th>',
                 list.map((r) => '<tr class="clickable" tabindex="0" data-open="' + esc(r.reservation_code) + '">' +
-                    '<td><strong class="mono">' + esc(r.reservation_code) + '</strong><span class="sub">' + esc(when(r.created_at)) + '</span></td>' +
-                    '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub">' + esc(r.customer_phone || '') + '</span></td>' +
+                    '<td><span class="mono">' + esc(r.reservation_code) + '</span><span class="sub">' + esc(when(r.created_at)) + '</span></td>' +
+                    '<td>' + esc(r.customer_name || 'Student') + '<span class="sub">' + esc(r.customer_email || '') + '</span><span class="sub mono">' + esc(r.customer_phone || '') + '</span></td>' +
                     '<td>' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></td>' +
-                    '<td class="wrap">' + esc(r.items_summary || '') + '</td>' +
+                    '<td class="wrap">' + esc(r.items_summary || itemsText(r)) + '</td>' +
                     '<td class="num">' + vnd(r.total_amount) + '</td>' +
                     '<td>' + pill(r.payment_status || 'Unpaid') + '<span class="sub">' + esc(r.payment_method || '') + '</span></td>' +
-                    '<td>' + pill(r.reservation_status || 'Reserved') + '</td></tr>').join('') || emptyRow(7, orderQuery || orderFilter !== 'all' ? 'No orders match these filters.' : 'No orders found yet.'));
-        } else if (tab === 'customers') {
-            p.innerHTML = table('<th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined At</th>',
-                data.customers.map((r) => '<tr><td class="subtle">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td><span class="tag ' + (r.role === 'admin' ? 'tag-ok' : 'tag-neutral') + '">' + esc(r.role || 'customer') + '</span></td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(6, 'No registered users yet.'));
-        } else if (tab === 'waitlist') {
-            p.innerHTML = table('<th>#</th><th>Student Name</th><th>Phone Number</th><th>Email Address</th><th>Joined At</th>',
-                data.waitlist.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.name || r.full_name || 'Student') + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.email) + '</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No waitlist entries yet.'));
-        } else if (tab === 'reviews') {
-            p.innerHTML = table('<th>#</th><th>Customer &amp; Snack</th><th>Rating</th><th>Comment</th><th>Date</th>',
-                data.reviews.map((r, i) => '<tr><td class="subtle">' + (i + 1) + '</td><td>' + esc(r.customer_name || 'Student') + '</td><td class="num">' + esc(r.rating || 5) + '/5</td><td class="wrap">"' + esc(r.comment || '') + '"</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No feedback entries yet.'));
-        } else if (tab === 'leads') {
+                    '<td>' + pill(r.reservation_status || 'Reserved') + '</td></tr>').join('') || emptyRow(7, orderQuery || orderFilter !== 'all' ? 'No orders match these filters.' : 'No orders yet.'));
+        } else if (section === 'customers') {
+            p.innerHTML = table('<th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th>',
+                data.customers.map((r) => '<tr><td class="muted">' + esc(r.id) + '</td><td>' + esc(r.full_name || 'Student') + '</td><td>' + esc(r.email) + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + (r.role === 'admin' ? pill('Admin').replace('status-grey', 'status-blue') : '<span class="status status-grey">Customer</span>') + '</td><td class="muted">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(6, 'No registered users yet.'));
+        } else if (section === 'waitlist') {
+            p.innerHTML = table('<th>Name</th><th>Phone</th><th>Email</th><th>Joined</th>',
+                data.waitlist.map((r) => '<tr><td>' + esc(r.name || r.full_name || 'Student') + '</td><td class="mono">' + esc(r.phone || 'N/A') + '</td><td>' + esc(r.email) + '</td><td class="muted">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(4, 'No waitlist sign-ups yet.'));
+        } else if (section === 'reviews') {
+            p.innerHTML = table('<th>Customer</th><th class="num">Rating</th><th>Comment</th><th>Date</th>',
+                data.reviews.map((r) => '<tr><td>' + esc(r.customer_name || 'Student') + '</td><td class="num">' + esc(r.rating || 5) + '/5</td><td class="wrap">' + esc(r.comment || '') + '</td><td class="muted">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(4, 'No reviews yet.'));
+        } else if (section === 'partners') {
             p.innerHTML = table('<th>Store</th><th>Contact</th><th>Snacks</th><th>Notes</th><th>Received</th>',
-                data.leads.map((r) => '<tr><td>' + esc(r.store_name) + '<span class="sub">' + esc(r.district || '') + '</span></td><td>' + esc(r.contact_name) + '<span class="sub mono">' + esc(r.phone || '') + '</span><span class="sub">' + esc(r.email || '') + '</span></td><td class="wrap">' + esc(r.snack_types || '') + '</td><td class="wrap">' + esc(r.notes || '') + '</td><td class="subtle">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No partner applications yet.'));
-        } else {
-            p.innerHTML = table('<th>ID</th><th>Product</th><th style="text-align:right">Price</th><th style="text-align:right">Stock</th><th>Best before</th><th>Status</th>',
+                data.leads.map((r) => '<tr><td>' + esc(r.store_name) + '<span class="sub">' + esc(r.district || '') + '</span></td><td>' + esc(r.contact_name) + '<span class="sub mono">' + esc(r.phone || '') + '</span><span class="sub">' + esc(r.email || '') + '</span></td><td class="wrap">' + esc(r.snack_types || '') + '</td><td class="wrap">' + esc(r.notes || '') + '</td><td class="muted">' + esc(when(r.created_at)) + '</td></tr>').join('') || emptyRow(5, 'No partner applications yet.'));
+        } else if (section === 'stock') {
+            p.innerHTML = table('<th>ID</th><th>Product</th><th class="num">Price</th><th class="num">Stock</th><th>Best before</th><th>Status</th>',
                 data.stock.map((s) => {
                     const low = Number(s.available_qty) <= 3;
-                    return '<tr><td class="subtle">' + esc(s.id) + '</td><td class="wrap">' + esc(s.name) + '</td><td class="num">' + vnd(s.price) + '<span class="sub">' + vnd(s.original_value) + '</span></td><td class="num">' + (low ? '<span class="status status-amber">' + esc(s.available_qty) + '</span>' : esc(s.available_qty)) + '</td><td class="subtle">' + esc(s.expiry_date || '') + '</td><td>' + (Number(s.is_active) === 1 ? pill('Active') : '<span class="status status-grey">Hidden</span>') + '</td></tr>';
+                    return '<tr><td class="muted">' + esc(s.id) + '</td><td class="wrap">' + esc(s.name) + '</td><td class="num">' + vnd(s.price) + '<span class="sub">' + vnd(s.original_value) + '</span></td><td class="num">' + (low ? '<span class="status status-amber">' + esc(s.available_qty) + ' left</span>' : esc(s.available_qty)) + '</td><td class="muted">' + esc(s.expiry_date || '') + '</td><td>' + (Number(s.is_active) === 1 ? pill('Active') : '<span class="status status-grey">Hidden</span>') + '</td></tr>';
                 }).join('') || emptyRow(6, 'No products.'));
         }
     }
 
-    function renderFilters() {
-        const f = $('#filters');
-        if (tab !== 'orders') { f.innerHTML = tab === 'verify' ? '<span class="subtle">Oldest first</span>' : ''; return; }
+    function renderToolbar() {
+        const f = $('#toolbar');
+        if (section !== 'orders') { f.dataset.for = section; f.innerHTML = ''; return; }
         if (f.dataset.for === 'orders') return; // keep the search box focused while typing
         f.dataset.for = 'orders';
         const chips = [['all', 'All'], ['Unpaid', 'Unpaid'], ['Checking', 'Checking'], ['Paid', 'Paid'], ['cod', 'Cash on pickup']];
-        f.innerHTML = '<div class="input-wrap">' + icon('search') + '<input class="input" id="orderSearch" type="search" placeholder="Search code, name, email, phone" value="' + esc(orderQuery) + '"></div>' +
+        f.innerHTML = '<div class="input-wrap">' + icon('search') + '<input class="input" id="orderSearch" type="search" placeholder="Search code, name, email, phone" value="' + esc(orderQuery) + '" aria-label="Search orders"></div>' +
             chips.map(([v, l]) => '<button type="button" class="chip" data-filter="' + v + '" aria-pressed="' + (orderFilter === v) + '">' + l + '</button>').join('');
     }
 
-    function queueCard(r) {
-        return '<article class="qcard" data-code="' + esc(r.reservation_code) + '">' +
-            '<button class="thumb" type="button" data-zoom="' + esc(r.slip_path || '') + '" aria-label="View slip for ' + esc(r.reservation_code) + '">' +
+    function queueRow(r) {
+        return '<div class="q-row" data-code="' + esc(r.reservation_code) + '">' +
+            '<div class="c-thumb"><button class="thumb" type="button" data-zoom="' + esc(r.slip_path || '') + '" aria-label="View slip for ' + esc(r.reservation_code) + '">' +
                 (r.slip_path ? '<span data-slip="' + esc(r.slip_path) + '"><span class="skeleton" style="display:block;width:100%;height:100%"></span></span>' : '<span>No slip</span>') +
-            '</button>' +
-            '<div class="qinfo">' +
-                '<h3><button class="link" type="button" data-open="' + esc(r.reservation_code) + '" style="border:0;background:none;padding:0;font:inherit">' + esc(r.reservation_code) + '</button></h3>' +
-                '<div class="amount">' + vnd(r.total_amount) + '</div>' +
-                '<dl>' +
-                    '<dt>Customer</dt><dd>' + esc(r.customer_name || '') + ' · <span class="mono">' + esc(r.customer_phone || '') + '</span></dd>' +
-                    '<dt>Store</dt><dd>' + esc(r.store_name || '') + '</dd>' +
-                    '<dt>Pickup</dt><dd>' + esc(r.pickup_slot || '') + '</dd>' +
-                    '<dt>Uploaded</dt><dd>' + esc(ago(r.slip_uploaded_at)) + '</dd>' +
-                    '<dt>Transfer note</dt><dd class="mono">' + esc(r.reservation_code) + '</dd>' +
-                '</dl>' +
+            '</button></div>' +
+            '<div class="q-cell c-order"><button class="q-code" type="button" data-open="' + esc(r.reservation_code) + '">' + esc(r.reservation_code) + '</button>' +
+                '<span class="sub">' + esc(r.customer_name || '') + ' · <span class="mono">' + esc(r.customer_phone || '') + '</span></span>' +
+                '<span class="sub">Note: <span class="mono">' + esc(r.reservation_code) + '</span></span></div>' +
+            '<div class="q-cell c-pick">' + esc(r.store_name || '') + '<span class="sub">' + esc(r.pickup_slot || '') + '</span></div>' +
+            '<div class="q-cell c-up"><span class="sub" style="white-space:normal">' + esc(ago(r.slip_uploaded_at)) + '</span></div>' +
+            '<div class="q-cell q-amount">' + vnd(r.total_amount) + '</div>' +
+            '<div class="q-actions">' +
+                '<button class="btn btn-secondary btn-sm" type="button" data-reject="' + esc(r.reservation_code) + '">Reject</button>' +
+                '<button class="btn btn-primary btn-sm" type="button" data-approve="' + esc(r.reservation_code) + '">Approve</button>' +
             '</div>' +
-            '<div class="qactions">' +
-                '<button class="btn btn-primary" type="button" data-approve="' + esc(r.reservation_code) + '">Approve</button>' +
-                '<button class="btn btn-secondary" type="button" data-reject="' + esc(r.reservation_code) + '">Reject</button>' +
-            '</div>' +
-        '</article>';
+        '</div>';
+    }
+
+    /* ---------------- settings ---------------- */
+    function tabRow(t) {
+        return '<div class="tab-row">' +
+            '<input class="input" name="tabLabel" maxlength="40" placeholder="Orders" value="' + esc(t ? t.label : '') + '" aria-label="Tab name">' +
+            '<input class="input mono" name="tabGid" inputmode="numeric" maxlength="12" placeholder="0" value="' + esc(t ? t.gid : '') + '" aria-label="Tab gid">' +
+            '<button class="icon-btn" type="button" data-remove-tab aria-label="Remove tab">' + icon('x') + '</button>' +
+        '</div>';
+    }
+    function renderSettings() {
+        const p = $('#panel');
+        p.dataset.for = 'settings';
+        if (!sheetLoaded) { p.innerHTML = '<div class="panel loading-rows"><span class="skeleton"></span><span class="skeleton"></span></div>'; return; }
+        const tabs = sheet && Array.isArray(sheet.tabs) ? sheet.tabs : [];
+        p.innerHTML = '<div class="settings">' +
+            '<form class="panel" id="sheetForm" novalidate>' +
+                '<h2>Google Sheet</h2>' +
+                '<p class="lead">' + (sheet ? 'The sheet the team uses for daily operations. Links in “Open Google Sheet” are built from this.' : 'No sheet is set up yet. Paste the sheet link to add quick links for the team.') + '</p>' +
+                '<div class="field"><label for="sheetUrl">Sheet URL</label><input class="input" id="sheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit" value="' + esc(sheet ? sheet.url : '') + '"><span class="hint">Must be a docs.google.com/spreadsheets link. Sharing permissions are managed in Google Sheets.</span></div>' +
+                '<div class="tab-head"><span>Tab name</span><span>Tab gid</span><span></span></div>' +
+                '<div class="tab-rows" id="tabRows">' + (tabs.length ? tabs.map(tabRow).join('') : tabRow(null)) + '</div>' +
+                '<button class="btn btn-ghost btn-sm" type="button" id="addTab" style="margin-top:8px">' + icon('plus') + 'Add tab</button>' +
+                '<p class="hint" style="margin-top:6px">The gid is the number after <span class="mono">#gid=</span> in the browser address bar when that tab is open.</p>' +
+                '<div class="alert" id="sheetAlert" hidden role="alert" style="margin-top:14px"></div>' +
+                '<div class="settings-foot"><span class="subtle">Visible to admins only.</span><button class="btn btn-primary" type="submit">Save</button></div>' +
+            '</form>' +
+        '</div>';
+    }
+    async function saveSheet(e) {
+        e.preventDefault();
+        const form = e.target;
+        const alertEl = $('#sheetAlert');
+        alertEl.hidden = true;
+        const url = $('#sheetUrl').value.trim();
+        if (!SHEET_RE.test(url)) { NRN.showAlert(alertEl, 'error', 'Enter a Google Sheets link that starts with https://docs.google.com/spreadsheets/d/'); $('#sheetUrl').focus(); return; }
+        const rows = $$('.tab-row', form).map((r) => ({ label: r.querySelector('[name=tabLabel]').value.trim(), gid: r.querySelector('[name=tabGid]').value.trim() }))
+            .filter((t) => t.label || t.gid);
+        const bad = rows.find((t) => !t.label || !/^\d{1,12}$/.test(t.gid));
+        if (bad) { NRN.showAlert(alertEl, 'error', 'Each tab needs a name and a numeric gid.'); return; }
+        if (rows.length > 12) { NRN.showAlert(alertEl, 'error', 'Up to 12 tabs.'); return; }
+        const value = { url: sheetBase(url), tabs: rows };
+        const btn = form.querySelector('button[type=submit]');
+        NRN.busy(btn, true, 'Saving');
+        const r = await NRNApi.db.upsert('app_settings', { key: 'google_sheet', value });
+        NRN.busy(btn, false);
+        if (!r.ok) { NRN.showAlert(alertEl, 'error', denied(r) ? 'Only admins can change settings.' : (r.error || 'Could not save. Please try again.')); return; }
+        sheet = value;
+        renderSheetMenu();
+        NRN.showAlert(alertEl, 'success', 'Saved. The Google Sheet links are updated for all admins.');
+        NRN.toast('Settings saved', 'Google Sheet links updated');
     }
 
     /* ---------------- order drawer ---------------- */
@@ -522,13 +753,13 @@
         d.innerHTML =
             '<div class="drawer-head"><h2>' + esc(code) + '</h2><button class="icon-btn" type="button" data-close-drawer="1" aria-label="Close">' + icon('x') + '</button></div>' +
             '<div class="drawer-body">' +
-                '<div class="row" style="gap:8px;flex-wrap:wrap">' + pill(r.payment_status || 'Unpaid') + pill(r.reservation_status || 'Reserved') + '</div>' +
+                '<div class="row" style="gap:8px;flex-wrap:wrap">' + pill(r.payment_status || 'Unpaid') + pill(r.reservation_status || 'Reserved') + '<span class="subtle">' + esc(r.payment_method || '') + '</span></div>' +
                 (r.payment_note ? '<div class="note"><strong>Note to customer:</strong> ' + esc(r.payment_note) + '</div>' : '') +
                 '<section><h3>Items</h3><ul class="items">' + (items.length ? items.map((i) => '<li><span>' + esc(i.name) + ' × ' + esc(i.qty) + '</span><span class="num">' + vnd(i.subtotal != null ? i.subtotal : (i.price * i.qty)) + '</span></li>').join('') : '<li><span>' + esc(r.items_summary || '—') + '</span></li>') +
                     '<li class="total"><span>Total</span><span class="num">' + vnd(r.total_amount) + '</span></li></ul></section>' +
                 '<section><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(r.customer_name || '') + '</dd><dt>Email</dt><dd>' + esc(r.customer_email || '') + '</dd><dt>Phone</dt><dd class="mono">' + esc(r.customer_phone || '') + '</dd>' + (r.special_instructions ? '<dt>Notes</dt><dd>' + esc(r.special_instructions) + '</dd>' : '') + '</dl></section>' +
                 '<section><h3>Pickup</h3><dl class="kv"><dt>Store</dt><dd>' + esc(r.store_name || '') + '</dd><dt>Window</dt><dd>' + esc(r.pickup_slot || '') + '</dd></dl></section>' +
-                '<section><h3>Payment slip</h3>' + (r.slip_path ? '<button type="button" data-zoom="' + esc(r.slip_path) + '" style="border:0;padding:0;background:none;width:100%"><span data-slip="' + esc(r.slip_path) + '" class="slip-holder"><span class="skeleton" style="display:block;height:200px"></span></span></button>' : '<p class="subtle">No slip uploaded yet.</p>') + '</section>' +
+                '<section><h3>Payment slip</h3>' + (r.slip_path ? '<button type="button" data-zoom="' + esc(r.slip_path) + '" style="border:0;padding:0;background:none;width:100%"><span data-slip="' + esc(r.slip_path) + '" class="slip-holder"><span class="skeleton" style="display:block;height:200px"></span></span></button>' : '<p class="subtle">' + (isCod(r) ? 'Cash on pickup — no slip needed.' : 'No slip uploaded yet.') + '</p>') + '</section>' +
                 '<section><h3>History</h3><dl class="kv"><dt>Placed</dt><dd>' + esc(when(r.created_at)) + '</dd><dt>Slip uploaded</dt><dd>' + esc(when(r.slip_uploaded_at) || '—') + '</dd><dt>Reviewed</dt><dd>' + esc(when(r.verified_at) || '—') + '</dd><dt>Method</dt><dd>' + esc(r.payment_method || '') + '</dd></dl></section>' +
             '</div>' +
             (actions ? '<div class="drawer-foot">' + actions + '</div>' : '');
@@ -546,25 +777,25 @@
     /* ---------------- actions ---------------- */
     async function review(code, action, note) {
         busy = true;
-        const card = document.querySelector('.qcard[data-code="' + CSS.escape(code) + '"]');
-        if (card) card.classList.add('busy');
+        const row = document.querySelector('.q-row[data-code="' + CSS.escape(code) + '"]');
+        if (row) row.classList.add('busy');
         const r = await NRNApi.db.rpc('review_payment', { p_code: code, p_action: action, p_note: note || null });
         busy = false;
         if (!r.ok) {
-            if (card) card.classList.remove('busy');
+            if (row) row.classList.remove('busy');
             NRN.toast(action === 'approve' ? 'Could not approve' : 'Could not reject', (r.data && r.data.message) || r.error || 'Please try again.');
             return false;
         }
-        hidden.add(code);
-        const row = data.orders.find((x) => x.reservation_code === code);
-        if (row) {
-            row.payment_status = action === 'approve' ? 'Paid' : 'Unpaid';
-            row.reservation_status = action === 'approve' ? 'Received' : 'Reserved';
-            row.payment_note = note || (action === 'approve' ? row.payment_note : null);
-            row.verified_at = new Date().toISOString();
+        hiddenCodes.add(code);
+        const o = data.orders.find((x) => x.reservation_code === code);
+        if (o) {
+            o.payment_status = action === 'approve' ? 'Paid' : 'Unpaid';
+            o.reservation_status = action === 'approve' ? 'Received' : 'Reserved';
+            o.payment_note = note || (action === 'approve' ? o.payment_note : null);
+            o.verified_at = new Date().toISOString();
         }
-        if (card) { card.classList.add('leaving'); setTimeout(() => { renderKpis(); render(); }, 200); }
-        else { renderKpis(); render(); }
+        const refresh = () => { renderKpis(); setCounts(); render(); };
+        if (row) { row.classList.add('leaving'); setTimeout(refresh, 200); } else refresh();
         NRN.toast(action === 'approve' ? 'Payment approved' : 'Payment rejected', code + (action === 'approve' ? ' marked Paid' : ' — customer asked to re-upload'));
         load();
         return true;
@@ -594,6 +825,8 @@
 
     document.addEventListener('click', async (e) => {
         const t = e.target;
+        const nav = t.closest('[data-section]');
+        if (nav) { const m = $('#sheetMenu'); if (m.open) m.removeAttribute('open'); go(nav.dataset.section); return; }
         const ap = t.closest('[data-approve]');
         if (ap) {
             const code = ap.dataset.approve;
@@ -615,23 +848,22 @@
         if (t.closest('[data-close-drawer]')) { closeDrawer(); return; }
         const fl = t.closest('[data-filter]');
         if (fl) { orderFilter = fl.dataset.filter; $$('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === fl))); render(); return; }
-        if (t.closest('[data-signout-admin]')) { stopTimer(); loadedOnce = false; await NRNApi.auth.signOut(); boot(); }
+        if (t.closest('#addTab')) { const rows = $('#tabRows'); if ($$('.tab-row', rows).length < 12) { rows.insertAdjacentHTML('beforeend', tabRow(null)); rows.lastElementChild.querySelector('input').focus(); } return; }
+        const rm = t.closest('[data-remove-tab]');
+        if (rm) { const rows = $('#tabRows'); rm.closest('.tab-row').remove(); if (!$$('.tab-row', rows).length) rows.insertAdjacentHTML('beforeend', tabRow(null)); return; }
+        if (t.closest('[data-signout-admin]')) { stopTimer(); loadedOnce = false; sheetLoaded = false; await NRNApi.auth.signOut(); boot(); }
+        const menu = $('#sheetMenu');
+        if (menu.open && !t.closest('#sheetMenu')) menu.removeAttribute('open');
     });
+    document.addEventListener('submit', (e) => { if (e.target.id === 'sheetForm') saveSheet(e); });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { if ($('.lightbox')) closeLightbox(); else if ($('.drawer')) closeDrawer(); }
+        if (e.key === 'Escape') { if ($('.lightbox')) closeLightbox(); else if ($('.drawer')) closeDrawer(); else if ($('#sheetMenu').open) $('#sheetMenu').removeAttribute('open'); }
         if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-open]')) openDrawer(e.target.dataset.open);
     });
     document.addEventListener('input', (e) => { if (e.target.id === 'orderSearch') { orderQuery = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#orderSearch'); if (s) { s.focus(); s.setSelectionRange(pos, pos); } } });
 
-    $('#tabs').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-tab]');
-        if (!b) return;
-        tab = b.dataset.tab;
-        $('#filters').dataset.for = '';
-        $$('#tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-        render();
-    });
     $('#refresh').addEventListener('click', load);
+    $('#exportBtn').addEventListener('click', exportCsv);
 
     /* ---------------- sign in ---------------- */
     $('#googleBtn').addEventListener('click', () => NRNApi.auth.signInWithGoogle('admin.html'));

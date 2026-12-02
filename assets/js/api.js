@@ -160,6 +160,11 @@
             const token = await validToken();
             return request('/rest/v1/' + table, { method: 'POST', body: row, token, headers: { Prefer: 'return=minimal' } });
         },
+        // Insert or update by primary key (used for admin settings).
+        async upsert(table, row) {
+            const token = await validToken();
+            return request('/rest/v1/' + table, { method: 'POST', body: row, token, headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+        },
         async select(table, query) {
             const token = await validToken();
             return request('/rest/v1/' + table + (query ? '?' + query : ''), { token });

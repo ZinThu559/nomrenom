@@ -124,6 +124,14 @@
         .st-unpaid { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
         .st-checking { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
         .st-paid { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
+        .qr-viewer { border: 0; padding: 0; margin: auto; width: min(420px, 100vw); max-height: 100vh; background: transparent; }
+        .qr-viewer::backdrop { background: rgba(0, 0, 0, .72); }
+        .qr-viewer .qv-body { background: #fff; border-radius: 14px; padding: 18px; display: grid; gap: 12px; text-align: center; }
+        .qr-viewer img { width: 100%; height: auto; border-radius: 8px; -webkit-touch-callout: default; user-select: auto; }
+        .qr-viewer .qv-howto { font-size: 14.5px; color: var(--ink); line-height: 1.5; }
+        .qr-viewer .qv-tip { font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+        .qr-viewer .qv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        @media (max-width: 480px) { .qr-viewer { width: 100vw; } .qr-viewer .qv-body { border-radius: 14px 14px 0 0; } }
         .fast-pay { display: grid; gap: 6px; margin-bottom: 16px; }
         .fast-pay small { color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
         .qr-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; }
@@ -368,37 +376,64 @@
         const btn = $('#qrSave');
         if (btn) btn.addEventListener('click', () => saveQr(btn));
     }
+    // Saving an image to the phone gallery from a web page:
+    // 1) share sheet with the image file ("Save Image") where supported;
+    // 2) otherwise (or in in-app browsers like Zalo/Messenger) a full-screen viewer where the
+    //    customer presses and holds the QR -> Save to Photos / Download image.
+    const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Zalo|MicroMessenger|TikTok|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
+    const isTouch = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches);
     async function saveQr(btn) {
-        const src = btn.dataset.src, name = 'nomrenom-' + (btn.dataset.ref || 'payment') + '.png';
+        const src = btn.dataset.src;
+        const name = 'nomrenom-payment-qr.jpg';
+        if (IN_APP) { showQrViewer(src, name); return; }
         NRN.busy(btn, true, 'Preparing');
         try {
-            const im = new Image();
-            im.crossOrigin = 'anonymous';
-            // Separate CORS request (cache-busted) so the canvas isn't tainted by a non-CORS cached copy.
-            await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = src + '&_=' + Date.now(); });
-            const w = im.naturalWidth || 540, h = im.naturalHeight || 640;
-            const c = document.createElement('canvas');
-            c.width = w * 2; c.height = h * 2;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(im, 0, 0, c.width, c.height);
-            const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
-            const file = new File([blob], name, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try { await navigator.share({ files: [file], title: 'NomReNom payment QR' }); NRN.toast('QR ready', 'Choose "Save Image" to keep it in Photos.'); }
-                catch (e) { if (e && e.name !== 'AbortError') throw e; }
-            } else {
+            const res = await fetch(src, { cache: 'force-cache' });
+            if (!res.ok) throw new Error('fetch ' + res.status);
+            const blob = await res.blob();
+            const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+            if (isTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: 'NomReNom payment QR' });
+                    NRN.toast('QR ready', 'Tap "Save Image" to keep it in Photos.');
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return; // customer closed the share sheet
+                }
+            } else if (!isTouch()) {
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob); a.download = name;
                 document.body.appendChild(a); a.click();
                 setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-                NRN.toast('QR saved', name);
+                NRN.toast('QR downloaded', name);
+                return;
             }
+            showQrViewer(src, name);
         } catch (e) {
-            window.open(src, '_blank', 'noopener');
+            showQrViewer(src, name);
         } finally {
             NRN.busy(btn, false);
         }
+    }
+
+    function showQrViewer(src, name) {
+        let dlg = $('#qrViewer');
+        if (!dlg) {
+            dlg = document.createElement('dialog');
+            dlg.id = 'qrViewer';
+            dlg.className = 'qr-viewer';
+            document.body.appendChild(dlg);
+            dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close-qr]')) dlg.close(); });
+        }
+        dlg.innerHTML =
+            '<div class="qv-body">' +
+                '<img src="' + esc(src) + '" alt="' + esc(BANK.name) + ' QR code – ' + esc(BANK.holder) + ' ' + esc(BANK.account) + '">' +
+                '<p class="qv-howto"><b>Press and hold the QR code</b>, then tap <b>Save to Photos</b> (iPhone) or <b>Download image</b> (Android).</p>' +
+                (IN_APP ? '<p class="qv-tip">Saving not working? Open this page in Safari or Chrome (⋯ menu → Open in browser), or take a screenshot.</p>' : '<p class="qv-tip">You can also take a screenshot of this screen.</p>') +
+                '<div class="qv-actions"><a class="btn btn-secondary" href="' + esc(src) + '" download="' + esc(name) + '">Download</a>' +
+                '<button class="btn btn-primary" type="button" data-close-qr>Done</button></div>' +
+            '</div>';
+        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     }
 
     function paymentCard(o) {

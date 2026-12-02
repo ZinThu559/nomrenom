@@ -15,6 +15,7 @@ $headers = @{
 Write-Host "NomReNom Live Google Sheets Sync Daemon started." -ForegroundColor Green
 
 $seenOrders = @{}
+$nextOrderRow = 2
 $seenWaitlist = @{}
 $seenWaitlistPhones = @{}
 $waitlistCount = 0
@@ -25,7 +26,10 @@ try {
     $existingOrders = (gsheets readonly read $sheetId "Orders!A2:A500" 2>$null) -split "`n"
     foreach ($line in $existingOrders) {
         $code = $line.Trim()
-        if ($code) { $seenOrders[$code] = $true }
+        if ($code) {
+            $seenOrders[$code] = $true
+            $nextOrderRow++
+        }
     }
     $existingWRows = (gsheets readonly read $sheetId "Waitlist!A2:E500" 2>$null) -split "`n"
     foreach ($line in $existingWRows) {
@@ -53,8 +57,8 @@ try {
 
 while ($true) {
     try {
-        # 1. Sync Orders (Supabase -> Google Sheets)
-        $orders = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?select=*" -Headers $headers -Method Get
+        # 1. Sync Orders (Supabase -> Google Sheets using direct write to preserve L2:L500 dropdowns)
+        $orders = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/reservations?select=*&order=created_at.asc" -Headers $headers -Method Get
         $dbPayStatus = @{}
         foreach ($o in $orders) {
             $code = $o.reservation_code
@@ -77,9 +81,11 @@ while ($true) {
                 $payStatus = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
 
                 $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date,$payStatus"
-                gsheets mutate append $sheetId "Orders" $row | Out-Null
+                $targetRange = "Orders!A${nextOrderRow}:L${nextOrderRow}"
+                gsheets mutate write $sheetId $targetRange $row | Out-Null
+                $nextOrderRow++
                 $seenOrders[$code] = $true
-                Write-Host "[LIVE] Appended New Order to Google Sheets: $code ($name)" -ForegroundColor Green
+                Write-Host "[LIVE] Wrote New Order to Google Sheets ($targetRange): $code ($name)" -ForegroundColor Green
             }
         }
 

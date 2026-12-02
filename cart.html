@@ -1,15 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Your Snack Cart â€“ NomReNom</title>
+    <title>Your Snack Cart – NomReNom</title>
     <meta name="description" content="Review the snacks you're reserving for counter pickup.">
     <meta name="theme-color" content="#FCFCFC">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=16">
+    <link rel="stylesheet" href="assets/css/app.css?v=17">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -118,9 +118,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=16"></script>
+<script src="assets/js/data.js?v=17"></script>
 <script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=16"></script>
+<script src="assets/js/app.js?v=17"></script>
 <script>
 (function () {
     const { esc, vnd, icon, $, cart, store, conditionTag } = NRN;
@@ -135,7 +135,7 @@
 
         if (!items.length) {
             view.innerHTML = '<div class="card empty"><img src="assets/img/nommy-empty.svg?v=5" alt="" width="120" height="120">' +
-                '<h3>Your Snack Cart is Empty</h3><p>Browse rescued near-expiry and imperfect snacks at 40%â€“70% off with real photo inspection at the store counter!</p>' +
+                '<h3>Your Snack Cart is Empty</h3><p>Browse rescued near-expiry and imperfect snacks at 40%–70% off with real photo inspection at the store counter!</p>' +
                 '<div class="row" style="justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="boxes.html">Browse Snacks Marketplace</a><a class="btn btn-secondary" href="index.html">Back to Homepage</a></div></div>';
             return;
         }
@@ -155,8 +155,8 @@
                     const st = store(id) || {};
                     const list = groups[id];
                     return '<section class="card group" aria-label="' + esc(st.name || list[0].store_name) + '">' +
-                        '<div class="group-head"><h2>' + esc(st.name || list[0].store_name) + '<small>' + esc(list[0].district) + (st.address ? ' â€¢ ' + esc(st.address) : '') + '</small></h2>' +
-                            (st.opening_time ? '<span class="hours">Hours: ' + esc(st.opening_time) + ' â€“ ' + esc(st.closing_time) + '</span>' : '') + '</div>' +
+                        '<div class="group-head"><h2>' + esc(st.name || list[0].store_name) + '<small>' + esc(list[0].district) + (st.address ? ' • ' + esc(st.address) : '') + '</small></h2>' +
+                            (st.opening_time ? '<span class="hours">Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span>' : '') + '</div>' +
                         '<div class="cols" aria-hidden="true"><span>Snack Item</span><span class="c">Quantity</span><span class="r">Price</span><span class="r">Subtotal</span><span></span></div>' +
                         list.map((i) =>
                             '<div class="cart-line">' +
@@ -182,7 +182,7 @@
             '<aside class="card card-pad sticky summary" aria-label="Reservation Summary">' +
                 '<h2>Reservation Summary</h2>' +
                 '<div class="summary-row"><span>Items Subtotal (' + count + ' items)</span><span>' + vnd(t.subtotal) + '</span></div>' +
-                '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 â‚«)</span></div>' +
+                '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
                 '<div class="summary-row"><span>Shipping</span><span class="free">Zero (Counter Pickup)</span></div>' +
                 '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
                 '<a class="btn btn-primary btn-lg btn-block" href="' + cta.href + '">' + cta.label + '</a>' +

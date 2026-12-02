@@ -1,15 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Student Reviews &amp; Ratings â€“ NomReNom</title>
-    <meta name="description" content="Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in BÃ¬nh Tháº¡nh.">
+    <title>Student Reviews &amp; Ratings – NomReNom</title>
+    <meta name="description" content="Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in Bình Thạnh.">
     <meta name="theme-color" content="#FCFCFC">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=16">
+    <link rel="stylesheet" href="assets/css/app.css?v=17">
     <style>
         .rv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
         .rv-head .page-head { border: 0; margin: 0; padding-bottom: 0; }
@@ -70,7 +70,7 @@
             <header class="page-head">
                 <p class="eyebrow">Verified Feedback</p>
                 <h1 style="margin-top:8px">Student Pickup Reviews</h1>
-                <p>Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in BÃ¬nh Tháº¡nh.</p>
+                <p>Real inspection experiences and feedback from university students who rescued food &amp; snacks across partner supermarkets in Bình Thạnh.</p>
             </header>
             <a class="btn btn-secondary" href="#write">Leave a Review</a>
         </div>
@@ -78,7 +78,7 @@
         <div class="stats">
             <div class="stat"><span class="k">Rating</span><strong>4.9 / 5.0 <span id="summaryStars"></span></strong><p>Based on 128 student inspections</p></div>
             <div class="stat"><span class="k">Photo Match Accuracy</span><strong>99.2%</strong><p>Snacks matching photos upfront</p></div>
-            <div class="stat"><span class="k">Shipping Incurred</span><strong>0 â‚«</strong><p>Saved 100% on delivery courier fees</p></div>
+            <div class="stat"><span class="k">Shipping Incurred</span><strong>0 ₫</strong><p>Saved 100% on delivery courier fees</p></div>
         </div>
 
         <div class="wall-head">
@@ -128,9 +128,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=16"></script>
+<script src="assets/js/data.js?v=17"></script>
 <script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=16"></script>
+<script src="assets/js/app.js?v=17"></script>
 <script>
 (function () {
     const { DATA, esc, icon, $ } = NRN;
@@ -169,7 +169,7 @@
                 '<span class="verified">' + CHECK + 'Verified Counter Pickup</span>' +
                 '<footer>' +
                     '<span class="ini" aria-hidden="true">' + esc((r.name.trim()[0] || '?').toUpperCase()) + '</span>' +
-                    '<div class="who"><strong>' + esc(r.name) + '</strong><span>' + (r.snack ? esc(r.snack) + ' â€¢ ' : '') + esc(r.when || 'Just now') + '</span></div>' +
+                    '<div class="who"><strong>' + esc(r.name) + '</strong><span>' + (r.snack ? esc(r.snack) + ' • ' : '') + esc(r.when || 'Just now') + '</span></div>' +
                 '</footer>' +
             '</article>').join('')
             : '<div class="empty"><img src="assets/img/nommy-empty.svg?v=5" alt=""><p>No reviews yet. Be the first to review!</p></div>';
@@ -186,7 +186,7 @@
         }
     }
 
-    // form setup â€” dynamically populated from live snack catalog
+    // form setup — dynamically populated from live snack catalog
     $('#revSnack').innerHTML = DATA.snacks.map((s) => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('');
 
     const form = $('#reviewForm');

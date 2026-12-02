@@ -1,16 +1,16 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Reserve &amp; VietQR Checkout â€“ NomReNom</title>
+    <title>Reserve &amp; VietQR Checkout – NomReNom</title>
     <meta name="description" content="Choose a pickup slot and reserve your snacks.">
     <meta name="theme-color" content="#FCFCFC">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=16">
+    <link rel="stylesheet" href="assets/css/app.css?v=17">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -76,16 +76,16 @@
         <header class="page-head">
             <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="cart.html">Cart</a><span>/</span><span>Counter Pickup Reservation</span></nav>
             <h1>Store Counter Pickup &amp; VietQR Payment</h1>
-            <p>Zero shipping fees â€¢ 100% store counter inspection before taking items home</p>
+            <p>Zero shipping fees • 100% store counter inspection before taking items home</p>
         </header>
         <div id="view"></div>
     </div>
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=16"></script>
+<script src="assets/js/data.js?v=17"></script>
 <script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=16"></script>
+<script src="assets/js/app.js?v=17"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, cart, store, orders } = NRN;
@@ -136,7 +136,7 @@
     }).join('');
 
     const PAY = [
-        { v: 'VietQR', name: 'VietQR Instant Transfer', sub: 'Zero transaction fee â€¢ Confirmed by counter staff at pickup', rec: true },
+        { v: 'VietQR', name: 'VietQR Instant Transfer', sub: 'Zero transaction fee • Confirmed by counter staff at pickup', rec: true },
         { v: 'MoMo', name: 'MoMo E-Wallet' },
         { v: 'VNPay', name: 'VNPay QR' }
     ];
@@ -178,11 +178,11 @@
         '</div>' +
         '<aside class="card card-pad sticky co-summary" aria-label="Order Review">' +
             '<h2 class="review-title">Order Review</h2>' +
-            items.map((i) => '<div class="mini-item"><img src="' + esc(i.image_url) + '" alt=""><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' Ã— ' + i.qty + '</small></span><b>' + vnd(i.price * i.qty) + '</b></div>').join('') +
+            items.map((i) => '<div class="mini-item"><img src="' + esc(i.image_url) + '" alt=""><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + i.qty + '</small></span><b>' + vnd(i.price * i.qty) + '</b></div>').join('') +
             '<hr class="divider">' +
             '<div class="summary-row"><span>Subtotal</span><span>' + vnd(t.subtotal) + '</span></div>' +
-            '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 â‚«)</span></div>' +
-            '<div class="summary-row"><span>Shipping Fee</span><span class="free">0 â‚« (Counter Pickup)</span></div>' +
+            '<div class="summary-row"><span>Store Pickup Fee</span><span class="free">FREE (0 ₫)</span></div>' +
+            '<div class="summary-row"><span>Shipping Fee</span><span class="free">0 ₫ (Counter Pickup)</span></div>' +
             '<div class="summary-row total"><span>Total To Pay</span><span>' + vnd(t.subtotal) + '</span></div>' +
             '<div class="alert co-alert" id="coAlert" hidden></div>' +
             '<button class="btn btn-primary btn-lg btn-block co-submit" type="submit">Confirm &amp; Get Pickup Code</button>' +
@@ -270,14 +270,14 @@
         }
         if (authFailed) {
             alertEl.className = 'alert alert-error';
-            alertEl.innerHTML = '<span>Your session has expired. Please <a class="link" href="login.html?next=checkout.html">sign in again</a> to confirm your reservation â€” your cart is saved.</span>';
+            alertEl.innerHTML = '<span>Your session has expired. Please <a class="link" href="login.html?next=checkout.html">sign in again</a> to confirm your reservation — your cart is saved.</span>';
             alertEl.hidden = false;
             return;
         }
         if (placed.length) {
-            NRN.showAlert(alertEl, 'error', placed.length + ' pickup reserved (' + placed.join(', ') + '), but ' + failed + ' couldn\'t be saved. The remaining items are still in your bag â€” try again.');
+            NRN.showAlert(alertEl, 'error', placed.length + ' pickup reserved (' + placed.join(', ') + '), but ' + failed + ' couldn\'t be saved. The remaining items are still in your bag — try again.');
         } else {
-            NRN.showAlert(alertEl, 'error', 'We couldn\'t save your reservation. Check your connection and try again â€” nothing has been reserved yet.');
+            NRN.showAlert(alertEl, 'error', 'We couldn\'t save your reservation. Check your connection and try again — nothing has been reserved yet.');
         }
     });
 })();

@@ -53,8 +53,20 @@
         let data = null;
         const text = await res.text();
         if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
-        const error = res.ok ? null : ((data && (data.msg || data.message || data.error_description || data.error)) || 'Request failed (' + res.status + ')');
-        return { ok: res.ok, status: res.status, data, error };
+        let error = res.ok ? null : ((data && (data.msg || data.message || data.error_description || data.error)) || 'Request failed (' + res.status + ')');
+        const code = data && typeof data === 'object' ? data.code : null;
+        if (!res.ok) {
+            // Signed-in account no longer valid (expired, revoked or deleted): drop the stale session.
+            if (code === '28000' || (res.status === 401 && /jwt|token|expired|sub claim/i.test(String(error)))) {
+                if (readSession()) writeSession(null);
+                error = 'Your session has expired. Please sign in again.';
+            } else if (/violates|constraint|duplicate key|null value|relation |column |syntax error|does not exist|operator|cannot cast|invalid input syntax/i.test(String(error))) {
+                // Never show database internals to customers.
+                console.warn('Server error', code, error);
+                error = 'Something went wrong on our side. Please try again in a moment.';
+            }
+        }
+        return { ok: res.ok, status: res.status, data, error, code };
     }
 
     async function validToken() {

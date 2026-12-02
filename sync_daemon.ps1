@@ -128,14 +128,19 @@ while ($true) {
             $rowNum++
         }
 
-        # 2. Sync Waitlist (# | Name | Phone Number | Email | Joined At)
+        # 2. Sync Waitlist (Supabase -> Google Sheets using direct write to preserve clean formatting)
         $waitlist = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/waitlist?select=*&order=created_at.asc" -Headers $headers -Method Get
+        $dbWaitlistEmails = @{}
+        $dbWaitlistPhones = @{}
         foreach ($w in $waitlist) {
             $email = if ($w.email) { $w.email.Trim().ToLower() } else { "" }
             $phoneDigits = if ($w.phone) { ($w.phone -replace '\D', '') } else { "" }
+            if ($email) { $dbWaitlistEmails[$email] = $true }
+            if ($phoneDigits) { $dbWaitlistPhones[$phoneDigits] = $true }
             $alreadySeen = ($email -and $seenWaitlist.ContainsKey($email)) -or ($phoneDigits -and $seenWaitlistPhones.ContainsKey($phoneDigits))
             if ($email -and (-not $alreadySeen)) {
                 $waitlistCount++
+                $nextWlRow = $waitlistCount + 1
                 $name = if ($w.name) { $w.name.Replace(',', ' ') } elseif ($w.full_name) { $w.full_name.Replace(',', ' ') } else { "Student" }
                 $phone = if ($w.phone) { 
                     if ($w.phone.StartsWith('0')) { "'$($w.phone)" } else { $w.phone }
@@ -143,10 +148,46 @@ while ($true) {
                 $date = if ($w.created_at) { "'$($w.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$waitlistCount,$name,$phone,$email,$date"
-                gsheets mutate append $sheetId "Waitlist" $row | Out-Null
+                gsheets mutate write $sheetId "Waitlist!A${nextWlRow}:E${nextWlRow}" $row | Out-Null
                 $seenWaitlist[$email] = $true
                 if ($phoneDigits) { $seenWaitlistPhones[$phoneDigits] = $true }
-                Write-Host "[LIVE] Appended New Waitlist to Google Sheets: #$waitlistCount $name ($email)" -ForegroundColor Green
+                Write-Host "[LIVE] Wrote New Waitlist to Google Sheets (Row $nextWlRow): #$waitlistCount $name ($email)" -ForegroundColor Green
+            }
+        }
+
+        # 2b. Two-Way Sync: Manual Google Sheets Waitlist Additions -> Supabase
+        $sheetWlRows = (gsheets readonly read $sheetId "Waitlist!A2:E500" 2>$null) -split "`n"
+        foreach ($wlLine in $sheetWlRows) {
+            if (-not $wlLine.Trim()) { continue }
+            $cols = $wlLine -split "`t"
+            if ($cols.Length -ge 4) {
+                $sName = $cols[1].Trim()
+                $sPhone = $cols[2].Trim()
+                $sEmail = $cols[3].Trim().ToLower()
+                $sPhoneDigits = ($sPhone -replace '\D', '')
+                if ($sEmail -and $sEmail.Contains('@')) {
+                    $inDb = $dbWaitlistEmails.ContainsKey($sEmail) -or ($sPhoneDigits -and $dbWaitlistPhones.ContainsKey($sPhoneDigits))
+                    if (-not $inDb) {
+                        $postHeaders = @{
+                            "apikey" = $supabaseKey
+                            "Authorization" = "Bearer $supabaseKey"
+                            "Content-Type" = "application/json"
+                            "Prefer" = "return=minimal"
+                        }
+                        $postBody = @{
+                            name = if ($sName) { $sName } else { "Student" }
+                            full_name = if ($sName) { $sName } else { "Student" }
+                            phone = $sPhone
+                            email = $sEmail
+                        } | ConvertTo-Json -Compress
+                        Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/waitlist" -Headers $postHeaders -Method Post -Body $postBody | Out-Null
+                        $dbWaitlistEmails[$sEmail] = $true
+                        $seenWaitlist[$sEmail] = $true
+                        if ($sPhoneDigits) { $dbWaitlistPhones[$sPhoneDigits] = $true; $seenWaitlistPhones[$sPhoneDigits] = $true }
+                        $waitlistCount++
+                        Write-Host "[LIVE] Synced New Google Sheet Waitlist Row to Supabase: $sName ($sEmail)" -ForegroundColor Cyan
+                    }
+                }
             }
         }
 

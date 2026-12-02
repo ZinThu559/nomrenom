@@ -10,7 +10,7 @@
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=17">
+    <link rel="stylesheet" href="assets/css/app.css?v=22">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -50,6 +50,16 @@
         .received-note strong { display: block; margin-bottom: 4px; }
         .checking-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
 
+        .rate-card { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); margin-bottom: 20px; }
+        .rate-card strong { font-size: 15px; font-weight: 600; }
+        .rate-card.done { display: block; background: var(--brand-soft); border-color: #BDE9D3; color: var(--brand-ink); font-size: 14px; }
+        .rate-card.done strong { display: block; margin-bottom: 2px; }
+        .rate-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+        .rate-stars input { position: absolute; opacity: 0; pointer-events: none; }
+        .rate-stars label { cursor: pointer; color: #E2E2E2; padding: 2px; border-radius: 6px; }
+        .rate-stars label svg { width: 28px; height: 28px; }
+        .rate-stars input:checked ~ label, .rate-stars label:hover, .rate-stars label:hover ~ label { color: #F5A524; }
+        .rate-stars input:focus-visible + label { box-shadow: var(--ring); }
         .cod-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
         .checking-note strong { display: block; margin-bottom: 4px; }
         .checking-note .row { margin-top: 12px; }
@@ -144,9 +154,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=21"></script>
-<script src="assets/js/api.js?v=21"></script>
-<script src="assets/js/app.js?v=21"></script>
+<script src="assets/js/data.js?v=22"></script>
+<script src="assets/js/api.js?v=22"></script>
+<script src="assets/js/app.js?v=22"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders, icon } = NRN;
@@ -181,6 +191,7 @@
             note: r.payment_note || '',
             slipUploaded: Boolean(r.slip_uploaded),
             isMine: Boolean(r.is_mine),
+            hasReview: Boolean(r.has_review),
             createdAt: r.created_at,
             fromServer: true
         };
@@ -252,7 +263,14 @@
         if (refunded) {
             action = '<div class="refund-note"><strong>Order ' + esc(o.status) + '</strong>This order has been ' + esc(s) + ' by NomReNom staff.</div>';
         } else if (isPaid) {
-            action = '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Show this code at the counter to pick up your snacks.</div>';
+            action = '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Show this code at the counter to pick up your snacks.</div>' +
+                (o.isMine ? (o.hasReview
+                    ? '<div class="rate-card done"><strong>Thanks for your review!</strong>It helps other students know what to expect.</div>'
+                    : '<form class="rate-card" id="rateForm" novalidate><strong>Rate your pickup</strong><span class="subtle">How did the items compare to the photos? Your review appears as a verified pickup.</span>' +
+                        '<div class="rate-stars" role="radiogroup" aria-label="Rating">' + [5, 4, 3, 2, 1].map((n) => '<input type="radio" name="rate" id="rate' + n + '" value="' + n + '"><label for="rate' + n + '" title="' + n + ' star' + (n > 1 ? 's' : '') + '">' + NRN.icon('star') + '</label>').join('') + '</div>' +
+                        '<textarea class="textarea" name="comment" maxlength="600" placeholder="e.g. Box dented as shown, snacks inside were fine. Pickup took 2 minutes."></textarea>' +
+                        '<div class="alert" id="rateAlert" hidden></div>' +
+                        '<div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">Post review</button></div></form>') : '');
         } else if (isChecking) {
             action = '<div class="checking-note"><strong>We\'re verifying your payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>';
         } else if (isCod) {
@@ -310,6 +328,22 @@
         const refBtn = $('#btnRefresh');
         if (refBtn) refBtn.addEventListener('click', () => lookupByCode(o.code, false));
         if (canPay) wireUpload(o);
+        const rf = $('#rateForm');
+        if (rf) rf.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rating = Number((rf.querySelector('input[name=rate]:checked') || {}).value || 0);
+            const comment = rf.comment.value.trim();
+            const al = $('#rateAlert');
+            if (!rating) { NRN.showAlert(al, 'error', 'Please choose a star rating.'); return; }
+            if (comment.length < 10) { NRN.showAlert(al, 'error', 'Please write at least a sentence (10 characters or more).'); rf.comment.focus(); return; }
+            const btn = rf.querySelector('button[type=submit]');
+            NRN.busy(btn, true, 'Posting');
+            const r = await NRNApi.db.rpc('submit_order_review', { p_code: o.code, p_rating: rating, p_comment: comment });
+            NRN.busy(btn, false);
+            if (!r.ok) { NRN.showAlert(al, 'error', r.error || 'Could not post your review. Please try again.'); return; }
+            NRN.toast('Review posted', 'Thank you!');
+            lookupByCode(o.code, false);
+        });
     }
 
     // ---- slip upload ----

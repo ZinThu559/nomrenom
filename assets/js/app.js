@@ -327,7 +327,55 @@
         el.hidden = false;
     }
 
-    window.NRN = { DATA, esc, vnd, pctOff, qs, $, $$, icon, daysUntil, cart, orders, snack, store, toast, productCard, conditionTag, shortStore, busy, showAlert };
+    /* ---------------- reviews ---------------- */
+    // Real reviews come from verified pickups (public_reviews()). Until there are
+    // REVIEW_SAMPLE_UNTIL of them, clearly labelled sample reviews fill the page.
+    const REVIEW_SAMPLE_UNTIL = 10;
+    function relTime(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        const days = Math.floor((Date.now() - d) / 86400000);
+        if (days < 1) return 'Today';
+        if (days === 1) return 'Yesterday';
+        if (days < 30) return days + ' days ago';
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    async function loadReviews() {
+        let real = [];
+        const r = await NRNApi.db.rpc('public_reviews');
+        if (r.ok && Array.isArray(r.data)) {
+            real = r.data.filter((x) => x && x.comment).map((x) => ({
+                name: x.customer_name || 'Student',
+                rating: Math.max(1, Math.min(5, Math.round(Number(x.rating) || 0))),
+                comment: x.comment, snack: x.snack_name || '', store: x.store_name || '',
+                when: relTime(x.created_at), verified: !!x.verified, sample: false
+            }));
+        }
+        const showSamples = real.length < REVIEW_SAMPLE_UNTIL;
+        const samples = showSamples ? (DATA.sampleReviews || []).map((s) => ({
+            name: s.customer_name + (s.school ? ' · ' + s.school : ''), rating: s.rating, comment: s.comment,
+            snack: s.snack_name, store: s.store_name, when: s.when, verified: false, sample: true
+        })) : [];
+        const avg = real.length ? real.reduce((n, x) => n + x.rating, 0) / real.length : 0;
+        return { real, samples, showSamples, avg, count: real.length, ok: r.ok };
+    }
+    function reviewStars(n) {
+        return '<span class="stars" aria-label="' + n + ' out of 5 stars">' +
+            [1, 2, 3, 4, 5].map((i) => '<span class="' + (i <= n ? '' : 'off') + '">' + icon('star') + '</span>').join('') + '</span>';
+    }
+    function reviewCard(r) {
+        const tag = r.sample ? '<span class="rv-tag rv-sample">Sample</span>'
+            : r.verified ? '<span class="rv-tag rv-verified">' + icon('check') + 'Verified pickup</span>' : '';
+        return '<article class="rv-card' + (r.sample ? ' is-sample' : '') + '">' +
+            '<div class="rv-top">' + reviewStars(r.rating) + tag + '</div>' +
+            '<blockquote>' + esc(r.comment) + '</blockquote>' +
+            '<footer><span class="rv-ini" aria-hidden="true">' + esc((String(r.name).trim()[0] || '?').toUpperCase()) + '</span>' +
+            '<div class="rv-who"><strong>' + esc(r.name) + '</strong><span>' +
+                esc([r.snack, r.when].filter(Boolean).join(' • ')) + '</span></div></footer>' +
+        '</article>';
+    }
+
+    window.NRN = { DATA, esc, vnd, pctOff, qs, $, $$, icon, daysUntil, cart, orders, snack, store, toast, productCard, conditionTag, shortStore, busy, showAlert, loadReviews, reviewCard, reviewStars, relTime, REVIEW_SAMPLE_UNTIL };
 
     // Interactive mascot (upgrades every <img src="assets/img/nommy.svg">).
     if (!redirecting) {

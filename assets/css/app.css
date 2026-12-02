@@ -563,3 +563,24 @@ details > summary::-webkit-details-marker { display: none; }
 .nommy-crumb:nth-child(odd) { background: #8A5226; }
 @keyframes nommy-crumb { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
 @media (prefers-reduced-motion: reduce) { .nommy-live .n-body, .nommy-live .n-eye { transition: none; } }
+
+/* ---------- review cards (shared) ---------- */
+.rv-wall { columns: 3 300px; column-gap: 16px; }
+.rv-card { break-inside: avoid; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.rv-card.is-sample { background: #FCFCFC; border-style: dashed; }
+.rv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rv-card .stars svg { width: 13px; height: 13px; }
+.stars .off { color: #E2E2E2; }
+.rv-card blockquote { margin: 10px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+.rv-card.is-sample blockquote { color: var(--ink-2); }
+.rv-card footer { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rv-ini { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); flex-shrink: 0; }
+.rv-who { min-width: 0; flex: 1; }
+.rv-who strong { display: block; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-who span { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .02em; white-space: nowrap; }
+.rv-tag svg { width: 11px; height: 11px; }
+.rv-verified { background: var(--brand-soft); color: var(--brand-ink); border: 1px solid #BDE9D3; }
+.rv-sample { background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line-2); text-transform: uppercase; }
+.rv-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+.rv-note b { color: var(--ink); font-weight: 500; }

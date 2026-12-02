@@ -9,7 +9,7 @@
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=17">
+    <link rel="stylesheet" href="assets/css/app.css?v=22">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -69,6 +69,7 @@
         .steps-list li::marker { color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
 
         .reviews-sec { padding-top: 32px; }
+        .rv-row { columns: 3 260px; }
         .review { padding: 20px; display: flex; flex-direction: column; }
         .review blockquote { margin: 10px 0 14px; color: var(--ink-2); font-size: 14px; line-height: 1.6; flex: 1; }
         .review footer { font-size: 12px; color: var(--ink-3); padding-top: 12px; border-top: 1px solid var(--line); }
@@ -104,9 +105,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=21"></script>
-<script src="assets/js/api.js?v=21"></script>
-<script src="assets/js/app.js?v=21"></script>
+<script src="assets/js/data.js?v=22"></script>
+<script src="assets/js/api.js?v=22"></script>
+<script src="assets/js/app.js?v=22"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, pctOff, icon, $, qs, snack, store, cart, conditionTag } = NRN;
@@ -197,11 +198,8 @@
         '</section>' +
         '<section class="section reviews-sec">' +
             '<div class="section-head"><h2>Student Pickup Reviews &amp; Ratings</h2></div>' +
-            '<div class="grid grid-3">' + DATA.reviews.map((r) =>
-                '<article class="card review">' + stars(r.rating) +
-                '<blockquote>"' + esc(r.comment) + '"</blockquote>' +
-                '<footer><b>' + esc(r.customer_name) + '</b>Verified Counter Inspection (' + esc(r.date) + ')</footer></article>'
-            ).join('') + '</div>' +
+            '<p class="rv-note" id="prodRvNote" hidden><span><b>Sample reviews</b> from pilot testing. Real reviews from verified pickups will replace these.</span></p>' +
+            '<div class="rv-wall rv-row" id="prodReviews"></div>' +
         '</section>' +
         '<div class="mobile-buy"><div><div class="price">' + vnd(s.price) + '</div><div class="price-was">' + vnd(s.original_value) + '</div></div>' +
             '<button class="btn btn-primary" type="button" data-action="add">Add to Cart</button></div>';
@@ -226,6 +224,15 @@
         const note = $('#bagNote'); note.hidden = false; note.textContent = now + ' in cart';
     });
 
+    // Reviews: real ones for this snack first, then other real ones; samples only while there are few.
+    NRN.loadReviews().then((d) => {
+        const mine = (r) => r.snack === s.name;
+        const real = d.real.filter(mine).concat(d.real.filter((r) => !mine(r)));
+        const samples = d.samples.filter(mine).concat(d.samples.filter((r) => !mine(r)));
+        const list = real.concat(samples).slice(0, 3);
+        $('#prodReviews').innerHTML = list.map(NRN.reviewCard).join('');
+        $('#prodRvNote').hidden = !list.some((r) => r.sample);
+    });
 })();
 </script>
 </body>

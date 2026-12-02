@@ -9,7 +9,7 @@
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=17">
+    <link rel="stylesheet" href="assets/css/app.css?v=22">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -82,6 +82,7 @@
         .store-foot a:hover { color: var(--brand); }
 
         /* reviews */
+        .rv-row { columns: 3 260px; }
         .review { display: flex; flex-direction: column; gap: 12px; }
         .review p { font-size: 14px; color: var(--ink-2); line-height: 1.65; flex: 1; }
         .review-foot { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -207,11 +208,11 @@
             <div class="section-head">
                 <div>
                     <h2>Verified Counter Inspection Reviews</h2>
-                    <p>Real ratings from university students who inspected and picked up snacks in person.</p>
+                    <p id="reviewsSub">Real ratings from university students who inspected and picked up snacks in person.</p>
                 </div>
                 <a class="link hide-mobile" href="reviews.html">Customer Reviews</a>
             </div>
-            <div class="grid grid-3" id="reviews"></div>
+            <div class="rv-wall rv-row" id="reviews"></div>
         </div>
     </section>
 
@@ -248,9 +249,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=21"></script>
-<script src="assets/js/api.js?v=21"></script>
-<script src="assets/js/app.js?v=21"></script>
+<script src="assets/js/data.js?v=22"></script>
+<script src="assets/js/api.js?v=22"></script>
+<script src="assets/js/app.js?v=22"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, icon, productCard, pctOff, $ } = NRN;
@@ -280,13 +281,12 @@
             '</div></article>'
     ).join('');
 
-    const stars = (n) => '<span class="stars" aria-label="' + n + ' out of 5">' + Array.from({ length: 5 }, (_, i) => i < n ? icon('star') : '').join('') + '</span>';
-    $('#reviews').innerHTML = DATA.reviews.map((r) =>
-        '<article class="card card-pad review">' + stars(r.rating) +
-            '<p>"' + esc(r.comment) + '"</p>' +
-            '<div class="review-foot"><div><strong>' + esc(r.customer_name) + '</strong><span>' + esc(r.snack_name) + '</span></div><span>' + esc(r.date) + '</span></div>' +
-        '</article>'
-    ).join('');
+    // Real reviews from verified pickups first; clearly labelled samples fill in while there are few.
+    NRN.loadReviews().then((d) => {
+        const list = d.real.slice(0, 3).concat(d.samples).slice(0, 3);
+        $('#reviews').innerHTML = list.map(NRN.reviewCard).join('');
+        if (!d.real.length) $('#reviewsSub').textContent = 'Sample reviews from pilot testing. Real reviews from verified pickups will appear here.';
+    });
 
     const form = $('#waitlistForm');
     const alertEl = $('#wlAlert');

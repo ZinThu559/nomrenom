@@ -64,7 +64,7 @@ while ($true) {
         foreach ($o in $orders) {
             $code = $o.reservation_code
             if ($code) {
-                $dbPayStatus[$code] = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
+                $dbPayStatus[$code] = if ($o.payment_status -in @("Paid", "Checking", "Unpaid")) { $o.payment_status } else { "Unpaid" }
                 $dbOrderStatus[$code] = if ($o.reservation_status) { $o.reservation_status } else { "Reserved" }
             }
             if ($code -and (-not $seenOrders.ContainsKey($code))) {
@@ -78,8 +78,8 @@ while ($true) {
                 $items = if ($o.items_summary) { $o.items_summary.Replace(',', ';') } else { "Snacks" }
                 $total = $o.total_amount
                 $payMethod = if ($o.payment_method) { $o.payment_method } else { "VietQR" }
-                $payStatus = if ($o.payment_status -eq "Paid") { "Paid" } else { "Unpaid" }
-                $status = if ($payStatus -eq "Paid") { "Received" } else { "Reserved" }
+                $payStatus = if ($o.payment_status -in @("Paid", "Checking", "Unpaid")) { $o.payment_status } else { "Unpaid" }
+                $status = if ($payStatus -eq "Paid") { "Received" } elseif ($payStatus -eq "Checking") { "Checking" } else { "Reserved" }
                 $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date,$payStatus"
@@ -91,7 +91,7 @@ while ($true) {
             }
         }
 
-        # 1b. Two-Way Sync: Google Sheets Payment Status (Col L) -> Supabase & Col J Status (Received / Reserved)
+        # 1b. Two-Way Sync: Google Sheets Payment Status (Col L: Unpaid / Checking / Paid) -> Supabase & Col J Status
         $sheetOrderRows = (gsheets readonly read $sheetId "Orders!A2:L200" 2>$null) -split "`n"
         $rowNum = 2
         foreach ($rowLine in $sheetOrderRows) {
@@ -101,8 +101,8 @@ while ($true) {
                 $sCode = $cols[0].Trim()
                 $sStatus = $cols[9].Trim()
                 $sPayStatus = $cols[11].Trim()
-                if ($sCode -and ($sPayStatus -eq "Paid" -or $sPayStatus -eq "Unpaid")) {
-                    $expectedStatus = if ($sPayStatus -eq "Paid") { "Received" } else { "Reserved" }
+                if ($sCode -and ($sPayStatus -in @("Paid", "Checking", "Unpaid"))) {
+                    $expectedStatus = if ($sPayStatus -eq "Paid") { "Received" } elseif ($sPayStatus -eq "Checking") { "Checking" } else { "Reserved" }
 
                     if ($dbPayStatus.ContainsKey($sCode) -and ($dbPayStatus[$sCode] -ne $sPayStatus -or $dbOrderStatus[$sCode] -ne $expectedStatus)) {
                         $patchHeaders = @{

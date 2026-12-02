@@ -48,6 +48,9 @@
         .refund-note strong { display: block; margin-bottom: 4px; }
         .received-note { padding: 14px 16px; border-radius: var(--r); background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 14px; margin-bottom: 20px; }
         .received-note strong { display: block; margin-bottom: 4px; }
+        .checking-note { padding: 14px 16px; border-radius: var(--r); background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; margin-bottom: 20px; }
+        .checking-note strong { display: block; margin-bottom: 4px; }
+        .checking-note .row { margin-top: 12px; }
         .pass-section + .pass-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
         .lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
         .lookup-card { margin-bottom: 20px; }
@@ -141,15 +144,17 @@
 
     function showPass(o, isNew) {
         const refunded = o.status === 'Refunded';
-        const isPaid = String(o.paymentStatus || '').toLowerCase() === 'paid';
+        const payState = String(o.paymentStatus || '').toLowerCase();
+        const isPaid = payState === 'paid';
+        const isChecking = payState === 'checking';
         const done = isPaid;
-        const badge = refunded ? '100% Refunded' : isPaid ? 'Received' : 'Unpaid • Pending Verification';
+        const badge = refunded ? '100% Refunded' : isPaid ? 'Received' : isChecking ? 'Checking Payment' : 'Unpaid • Pending Verification';
         const pay = o.paymentMethod || 'VietQR';
         $('#pass').innerHTML = '<article class="card pass" aria-label="Pickup Verification Pass">' +
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
                 '<div class="pass-code">' + esc(o.code) + '</div>' +
-                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Order received' : 'Show this code at counter • Staff verifies payment') + '</div>' +
+                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Order received' : isChecking && !refunded ? 'Staff is currently checking your payment' : 'Show this code at counter • Staff verifies payment') + '</div>' +
                 '<span class="pass-badge">' + esc(badge) + '</span>' +
             '</div>' +
                 '<img src="assets/img/' + (isPaid ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
@@ -157,11 +162,12 @@
                 '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' • Zero Shipping</p>' +
                 '<ol class="timeline">' +
                     '<li class="done"><strong>1. Reserved</strong>' + esc(pay) + '</li>' +
-                    '<li class="' + (done || refunded ? 'done' : '') + '"><strong>2. Payment Check</strong>Verified by Staff</li>' +
+                    '<li class="' + (isPaid || isChecking || refunded ? 'done' : '') + '"><strong>2. Payment Check</strong>' + (isChecking ? 'Checking Now...' : isPaid ? 'Verified by Staff' : 'Pending Staff Check') + '</li>' +
                     (refunded ? '<li class="bad"><strong>3. Refunded</strong></li>' : isPaid ? '<li class="done"><strong>3. Received</strong>Payment Confirmed</li>' : '<li><strong>3. Received</strong>After Payment</li>') +
                 '</ol>' +
                 (isPaid && !refunded ? '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Thank you for rescuing snacks with NomReNom!</div>' : '') +
-                (!done && !refunded ? '<div class="decision"><h2>Payment &amp; Counter Verification</h2>' +
+                (isChecking && !refunded ? '<div class="checking-note"><strong>Checking Payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>' : '') +
+                (!done && !isChecking && !refunded ? '<div class="decision"><h2>Payment &amp; Counter Verification</h2>' +
                     '<p>This order is currently <b>Unpaid</b>. Please complete your payment and show this pickup code to NomReNom staff. Only staff can confirm payment — once verified, this pass will automatically update to <b>Received</b>.</p>' +
                     '<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>' : '') +
                 (refunded ? '<div class="refund-note"><strong>Order Refunded</strong>This order has been refunded by NomReNom staff.</div>' : '') +
@@ -179,7 +185,7 @@
                     '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
                     '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
                     '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
-                    '<dt>Payment Status</dt><dd style="font-weight:600;color:' + (isPaid ? 'var(--brand)' : 'var(--danger)') + '">' + (isPaid ? 'Paid — Received' : 'Unpaid (Pending Verification)') + '</dd>' +
+                    '<dt>Payment Status</dt><dd style="font-weight:600;color:' + (isPaid ? 'var(--brand)' : isChecking ? '#B45309' : 'var(--danger)') + '">' + (isPaid ? 'Paid — Received' : isChecking ? 'Checking (Staff Verifying)' : 'Unpaid (Pending Verification)') + '</dd>' +
                 '</dl>' +
                 '<div class="summary-row total"><span>' + (isPaid ? 'Total Paid' : 'Total To Pay') + '</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +

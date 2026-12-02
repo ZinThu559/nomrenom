@@ -1,15 +1,15 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Snack Details &amp; Inspection – NomReNom</title>
-    <meta name="description" content="Near-expiry and imperfect-pack snack deal from a NomReNom partner store in Bình Thạnh.">
+    <title>Snack Details &amp; Inspection â€“ NomReNom</title>
+    <meta name="description" content="Near-expiry and imperfect-pack snack deal from a NomReNom partner store in BÃ¬nh Tháº¡nh.">
     <meta name="theme-color" content="#FCFCFC">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=14">
+    <link rel="stylesheet" href="assets/css/app.css?v=16">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -104,9 +104,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/data.js?v=16"></script>
 <script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=15"></script>
+<script src="assets/js/app.js?v=16"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, pctOff, icon, $, qs, snack, store, cart, conditionTag } = NRN;
@@ -120,7 +120,7 @@
         return;
     }
 
-    document.title = s.name + ' – NomReNom';
+    document.title = s.name + ' â€“ NomReNom';
     const st = store(s.bakery_id) || {};
     const off = pctOff(s.original_value, s.price);
     const dateLabel = new Date(s.expiry_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -148,7 +148,7 @@
                     '<span class="save">Save ' + off + '%</span></div>' +
                 '<div class="buy-form">' +
                     '<div class="field"><label for="slotSel">Select Counter Pickup Window:</label><select class="select" id="slotSel">' +
-                        slots.map((x) => '<option value="' + x.id + '">' + esc(x.date) + ' (' + esc(x.timeRange) + ') — ' + x.spots + ' pickup spots available</option>').join('') +
+                        slots.map((x) => '<option value="' + x.id + '">' + esc(x.date) + ' (' + esc(x.timeRange) + ') â€” ' + x.spots + ' pickup spots available</option>').join('') +
                     '</select></div>' +
                     '<div class="field"><span class="label">Quantity:</span>' +
                         '<div class="qty-line">' +
@@ -170,7 +170,7 @@
                     '<h2>Counter Pickup Location</h2>' +
                     '<p class="pickup-name">' + esc(st.name || s.store_name) + '</p>' +
                     '<div class="meta">' + icon('pin') + '<span>' + esc(st.address || s.store_address) + '</span></div>' +
-                    (st.opening_time ? '<div class="meta">' + icon('clock') + '<span>Hours: ' + esc(st.opening_time) + ' – ' + esc(st.closing_time) + '</span></div>' : '') +
+                    (st.opening_time ? '<div class="meta">' + icon('clock') + '<span>Hours: ' + esc(st.opening_time) + ' â€“ ' + esc(st.closing_time) + '</span></div>' : '') +
                     '<div class="meta">' + icon('phone') + '<span>' + esc(st.phone || s.store_phone) + '</span></div>' +
                 '</div>' +
             '</aside>' +

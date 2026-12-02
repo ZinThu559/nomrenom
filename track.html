@@ -1,16 +1,16 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Track Counter Pickup &amp; Inspection – NomReNom</title>
+    <title>Track Counter Pickup &amp; Inspection â€“ NomReNom</title>
     <meta name="description" content="Find your NomReNom pickup code and order status.">
     <meta name="theme-color" content="#FCFCFC">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=14">
+    <link rel="stylesheet" href="assets/css/app.css?v=16">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -87,9 +87,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=14"></script>
+<script src="assets/js/data.js?v=16"></script>
 <script src="assets/js/api.js?v=14"></script>
-<script src="assets/js/app.js?v=15"></script>
+<script src="assets/js/app.js?v=16"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders } = NRN;
@@ -149,12 +149,12 @@
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
                 '<div class="pass-code">' + esc(o.code) + '</div>' +
-                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Order received' : 'Show this 6-digit code to store cashier') + '</div>' +
+                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed â€¢ Order received' : 'Show this 6-digit code to store cashier') + '</div>' +
                 '<span class="pass-badge">' + esc(badge) + '</span>' +
             '</div>' +
                 '<img src="assets/img/' + (isNew || done ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
             '<div class="pass-body">' +
-                '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' • Zero Shipping</p>' +
+                '<p class="subtle" style="margin-bottom:16px">' + esc(pay) + ' â€¢ Zero Shipping</p>' +
                 '<ol class="timeline">' +
                     '<li class="done"><strong>1. Reserved</strong>' + esc(pay) + '</li>' +
                     '<li class="' + (done || refunded ? 'done' : '') + '"><strong>2. At Counter</strong>Inspect Package</li>' +
@@ -169,16 +169,16 @@
                 '<div class="pass-section"><h3>Store Counter Location</h3>' +
                     '<p style="font-weight:500">' + esc(o.storeName) + '</p>' +
                     (o.storeAddress ? '<p class="subtle">' + esc(o.storeAddress) + '</p>' : '') +
-                    '<p style="margin-top:8px;font-size:14px"><span class="subtle">Pickup Window:</span> <b style="font-weight:500">' + esc(o.slot || '—') + '</b></p>' +
+                    '<p style="margin-top:8px;font-size:14px"><span class="subtle">Pickup Window:</span> <b style="font-weight:500">' + esc(o.slot || 'â€”') + '</b></p>' +
                 '</div>' +
             '</div>' +
             '<div class="pass-tear"></div>' +
             '<div class="pass-body">' +
                 '<h3>Snacks in This Pass</h3>' +
-                (o.items || []).map((i) => '<div class="summary-row"><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' × ' + esc(i.qty) + '</small></span><span>' + vnd(i.subtotal || (Number(i.price) || 0) * (Number(i.qty) || 0)) + '</span></div>').join('') +
+                (o.items || []).map((i) => '<div class="summary-row"><span>' + esc(i.name) + '<br><small class="subtle">' + vnd(i.price) + ' Ã— ' + esc(i.qty) + '</small></span><span>' + vnd(i.subtotal || (Number(i.price) || 0) * (Number(i.qty) || 0)) + '</span></div>').join('') +
                 '<dl class="kv" style="margin-top:16px">' +
-                    '<dt>Customer Name</dt><dd>' + esc(o.customerName || '—') + '</dd>' +
-                    '<dt>Phone Number</dt><dd>' + esc(o.phone || '—') + '</dd>' +
+                    '<dt>Customer Name</dt><dd>' + esc(o.customerName || 'â€”') + '</dd>' +
+                    '<dt>Phone Number</dt><dd>' + esc(o.phone || 'â€”') + '</dd>' +
                     '<dt>Payment Method</dt><dd>' + esc(pay) + '</dd>' +
                     (isPaid ? '<dt>Status</dt><dd style="font-weight:600;color:var(--brand)">Received (Paid)</dd>' : '') +
                 '</dl>' +
@@ -205,7 +205,7 @@
         const list = orders.all();
         $('#recent').hidden = list.length === 0;
         $('#recentList').innerHTML = list.map((o) =>
-            '<div class="order-row"><div style="min-width:0"><strong>' + esc(o.code) + '</strong><span>' + esc(NRN.shortStore(o.storeName)) + ' · ' + esc(o.slot || '') + (o.createdAt ? ' · ' + esc(fmtDate(o.createdAt)) : '') + '</span></div>' +
+            '<div class="order-row"><div style="min-width:0"><strong>' + esc(o.code) + '</strong><span>' + esc(NRN.shortStore(o.storeName)) + ' Â· ' + esc(o.slot || '') + (o.createdAt ? ' Â· ' + esc(fmtDate(o.createdAt)) : '') + '</span></div>' +
             '<div class="row" style="gap:10px;flex-shrink:0"><b style="font-size:14px">' + vnd(o.total) + '</b><a class="btn btn-secondary btn-sm" href="track.html?code=' + encodeURIComponent(o.code) + '">View</a></div></div>'
         ).join('');
     }

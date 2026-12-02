@@ -130,10 +130,11 @@
     /* ---------------- product card ---------------- */
     // Original condition-badge wording.
     const GRADE_LABEL = {
-        dented_box: 'Dented Box',
-        crumbled_biscuits: 'Crumbled / Broken',
-        melted_reset: 'Melted & Re-set',
-        near_expiry: 'Near-Expiry (7–30d)'
+        dented_box: 'Dented Packaging',
+        crumbled_biscuits: 'Crumbled Product',
+        melted_reset: 'Melted Product',
+        near_expiry: 'Near-Expiry',
+        unsealed_packaging: 'Unsealed Packaging'
     };
 
     function productCard(s) {

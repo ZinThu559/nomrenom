@@ -281,6 +281,7 @@ p { margin: 0; }
 .tag-crumbled_biscuits { background: #FFF0E8; color: #B24A12; border-color: #F8D5C2; }
 .tag-melted_reset { background: #FBEEF6; color: #A3326E; border-color: #F2D1E4; }
 .tag-near_expiry { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
+.tag-unsealed_packaging { background: #F3EEFE; color: #6B21A8; border-color: #DDD6FE; }
 .tag-neutral { background: var(--surface-2); color: var(--ink-2); }
 .tag-ok { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
 

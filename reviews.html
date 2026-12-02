@@ -97,13 +97,6 @@
             <div class="rv-wall" id="reviewList" aria-live="polite"></div>
         </section>
 
-        <section id="sampleSection" hidden>
-            <div class="wall-head">
-                <h2 id="sampleTitle">From our pilot</h2>
-            </div>
-            <div class="rv-wall" id="sampleList"></div>
-        </section>
-
         <section class="write" id="write" aria-labelledby="writeTitle">
             <div>
                 <h2 id="writeTitle">Leave a Review</h2>
@@ -122,9 +115,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=23"></script>
-<script src="assets/js/api.js?v=23"></script>
-<script src="assets/js/app.js?v=23"></script>
+<script src="assets/js/data.js?v=24"></script>
+<script src="assets/js/api.js?v=24"></script>
+<script src="assets/js/app.js?v=24"></script>
 <script>
 (function () {
     const { $, vnd } = NRN;
@@ -143,11 +136,10 @@
             $('#statAvg').textContent = 'No ratings yet';
             $('#statAvgSub').textContent = d.ok ? 'Be one of the first to review a pickup' : 'Reviews could not be loaded right now';
         }
-        $('#realSection').hidden = !d.count;
-        $('#reviewList').innerHTML = d.real.map(NRN.reviewCard).join('');
-        $('#revCount').textContent = d.count ? d.count + ' shown' : '';
-        $('#sampleSection').hidden = !d.showSamples;
-        $('#sampleList').innerHTML = d.samples.map(NRN.reviewCard).join('');
+        const list = d.real.concat(d.samples);
+        $('#realSection').hidden = !list.length;
+        $('#reviewList').innerHTML = list.map(NRN.reviewCard).join('');
+        $('#revCount').textContent = d.count ? d.count + ' verified' : '';
     });
 })();
 </script>

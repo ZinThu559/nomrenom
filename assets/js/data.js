@@ -326,31 +326,31 @@ const NOMRENOM_DATA = {
         { id: 12, bakery_id: 3, date: "Tomorrow", timeRange: "17:00 - 21:00", spots: 35 }
     ],
 
-    // Sample reviews shown (clearly labelled "Sample") until 10 real reviews exist.
+    // Sample reviews (each tagged "Sample" on the page) shown until 10 real reviews exist.
     // Real reviews come from verified pickups via the public_reviews() database function.
     sampleReviews: [
-        { customer_name: "Minh Anh", school: "HUTECH", rating: 5, when: "Pilot week 1",
+        { customer_name: "Minh Anh", school: "HUTECH", rating: 5,
           snack_name: "Fresh Assorted Cakes – 20 Flavors", store_name: "Siêu thị Luxy – Điện Biên Phủ Hub",
           comment: "Every mini cake was still individually sealed and soft. Best-before was in January, so plenty of time. Showed my code and was out in two minutes." },
-        { customer_name: "Hoàng Nam", school: "UEF", rating: 4, when: "Pilot week 1",
+        { customer_name: "Hoàng Nam", school: "UEF", rating: 4,
           snack_name: "Samyang Pretz Sticks", store_name: "Hashiko Mart – Ung Văn Khiêm Hub",
           comment: "Box corner was crushed exactly like the photo, sticks inside were fine. Took off a star because the evening pickup line was a bit slow." },
-        { customer_name: "Thu Trang", school: "Văn Lang", rating: 5, when: "Pilot week 1",
+        { customer_name: "Thu Trang", school: "Văn Lang", rating: 5,
           snack_name: "American Chocolate Mix – 500g", store_name: "Siêu thị Genshai – Bình Thạnh Hub",
           comment: "Some bars had that white bloom from melting and re-setting, which the listing warned about. Tastes completely normal. 79k for a 500g mix is a steal." },
-        { customer_name: "Quốc Bảo", school: "UTH", rating: 5, when: "Pilot week 2",
+        { customer_name: "Quốc Bảo", school: "UTH", rating: 5,
           snack_name: "Thai Bear Brand Milk – 140ml", store_name: "Siêu thị Luxy – Điện Biên Phủ Hub",
           comment: "Bought a few cans for the dorm. Labels slightly scuffed, cans not dented. Paying by bank transfer and uploading the slip was quick." },
-        { customer_name: "Linh Chi", school: "Hồng Bàng", rating: 4, when: "Pilot week 2",
+        { customer_name: "Linh Chi", school: "Hồng Bàng", rating: 4,
           snack_name: "Président Cheese – 8 Slices", store_name: "Siêu thị Luxy – Điện Biên Phủ Hub",
           comment: "Checked the date at the counter before paying — about a week left, as listed. Would love a smaller pack option." },
-        { customer_name: "Đức Huy", school: "FTU2", rating: 5, when: "Pilot week 2",
+        { customer_name: "Đức Huy", school: "FTU2", rating: 5,
           snack_name: "Cookies – 400g", store_name: "Hashiko Mart – Ung Văn Khiêm Hub",
           comment: "A few cookies were broken, the rest perfect. For a study group it doesn't matter. Half the shelf price." },
-        { customer_name: "Mai Phương", school: "HUTECH", rating: 3, when: "Pilot week 3",
+        { customer_name: "Mai Phương", school: "HUTECH", rating: 3,
           snack_name: "Melting Chocolate Candy – 35g", store_name: "Siêu thị Genshai – Bình Thạnh Hub",
           comment: "Candy was fine but the store hadn't set my order aside yet, so I waited ten minutes. Staff were apologetic and sorted it." },
-        { customer_name: "Gia Hân", school: "UEF", rating: 5, when: "Pilot week 3",
+        { customer_name: "Gia Hân", school: "UEF", rating: 5,
           snack_name: "Japanese Pokémon Gummy Candy Combo", store_name: "Hashiko Mart – Ung Văn Khiêm Hub",
           comment: "Bought it as a gift. Outer box had a dent but the gummy packs were perfect. Cash on pickup was easy." }
     ]

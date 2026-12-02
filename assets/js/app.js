@@ -331,6 +331,15 @@
     // Real reviews come from verified pickups (public_reviews()). Until there are
     // REVIEW_SAMPLE_UNTIL of them, clearly labelled sample reviews fill the page.
     const REVIEW_SAMPLE_UNTIL = 10;
+    // Presentation demo: the Vercel preview for the `demo` branch (…-git-demo-….vercel.app)
+    // shows sample reviews without the Sample tag and is kept out of search engines.
+    // The live store always tags sample reviews.
+    const DEMO = /-git-demo-/.test(location.hostname);
+    if (DEMO) {
+        const m = document.createElement('meta');
+        m.name = 'robots'; m.content = 'noindex, nofollow';
+        document.head.appendChild(m);
+    }
     function relTime(iso) {
         const d = new Date(iso);
         if (isNaN(d)) return '';
@@ -364,9 +373,9 @@
             [1, 2, 3, 4, 5].map((i) => '<span class="' + (i <= n ? '' : 'off') + '">' + icon('star') + '</span>').join('') + '</span>';
     }
     function reviewCard(r) {
-        const tag = r.sample ? '<span class="rv-tag rv-sample">Sample</span>'
+        const tag = r.sample ? (DEMO ? '' : '<span class="rv-tag rv-sample">Sample</span>')
             : r.verified ? '<span class="rv-tag rv-verified">' + icon('check') + 'Verified pickup</span>' : '';
-        return '<article class="rv-card' + (r.sample ? ' is-sample' : '') + '">' +
+        return '<article class="rv-card' + (r.sample && !DEMO ? ' is-sample' : '') + '">' +
             '<div class="rv-top">' + reviewStars(r.rating) + tag + '</div>' +
             '<blockquote>' + esc(r.comment) + '</blockquote>' +
             '<footer><span class="rv-ini" aria-hidden="true">' + esc((String(r.name).trim()[0] || '?').toUpperCase()) + '</span>' +

@@ -10,7 +10,7 @@
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="assets/css/app.css?v=23">
+    <link rel="stylesheet" href="assets/css/app.css?v=28">
     <style>
         /* opacity-only entrance: a transform on <main> would trap position:fixed bars/sheets */
         main { animation-name: page-fade; }
@@ -121,6 +121,66 @@
         .st-unpaid { background: var(--amber-soft); color: #9A5B00; border-color: #F5DDB0; }
         .st-checking { background: #EDF4FE; color: #1E5BB8; border-color: #CFE0FA; }
         .st-paid { background: var(--brand-soft); color: var(--brand-ink); border-color: #BDE9D3; }
+        .qr-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; }
+        .qr-col .qr { width: 168px; height: auto; }
+        .qr-col .qr-save { width: 100%; }
+        .qr-hint { font-size: 11.5px; color: var(--ink-3); text-align: center; line-height: 1.4; }
+        .bank-apps { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-bottom: 16px; background: #FAFAFA; }
+        .bank-apps h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+        .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+        .app-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 8px 6px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 13.5px; font-weight: 500; color: var(--ink); text-align: center; transition: border-color .15s, background-color .15s; }
+        .app-btn:hover { border-color: var(--accent-border); background: var(--brand-soft); }
+        .app-btn small { font-family: var(--mono); font-size: 10px; color: var(--brand); letter-spacing: .02em; }
+        .apps-note { font-size: 12px; color: var(--ink-3); margin-top: 10px; line-height: 1.5; }
+        .apps-wrap { margin: 4px 0 12px; }
+        .apps-wrap summary { cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--brand); padding: 6px 0; }
+        .apps-wrap .bank-apps { margin-top: 8px; }
+        @media (max-width: 600px) { .qr-col { width: 100%; } .qr-col .qr { width: 200px; } }
+        .pass-foot { border-top: 1px solid var(--line); padding: 14px 26px; font-size: 13px; color: var(--ink-3); text-align: right; }
+        .cancel-link { border: 0; background: none; padding: 4px 0; font-size: 13px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .cancel-link:hover { color: var(--danger); }
+        .cancel-dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(460px, calc(100% - 32px)); box-shadow: var(--shadow-lg); }
+        .cancel-dialog::backdrop { background: rgba(0, 0, 0, .4); }
+        .cancel-dialog form { padding: 20px; display: grid; gap: 14px; }
+        .cancel-dialog h2 { font-size: 17px; font-weight: 600; }
+        .cancel-dialog .muted { font-size: 13.5px; }
+        .cx-list { list-style: none; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #FAFAFA; display: grid; gap: 6px; font-size: 13.5px; }
+        .cx-list li { display: flex; justify-content: space-between; gap: 12px; }
+        .cx-list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cx-list li.sum { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 600; }
+        .cx-reasons { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+        .cx-reasons legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .cx-reason { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .cx-reason:has(input:checked) { border-color: var(--ink-3); background: var(--surface-2); }
+        .cx-reason input { accent-color: var(--ink); }
+        .cx-warn { font-size: 12.5px; color: var(--danger); }
+        .cx-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .btn-danger { background: var(--danger); border-color: #A12025; color: #fff; }
+        .btn-danger:hover { background: #A12025; }
+        .btn-danger[disabled] { opacity: .45; }
+        @media (max-width: 480px) { .cx-actions .btn { flex: 1; } .pass-foot { padding: 14px 20px; text-align: center; } }
+        .st-ready { background: #FFF5E0; color: #9A5B00; border-color: #F5DDB0; }
+        .pickup-card { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin-bottom: 20px; background: var(--surface); }
+        .pk-banner { padding: 14px 16px; border-bottom: 1px solid var(--line); background: #FAFAFA; }
+        .pk-banner strong { display: block; font-size: 15px; font-weight: 600; }
+        .pk-banner span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+        .tone-prep .pk-banner { background: #EDF4FE; border-color: #CFE0FA; }
+        .tone-ready .pk-banner { background: #FFF5E0; border-color: #F5DDB0; }
+        .tone-ready .pk-banner strong { color: #7A4A00; }
+        .tone-done .pk-banner { background: var(--brand-soft); border-color: #BDE9D3; }
+        .pk-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 16px; align-items: start; }
+        .pk-pin .k, .pk-group .k { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+        .pk-pin .pin { display: flex; gap: 6px; margin: 8px 0; }
+        .pk-pin .pin b { width: 44px; height: 54px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 8px; font-family: var(--mono); font-size: 28px; font-weight: 500; background: #fff; }
+        .pk-pin small { display: block; max-width: 220px; font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+        .pk-where { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+        .pk-where dt { color: var(--ink-3); }
+        .pk-where dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+        .pk-group { border-top: 1px solid var(--line); padding: 12px 16px; display: grid; gap: 8px; }
+        .pk-group a { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+        .pk-group a code { color: var(--brand); }
+        .pk-group a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (max-width: 600px) { .pk-body { grid-template-columns: 1fr; } .pk-where { grid-template-columns: 96px 1fr; } }
         .st-bad { background: var(--danger-soft); color: var(--danger); border-color: #F6C9CB; }
         .order-row .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
         @media (max-width: 600px) {
@@ -162,9 +222,9 @@
 </main>
 <div id="app-footer"></div>
 
-<script src="assets/js/data.js?v=26"></script>
-<script src="assets/js/api.js?v=26"></script>
-<script src="assets/js/app.js?v=26"></script>
+<script src="assets/js/data.js?v=28"></script>
+<script src="assets/js/api.js?v=28"></script>
+<script src="assets/js/app.js?v=28"></script>
 <script>
 (function () {
     const { DATA, esc, vnd, $, qs, orders, icon } = NRN;
@@ -190,6 +250,7 @@
             customerName: r.customer_first_name || '',
             storeName: r.store_name || st.name,
             storeAddress: st.address || '',
+            storePhone: st.phone || '',
             slot: r.pickup_slot,
             items: Array.isArray(items) ? items : [],
             total: Number(r.total_amount) || 0,
@@ -200,6 +261,7 @@
             slipUploaded: Boolean(r.slip_uploaded),
             isMine: Boolean(r.is_mine),
             hasReview: Boolean(r.has_review),
+            pin: r.pickup_pin ? String(r.pickup_pin) : '',
             checkoutRef: r.checkout_ref || '',
             paymentTotal: r.payment_total != null ? Number(r.payment_total) : null,
             paymentOrders: Array.isArray(r.payment_orders) ? r.payment_orders : [],
@@ -211,6 +273,8 @@
     function pill(payment, status) {
         const p = String(payment || '').toLowerCase(), s = String(status || '').toLowerCase();
         if (s === 'refunded' || s === 'cancelled') return '<span class="st-pill st-bad">' + esc(status) + '</span>';
+        if (s === 'picked up') return '<span class="st-pill st-paid">Picked up</span>';
+        if (s === 'ready for pickup') return '<span class="st-pill st-ready">Ready for pickup</span>';
         if (p === 'paid') return '<span class="st-pill st-paid">Received</span>';
         if (p === 'checking') return '<span class="st-pill st-checking">Checking Payment</span>';
         return '<span class="st-pill st-unpaid">Unpaid</span>';
@@ -227,6 +291,124 @@
             '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" aria-label="Copy ' + esc(label) + '">Copy</button></div>';
     }
 
+    // Customer self-cancel with mistake protection: explicit list, required reason, safe default.
+    const CANCEL_REASONS = ['Ordered the wrong item or quantity', 'Chose the wrong store or pickup time', 'Found it cheaper elsewhere', 'Changed my mind', 'Other'];
+    function openCancel(o) {
+        const old = document.getElementById('cancelDialog'); if (old) old.remove();
+        const isCod = /cash/i.test(o.paymentMethod || '');
+        const group = isCod ? [] : (o.paymentOrders || []).filter((g) => String(g.payment_status || '').toLowerCase() === 'unpaid' && !/cancel/i.test(g.status || ''));
+        const list = group.length > 1 ? group.map((g) => ({ code: g.code, store: g.store, total: Number(g.total) || 0 }))
+            : [{ code: o.code, store: o.storeName, total: o.total }];
+        const total = list.reduce((n, x) => n + x.total, 0);
+        const d = document.createElement('dialog');
+        d.id = 'cancelDialog'; d.className = 'cancel-dialog';
+        d.innerHTML = '<form method="dialog" id="cancelForm">' +
+            '<h2>Cancel this order?</h2>' +
+            '<p class="muted">' + (list.length > 1 ? 'These ' + list.length + ' store pickups share one payment, so they are cancelled together:' : 'This will cancel:') + '</p>' +
+            '<ul class="cx-list">' + list.map((x) => '<li><span><code>' + esc(x.code) + '</code> · ' + esc(NRN.shortStore(x.store || '')) + '</span><b>' + vnd(x.total) + '</b></li>').join('') +
+                (list.length > 1 ? '<li class="sum"><span>Total</span><b>' + vnd(total) + '</b></li>' : '') + '</ul>' +
+            '<fieldset class="cx-reasons"><legend>Why are you cancelling?</legend>' + CANCEL_REASONS.map((r, i) =>
+                '<label class="cx-reason"><input type="radio" name="cxReason" value="' + esc(r) + '"' + (i === CANCEL_REASONS.length - 1 ? ' data-other="1"' : '') + '><span>' + esc(r) + '</span></label>').join('') +
+                '<input class="input" id="cxOther" maxlength="200" placeholder="Tell us briefly" hidden aria-label="Other reason"></fieldset>' +
+            '<p class="cx-warn">Items go back on sale immediately. This can\'t be undone.</p>' +
+            '<div class="alert" id="cxAlert" hidden role="alert"></div>' +
+            '<div class="cx-actions"><button class="btn btn-primary" type="button" id="cxKeep" autofocus>Keep order</button>' +
+                '<button class="btn btn-danger" type="submit" id="cxSubmit" disabled>Cancel order</button></div>' +
+        '</form>';
+        document.body.appendChild(d);
+        const form = d.querySelector('#cancelForm'), other = d.querySelector('#cxOther'), submit = d.querySelector('#cxSubmit');
+        const reason = () => {
+            const r = form.querySelector('input[name=cxReason]:checked');
+            if (!r) return '';
+            return r.dataset.other ? other.value.trim() : r.value;
+        };
+        const sync = () => {
+            const r = form.querySelector('input[name=cxReason]:checked');
+            other.hidden = !(r && r.dataset.other);
+            submit.disabled = !reason();
+        };
+        form.addEventListener('change', sync);
+        other.addEventListener('input', sync);
+        d.querySelector('#cxKeep').addEventListener('click', () => d.close());
+        d.addEventListener('close', () => d.remove());
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const why = reason();
+            if (!why) return;
+            NRN.busy(submit, true, 'Cancelling');
+            const r = await NRNApi.db.rpc('customer_cancel_order', { p_code: o.code, p_reason: why });
+            NRN.busy(submit, false);
+            if (!r.ok) { NRN.showAlert(d.querySelector('#cxAlert'), 'error', r.error || 'Could not cancel. Please try again.'); submit.disabled = !reason(); return; }
+            d.close();
+            NRN.toast('Order cancelled', (Number(r.data) > 1 ? r.data + ' store orders' : o.code) + ' — items are back on sale.');
+            lookupByCode(o.code, false);
+        });
+        d.showModal();
+        d.querySelector('#cxKeep').focus();
+    }
+
+    // Phones can't scan a QR on their own screen: offer bank-app deep links and "save QR".
+    const isPhone = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 760;
+    function vietQrUrl(amount, ref) {
+        return 'https://img.vietqr.io/image/' + encodeURIComponent(BANK.bin) + '-' + encodeURIComponent(BANK.account) + '-compact2.svg' +
+            '?amount=' + Math.round(amount) + '&addInfo=' + encodeURIComponent(ref) + '&accountName=' + encodeURIComponent(BANK.holder);
+    }
+    function bankAppLink(app, amount, ref) {
+        return 'https://dl.vietqr.io/pay?app=' + encodeURIComponent(app.id) +
+            '&ba=' + encodeURIComponent(BANK.account + '@' + BANK.code) + '&am=' + Math.round(amount) +
+            '&tn=' + encodeURIComponent(ref) + '&bn=' + encodeURIComponent(BANK.holder) + '&url=' + encodeURIComponent(location.href);
+    }
+    function bankAppsPanel(amount, ref) {
+        const apps = NRN.DATA.bankApps || [];
+        if (!apps.length) return '';
+        return '<div class="bank-apps"><h3>Pay with your banking app</h3>' +
+            '<div class="apps-grid">' + apps.map((a) =>
+                '<a class="app-btn" href="' + esc(bankAppLink(a, amount, ref)) + '" rel="noopener" title="' + esc(a.name) + '"><span>' + esc(a.short) + '</span>' + (a.autofill ? '<small>Auto-fill</small>' : '') + '</a>').join('') +
+            '</div><p class="apps-note">Banks marked Auto-fill fill in the amount and content for you. Others open your app — paste the details with the Copy buttons above.</p></div>';
+    }
+    function wirePayExtras() {
+        const img = $('#payQr');
+        if (img) {
+            const fallback = () => { if (img.dataset.fallback && !img.dataset.failed) { img.dataset.failed = '1'; img.src = img.dataset.fallback; } };
+            img.addEventListener('error', fallback);
+            setTimeout(() => { if (!img.naturalWidth) fallback(); }, 8000);
+        }
+        const btn = $('#qrSave');
+        if (btn) btn.addEventListener('click', () => saveQr(btn));
+    }
+    async function saveQr(btn) {
+        const src = btn.dataset.src, name = 'nomrenom-' + (btn.dataset.ref || 'payment') + '.png';
+        NRN.busy(btn, true, 'Preparing');
+        try {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            // Separate CORS request (cache-busted) so the canvas isn't tainted by a non-CORS cached copy.
+            await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = src + '&_=' + Date.now(); });
+            const w = im.naturalWidth || 540, h = im.naturalHeight || 640;
+            const c = document.createElement('canvas');
+            c.width = w * 2; c.height = h * 2;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(im, 0, 0, c.width, c.height);
+            const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
+            const file = new File([blob], name, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ files: [file], title: 'NomReNom payment QR' }); NRN.toast('QR ready', 'Choose "Save Image" to keep it in Photos.'); }
+                catch (e) { if (e && e.name !== 'AbortError') throw e; }
+            } else {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = name;
+                document.body.appendChild(a); a.click();
+                setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+                NRN.toast('QR saved', name);
+            }
+        } catch (e) {
+            window.open(src, '_blank', 'noopener');
+        } finally {
+            NRN.busy(btn, false);
+        }
+    }
+
     function paymentCard(o) {
         // One payment covers every store order from the same checkout.
         const ref = o.checkoutRef || o.code;
@@ -234,14 +416,22 @@
         const group = (o.paymentOrders || []).filter((g) => !/cancel/i.test(g.status || ''));
         const split = group.length > 1
             ? '<div class="pay-split"><p>This payment covers ' + group.length + ' store pickups:</p><ul>' + group.map((g) =>
-                '<li><span><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a> · ' + esc(NRN.shortStore(g.store || '')) + '</span><b>' + vnd(g.total) + '</b></li>').join('') +
+                '<li><span><a class="link" href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code></a> · ' + esc(NRN.shortStore(g.store || '')) + ' ' + pill(g.payment_status, g.status) + '</span><b>' + vnd(g.total) + '</b></li>').join('') +
               '<li class="sum"><span>Total</span><b>' + vnd(amount) + '</b></li></ul></div>'
             : '';
+        const qrUrl = vietQrUrl(amount, ref);
+        const phone = isPhone();
+        const apps = bankAppsPanel(amount, ref);
         return '<section class="pay-card" aria-labelledby="payTitle">' +
             '<header><h2 id="payTitle">Pay by bank transfer</h2><p>Transfer the exact amount with your payment reference as the content, then upload your slip below.</p></header>' +
             split +
+            (phone ? apps : '') +
             '<div class="pay-grid">' +
-                '<img class="qr" src="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' VietQR Code - ' + esc(BANK.holder) + '" width="168">' +
+                '<div class="qr-col">' +
+                    '<img class="qr" id="payQr" src="' + esc(qrUrl) + '" data-fallback="' + esc(BANK.qr) + '" alt="' + esc(BANK.name) + ' VietQR code for ' + esc(vnd(amount)) + ' – ' + esc(ref) + '" width="168">' +
+                    '<button class="btn btn-secondary btn-sm qr-save" type="button" id="qrSave" data-src="' + esc(qrUrl) + '" data-ref="' + esc(ref) + '">Save QR to photos</button>' +
+                    '<small class="qr-hint">Then open your bank app → Scan QR → choose the image from your photos.</small>' +
+                '</div>' +
                 '<dl class="pay-fields">' +
                     copyField('Amount', String(Math.round(amount)), vnd(amount), 'amount') +
                     copyField('Content', ref, '<code>' + esc(ref) + '</code>') +
@@ -250,6 +440,7 @@
                     '<div class="pay-field"><dt>Name</dt><dd>' + esc(BANK.holder) + '</dd><span></span></div>' +
                 '</dl>' +
             '</div>' +
+            (phone ? '' : '<details class="apps-wrap"><summary>On your phone? Pay with your banking app</summary>' + apps + '</details>') +
             '<p class="pay-warn">Pay only the amount shown. Wrong amount or missing content can delay verification.</p>' +
             '<div class="upload">' +
                 '<h3>' + (o.note ? 'Upload a new slip' : 'Upload your transfer slip') + '</h3>' +
@@ -268,6 +459,34 @@
         '</section>';
     }
 
+    // Pickup card: status banner, 4-digit PIN the customer tells the cashier, store and window.
+    function pickupCard(o, st) {
+        if (!o.isMine || st.refunded) return '';
+        const store = NRN.shortStore(o.storeName || '');
+        let tone = 'wait', head, sub;
+        if (st.pickedUp) { tone = 'done'; head = 'Picked up — enjoy!'; sub = 'This order was collected at ' + store + '.'; }
+        else if (st.isReady) { tone = 'ready'; head = 'Ready for pickup at ' + store; sub = 'Go to the counter in your pickup window and tell the cashier your PIN.'; }
+        else if (st.isCod) { head = 'Pay cash when you collect'; sub = 'We\'ll let the store know. Bring ' + vnd(o.total) + ' in cash and check your items at the counter.'; }
+        else if (st.isPaid) { tone = 'prep'; head = 'Payment verified — the store is preparing your order'; sub = 'This page updates to "Ready for pickup" when it\'s packed.'; }
+        else { head = 'We\'ll get your order ready once payment is verified'; sub = st.isChecking ? 'Staff are checking your transfer slip.' : 'Transfer the amount below and upload your slip.'; }
+        const group = (o.paymentOrders || []).filter((g) => g.code !== o.code);
+        const pin = String(o.pin || '').replace(/\D/g, '');
+        return '<section class="pickup-card tone-' + tone + '" aria-label="Pickup">' +
+            '<div class="pk-banner"><strong>' + esc(head) + '</strong><span>' + esc(sub) + '</span></div>' +
+            '<div class="pk-body">' +
+                (pin && !st.pickedUp
+                    ? '<div class="pk-pin"><span class="k">Pickup PIN</span><span class="pin" aria-label="Pickup PIN ' + esc(pin.split('').join(' ')) + '">' + pin.split('').map((d) => '<b>' + esc(d) + '</b>').join('') + '</span>' +
+                      '<small>Tell this PIN to the cashier. Don\'t share it before you\'re at the counter.</small></div>'
+                    : '') +
+                '<dl class="pk-where"><dt>Store</dt><dd>' + esc(o.storeName || '—') + '</dd>' +
+                    (o.storeAddress ? '<dt>Address</dt><dd>' + esc(o.storeAddress) + '</dd>' : '') +
+                    '<dt>Pickup window</dt><dd>' + esc(o.slot || '—') + '</dd></dl>' +
+            '</div>' +
+            (group.length ? '<div class="pk-group"><span class="k">Other pickups in this checkout</span>' + group.map((g) =>
+                '<a href="track.html?code=' + encodeURIComponent(g.code) + '"><code>' + esc(g.code) + '</code><span>' + esc(NRN.shortStore(g.store || '')) + '</span>' + pill(g.payment_status, g.status) + '</a>').join('') + '</div>' : '') +
+        '</section>';
+    }
+
     function showPass(o, isNew) {
         const s = String(o.status || '').toLowerCase();
         const payState = String(o.paymentStatus || '').toLowerCase();
@@ -275,16 +494,21 @@
         const isPaid = payState === 'paid';
         const isChecking = payState === 'checking';
         const pickedUp = ['picked up', 'completed', 'collected'].includes(s);
+        const isReady = s === 'ready for pickup';
         const slipDone = isChecking || isPaid || (o.slipUploaded && !o.note);
         const isCod = /cash/i.test(o.paymentMethod || '');
         const canPay = o.isMine && !isPaid && !isChecking && !refunded && !isCod;
-        const badge = refunded ? (o.status === 'Refunded' ? '100% Refunded' : esc(o.status)) : isPaid ? 'Received' : isChecking ? 'Checking Payment' : isCod ? 'Cash on Pickup • Pay at Counter' : 'Unpaid • Pending Verification';
+        // Self-cancel only before any payment is in progress and before the store packs it.
+        const canCancel = o.isMine && payState === 'unpaid' && !refunded && !pickedUp && !isReady;
+        const badge = refunded ? (o.status === 'Refunded' ? '100% Refunded' : esc(o.status)) : pickedUp ? 'Picked up' : isReady ? 'Ready for pickup' : isPaid ? 'Received' : isChecking ? 'Checking Payment' : isCod ? 'Cash on Pickup • Pay at Counter' : 'Unpaid • Pending Verification';
 
         let action = '';
         if (refunded) {
-            action = '<div class="refund-note"><strong>Order ' + esc(o.status) + '</strong>This order has been ' + esc(s) + ' by NomReNom staff.</div>';
+            action = '<div class="refund-note"><strong>Order ' + esc(o.status) + '</strong>' +
+                (o.note ? 'Reason: ' + esc(o.note) : 'This order has been ' + esc(s) + '.') +
+                (s === 'cancelled' ? '<br>The items went back on sale. Nothing was charged for this order.' : '') + '</div>';
         } else if (isPaid) {
-            action = '<div class="received-note"><strong>Received</strong>Your payment is confirmed and your order has been marked as received. Show this code at the counter to pick up your snacks.</div>' +
+            action = (o.isMine ? '' : '<div class="received-note"><strong>' + (pickedUp ? 'Picked up' : isReady ? 'Ready for pickup' : 'Received') + '</strong>' + (pickedUp ? 'This order has been collected.' : 'Payment confirmed.') + '</div>') +
                 (o.isMine ? (o.hasReview
                     ? '<div class="rate-card done"><strong>Thanks for your review!</strong>It helps other students know what to expect.</div>'
                     : '<form class="rate-card" id="rateForm" novalidate><strong>Rate your pickup</strong><span class="subtle">How did the items compare to the photos? Your review appears as a verified pickup.</span>' +
@@ -295,7 +519,7 @@
         } else if (isChecking) {
             action = '<div class="checking-note"><strong>We\'re verifying your payment</strong>Our staff is currently checking your payment transfer. Once verified, this pass will automatically update to <b>Received</b>.<div class="row"><button class="btn btn-secondary" type="button" id="btnRefresh">Refresh Status</button></div></div>';
         } else if (isCod) {
-            action = '<div class="cod-note"><strong>Pay cash at pickup</strong>Show this code at the store counter during your pickup window, check your items, then pay <b>' + NRN.vnd(o.total) + '</b> in cash. Staff will mark the order as paid.</div>';
+            action = o.isMine ? '' : '<div class="cod-note"><strong>Pay cash at pickup</strong>Show this code at the store counter during your pickup window, check your items, then pay <b>' + NRN.vnd(o.total) + '</b> in cash. Staff will mark the order as paid.</div>';
         } else if (canPay) {
             action = (o.note ? '<div class="reject-note"><strong>Your last slip couldn\'t be verified</strong>Reason from staff: <q>' + esc(o.note) + '</q><br>Please check the transfer and upload a new slip.</div>' : '') + paymentCard(o);
         } else if (!user) {
@@ -311,7 +535,7 @@
             '<div class="pass-top"><div style="min-width:0">' +
                 '<div class="label">Pickup Verification Pass</div>' +
                 '<div class="pass-code">' + esc(o.code) + '</div>' +
-                '<div class="pass-sub">' + (isPaid && !refunded ? 'Payment confirmed • Show this code at counter' : isChecking && !refunded ? 'Staff is currently checking your payment' : 'Show this code at counter • Staff verifies payment') + '</div>' +
+                '<div class="pass-sub">' + (pickedUp ? 'Collected at the counter • Thank you' : isReady && !refunded ? 'Ready at ' + esc(NRN.shortStore(o.storeName || '')) + ' • Tell the cashier your PIN' : isPaid && !refunded ? 'Payment confirmed • Show this code at counter' : isChecking && !refunded ? 'Staff is currently checking your payment' : 'Show this code at counter • Staff verifies payment') + '</div>' +
                 '<span class="pass-badge">' + badge + '</span>' +
             '</div>' +
                 '<img src="assets/img/' + (isPaid ? 'nommy-happy' : 'nommy') + '.svg?v=5" alt="" width="76" height="76"></div>' +
@@ -320,17 +544,20 @@
                 '<ol class="timeline" aria-label="Order progress">' +
                     '<li class="done"><strong>Reserved</strong>' + esc(fmtDate(o.createdAt) || 'Order placed') + '</li>' +
                     (isCod
-                        ? '<li class="' + (isPaid ? 'done' : '') + '"><strong>Pay cash at counter</strong>' + (isPaid ? 'Cash received' : 'During your pickup window') + '</li>'
-                        : '<li class="' + (slipDone ? 'done' : (o.note ? 'bad' : '')) + '"><strong>Slip uploaded</strong>' + (slipDone ? 'Received by staff' : o.note ? 'Please re-upload' : 'Waiting for your slip') + '</li>' +
-                          '<li class="' + (isPaid ? 'done' : '') + '"><strong>Payment verified</strong>' + (isPaid ? 'Verified by Staff' : isChecking ? 'Checking Now...' : 'Pending Staff Check') + '</li>') +
-                    (refunded ? '<li class="bad"><strong>' + esc(o.status) + '</strong></li>' : '<li class="' + (pickedUp ? 'done' : '') + '"><strong>Picked up</strong>' + (pickedUp ? 'Enjoy!' : 'At the store counter') + '</li>') +
+                        ? '<li class="' + (isPaid ? 'done' : '') + '"><strong>Pay at counter</strong>' + (isPaid ? 'Cash received' : 'Cash when you collect') + '</li>'
+                        : '<li class="' + (isPaid ? 'done' : (o.note ? 'bad' : '')) + '"><strong>Payment verified</strong>' + (isPaid ? 'Verified by staff' : isChecking ? 'Checking your slip…' : o.note ? 'Please re-upload your slip' : 'Waiting for your transfer slip') + '</li>') +
+                    (refunded
+                        ? '<li class="bad"><strong>' + esc(o.status) + '</strong></li>'
+                        : '<li class="' + (isReady || pickedUp ? 'done' : '') + '"><strong>Ready for pickup</strong>' + (isReady || pickedUp ? 'Packed at the store' : 'Store prepares your order') + '</li>' +
+                          '<li class="' + (pickedUp ? 'done' : '') + '"><strong>Picked up</strong>' + (pickedUp ? 'Enjoy!' : 'Tell the cashier your PIN') + '</li>') +
                 '</ol>' +
+                pickupCard(o, { refunded, pickedUp, isReady, isPaid, isChecking, isCod }) +
                 action +
-                '<div class="pass-section"><h3>Store Counter Location</h3>' +
+                (o.isMine && !refunded ? '' : '<div class="pass-section"><h3>Store Counter Location</h3>' +
                     '<p style="font-weight:500">' + esc(o.storeName) + '</p>' +
                     (o.storeAddress ? '<p class="subtle">' + esc(o.storeAddress) + '</p>' : '') +
                     '<p style="margin-top:8px;font-size:14px"><span class="subtle">Pickup Window:</span> <b style="font-weight:500">' + esc(o.slot || '—') + '</b></p>' +
-                '</div>' +
+                '</div>') +
             '</div>' +
             '<div class="pass-tear"></div>' +
             '<div class="pass-body">' +
@@ -343,12 +570,19 @@
                 '</dl>' +
                 '<div class="summary-row total"><span>' + (isPaid ? 'Total Paid' : 'Total To Pay') + '</span><span>' + vnd(o.total) + '</span></div>' +
             '</div>' +
+            (o.isMine && !refunded && !pickedUp
+                ? '<div class="pass-foot">' + (canCancel
+                    ? '<button class="cancel-link" type="button" id="cancelOpen">Cancel order</button>'
+                    : '<span>Need to cancel? ' + (o.storePhone ? 'Contact the store: <a class="link" href="tel:' + esc(o.storePhone.replace(/[^\d+]/g, '')) + '">' + esc(o.storePhone) + '</a>' : 'Contact the store.') + '</span>') + '</div>'
+                : '') +
         '</article>' +
         '<div class="after-pass"><a class="btn btn-secondary" href="boxes.html">Rescue More Snacks</a></div>';
 
         const refBtn = $('#btnRefresh');
         if (refBtn) refBtn.addEventListener('click', () => lookupByCode(o.code, false));
-        if (canPay) wireUpload(o);
+        if (canPay) { wireUpload(o); wirePayExtras(); }
+        const co = $('#cancelOpen');
+        if (co) co.addEventListener('click', () => openCancel(o));
         const rf = $('#rateForm');
         if (rf) rf.addEventListener('submit', async (e) => {
             e.preventDefault();

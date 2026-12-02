@@ -1,4 +1,4 @@
-﻿# NomReNom - Live Google Sheets Sync Daemon
+# NomReNom - Live Google Sheets Sync Daemon
 $ErrorActionPreference = "Continue"
 $sheetId = if ($env:NRN_SHEET_ID) { $env:NRN_SHEET_ID } else { "15pd5IJjncirt95cPLFLeN0T7a8sAl2jDhW7EpeCPMyM" }
 $supabaseUrl = if ($env:SUPABASE_URL) { $env:SUPABASE_URL } else { "https://mguszjsjiqkpoqebzivv.supabase.co" }
@@ -79,7 +79,8 @@ while ($true) {
                 $total = $o.total_amount
                 $payMethod = if ($o.payment_method) { $o.payment_method } else { "VietQR" }
                 $payStatus = if ($o.payment_status -in @("Paid", "Checking", "Unpaid")) { $o.payment_status } else { "Unpaid" }
-                $status = if ($payStatus -eq "Paid") { "Received" } elseif ($payStatus -eq "Checking") { "Checking" } else { "Reserved" }
+                # Final states set by staff in /admin are kept as-is.
+                $status = if ($o.reservation_status -in @("Ready for pickup", "Picked up", "Cancelled")) { $o.reservation_status } elseif ($payStatus -eq "Paid") { "Received" } elseif ($payStatus -eq "Checking") { "Checking" } else { "Reserved" }
                 $date = if ($o.created_at) { "'$($o.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$code,$name,$email,$phone,$store,$slot,$items,$total,$payMethod,$status,$date,$payStatus"
@@ -102,7 +103,10 @@ while ($true) {
                 $sStatus = $cols[9].Trim()
                 $sPayStatus = $cols[11].Trim()
                 if ($sCode -and ($sPayStatus -in @("Paid", "Checking", "Unpaid"))) {
-                    $expectedStatus = if ($sPayStatus -eq "Paid") { "Received" } elseif ($sPayStatus -eq "Checking") { "Checking" } else { "Reserved" }
+                    # "Ready for pickup", "Picked up" and "Cancelled" are set by staff in /admin: never overwrite them.
+                    $finalStatus = if ($dbOrderStatus.ContainsKey($sCode) -and ($dbOrderStatus[$sCode] -in @("Ready for pickup", "Picked up", "Cancelled"))) { $dbOrderStatus[$sCode] } else { $null }
+                    $expectedStatus = if ($finalStatus) { $finalStatus } elseif ($sPayStatus -eq "Paid") { "Received" } elseif ($sPayStatus -eq "Checking") { "Checking" } else { "Reserved" }
+                    if ($finalStatus -and $dbPayStatus.ContainsKey($sCode)) { $sPayStatus = $dbPayStatus[$sCode] }
 
                     if ($dbPayStatus.ContainsKey($sCode) -and ($dbPayStatus[$sCode] -ne $sPayStatus -or $dbOrderStatus[$sCode] -ne $expectedStatus)) {
                         $patchHeaders = @{

@@ -9,7 +9,7 @@
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=23">
+    <link rel="stylesheet" href="assets/css/app.css?v=28">
     <style>
         body { background: #FAFAFA; }
         main { animation: none; }
@@ -173,6 +173,47 @@
         /* ---------- reject dialog ---------- */
         dialog.reject { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(440px, calc(100% - 32px)); box-shadow: var(--shadow-lg); }
         dialog.reject::backdrop { background: rgba(0, 0, 0, .35); }
+        .pin-input { font-family: var(--mono); font-size: 28px; letter-spacing: .5em; text-align: center; height: 56px; }
+        .hand-cash { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px; border-radius: 8px; background: var(--amber-soft); border: 1px solid #F5DDB0; color: #7A4A00; }
+        .hand-cash strong { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .pk-search { max-width: 560px; width: 100%; }
+        .pk-search .input { height: 46px; font-size: 15px; }
+        .pk-result { padding: 18px; margin-bottom: 16px; }
+        .pk-res-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+        .pk-res-code { font-size: 18px; color: var(--brand); }
+        .pk-res-who { display: flex; gap: 10px; align-items: baseline; margin-top: 4px; font-size: 14px; }
+        .pk-res-who span { color: var(--ink-3); font-size: 13px; }
+        .pk-res-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pk-res-grid { display: grid; grid-template-columns: 1.1fr 1.4fr .8fr; gap: 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .pk-res-grid .k { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-bottom: 4px; }
+        .pk-res-grid p { font-size: 14px; }
+        .pk-res-grid .sub { color: var(--ink-3); font-size: 12.5px; }
+        .pk-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+        .pk-items li { display: flex; justify-content: space-between; gap: 10px; }
+        .pk-items b { font-weight: 600; white-space: nowrap; }
+        .pk-total { font-size: 20px !important; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .pk-total.due { color: #9A5B00; }
+        .pk-block { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+        .pk-block .link-btn { border: 0; background: none; padding: 0; color: var(--brand); font-weight: 500; text-decoration: underline; cursor: pointer; }
+        .pk-res-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+        .pk-cancel { color: var(--ink-3); }
+        .pk-cancel:hover { color: var(--danger); }
+        .pk-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .pk-col header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+        .pk-col header h3 { font-size: 14px; font-weight: 600; }
+        .pk-col header .count { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+        .pk-col .empty-quiet { padding: 18px 14px; }
+        .pk-store { padding: 8px 14px 4px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+        .pk-list { list-style: none; margin: 0; padding: 0; }
+        .pk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+        .pk-list .pk-row:last-child { border-bottom: 0; }
+        .pk-row-main { border: 0; background: none; padding: 0; text-align: left; min-width: 0; flex: 1; cursor: pointer; display: grid; gap: 1px; }
+        .pk-row-main .mono { font-size: 12.5px; color: var(--brand); }
+        .pk-row-who { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pk-row-sub { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pk-matches { padding: 12px 0 0; margin-bottom: 16px; }
+        .pk-matches > p { padding: 0 14px 6px; }
+        @media (max-width: 860px) { .pk-cols { grid-template-columns: 1fr; } .pk-res-grid { grid-template-columns: 1fr; gap: 12px; } .pk-row { flex-wrap: wrap; } .pk-res-actions .row { width: 100%; } .pk-res-actions .row .btn { flex: 1; } }
         dialog.reject form { padding: 20px; display: grid; gap: 14px; }
         dialog.reject h2 { font-size: 16px; font-weight: 600; }
         dialog.reject .presets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -328,9 +369,47 @@
     </form>
 </dialog>
 
-<script src="assets/js/data.js?v=26"></script>
-<script src="assets/js/api.js?v=26"></script>
-<script src="assets/js/app.js?v=26"></script>
+<dialog class="reject" id="handDialog">
+    <form method="dialog" id="handForm" novalidate>
+        <h2>Hand over <span class="mono" id="handCode"></span></h2>
+        <p class="muted" style="font-size:13.5px">Ask <b id="handWho"></b> for the 4-digit PIN on their order page. Don't read it out to them.</p>
+        <div class="hand-cash" id="handCash" hidden><span>Collect in cash</span><strong id="handCashAmt"></strong></div>
+        <div class="field">
+            <label for="handPin">Pickup PIN</label>
+            <input class="input pin-input" id="handPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" placeholder="••••">
+        </div>
+        <div class="alert" id="handAlert" hidden role="alert"></div>
+        <div class="row">
+            <button class="btn btn-secondary" type="button" id="handCancel">Back</button>
+            <button class="btn btn-primary" type="submit" id="handSubmit" disabled>Hand over</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="reject" id="cxoDialog">
+    <form method="dialog" id="cxoForm" novalidate>
+        <h2>Cancel order <span class="mono" id="cxoCode"></span></h2>
+        <p class="muted" style="font-size:13.5px">For unpaid orders that weren't collected. Items go back in stock and the customer sees the reason.</p>
+        <div class="presets" id="cxoPresets">
+            <button type="button" class="chip">Not collected in the pickup window</button>
+            <button type="button" class="chip">Customer asked to cancel at the counter</button>
+            <button type="button" class="chip">Item no longer available</button>
+        </div>
+        <div class="field">
+            <label for="cxoReason">Reason for the customer</label>
+            <textarea class="textarea" id="cxoReason" maxlength="300" style="min-height:80px"></textarea>
+        </div>
+        <div class="alert" id="cxoAlert" hidden role="alert"></div>
+        <div class="row">
+            <button class="btn btn-secondary" type="button" id="cxoCancel">Keep order</button>
+            <button class="btn btn-dark" type="submit" id="cxoSubmit">Cancel order</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="assets/js/data.js?v=28"></script>
+<script src="assets/js/api.js?v=28"></script>
+<script src="assets/js/app.js?v=28"></script>
 <script>
 (function () {
     const { esc, vnd, $, $$, icon } = NRN;
@@ -339,6 +418,7 @@
     // Section registry: navigation, page header and export behaviour.
     const ICONS = {
         payments: '<path d="M3 7h18v10H3z"/><path d="M3 11h18M7 15h3"/>',
+        pickups: '<path d="M4 8h16l-1.5 11a1 1 0 0 1-1 .9h-11a1 1 0 0 1-1-.9L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="m9.5 14 2 2 3.5-4"/>',
         orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/>',
         customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
         waitlist: '<path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 17 2 2 4-4"/>',
@@ -349,6 +429,7 @@
     };
     const SECTIONS = [
         { id: 'payments', label: 'Payments', title: 'Payments', desc: 'Bank-transfer slips waiting for review. Oldest first.', kpis: true },
+        { id: 'pickups', label: 'Pickups', title: 'Pickups', desc: 'Counter tool: find an order, mark it ready, and hand it over after the customer tells you their PIN.' },
         { id: 'orders', label: 'Orders', title: 'Orders', desc: 'Every reservation across the partner stores.', kpis: true },
         { id: 'customers', label: 'Customers', title: 'Customers', desc: 'Registered accounts.' },
         { id: 'waitlist', label: 'Waitlist', title: 'Waitlist', desc: 'Sign-ups for new snack drops.' },
@@ -365,6 +446,7 @@
     let sheetLoaded = false;
     let section = 'payments';
     let orderFilter = 'all', orderQuery = '';
+    let pickupQuery = '', pickupSel = '';
     const isCod = (r) => /cash/i.test(r.payment_method || '');
     let timer = null, busy = false, loadedOnce = false;
     const hiddenCodes = new Set(); // codes optimistically removed from the queue
@@ -393,7 +475,9 @@
 
     const pill = (text) => {
         const t = String(text || '');
-        const tone = /refus|cancel|fail|reject/i.test(t) ? 'red'
+        const tone = /cancel/i.test(t) ? 'grey'
+            : /refus|fail|reject/i.test(t) ? 'red'
+            : /ready for pickup/i.test(t) ? 'blue'
             : /received|picked|complete|collected|paid|confirm|active/i.test(t) ? 'green'
             : /checking|verif/i.test(t) ? 'blue'
             : /reserv|pending|unpaid|wait/i.test(t) ? 'amber' : 'grey';
@@ -412,6 +496,7 @@
         const set = (id, n) => { const el = $('#n-' + id); if (el) el.textContent = n; };
         set('payments', q);
         const nP = $('#n-payments'); if (nP) nP.classList.toggle('hot', q > 0);
+        set('pickups', toPrepare().length + readyList().length);
         set('orders', data.orders.length);
         set('customers', data.customers.length);
         set('waitlist', data.waitlist.length);
@@ -451,7 +536,7 @@
         if (busy) return;
         if (!loadedOnce) $('#panel').innerHTML = '<div class="panel loading-rows" aria-busy="true"><span class="sr-only">Loading</span>' + '<span class="skeleton"></span>'.repeat(5) + '</div>';
         const [o, c, w, f, l, s, st] = await Promise.all([
-            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at,checkout_ref&order=created_at.desc&limit=1000'),
+            NRNApi.db.select('reservations', 'select=id,reservation_code,customer_name,customer_email,customer_phone,store_name,pickup_slot,items_summary,items_json,total_amount,payment_method,payment_status,reservation_status,slip_path,slip_uploaded_at,payment_note,verified_at,special_instructions,created_at,checkout_ref,ready_at,picked_up_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('users', 'select=id,full_name,email,phone,role,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('waitlist', 'select=full_name,name,phone,email,created_at&order=created_at.desc&limit=1000'),
             NRNApi.db.select('feedback', 'select=customer_name,rating,comment,created_at&order=created_at.desc&limit=1000'),
@@ -474,7 +559,7 @@
     }
     function startTimer() { stopTimer(); timer = setInterval(() => { if (!document.hidden && !openOverlay() && section !== 'settings') load(); }, REFRESH_MS); }
     function stopTimer() { if (timer) clearInterval(timer); timer = null; }
-    const openOverlay = () => !!document.querySelector('.drawer, .lightbox') || $('#rejectDialog').open || $('#sheetMenu').open;
+    const openOverlay = () => !!document.querySelector('.drawer, .lightbox, dialog[open]') || $('#rejectDialog').open || $('#sheetMenu').open;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && timer && section !== 'settings') load(); });
 
     // One queue row per payment: store orders from the same checkout share a reference and a slip.
@@ -567,6 +652,141 @@
         return data.orders.filter((r) => (orderFilter === 'all' || (orderFilter === 'cod' ? isCod(r) && r.payment_status !== 'Paid' : r.payment_status === orderFilter)) &&
             (!q || [r.reservation_code, r.customer_name, r.customer_email, r.customer_phone].join(' ').toLowerCase().includes(q)));
     }
+    /* ---------------- pickups ---------------- */
+    const stLower = (r) => String(r.reservation_status || '').toLowerCase();
+    const isClosed = (r) => ['picked up', 'cancelled'].includes(stLower(r));
+    const isReadyO = (r) => stLower(r) === 'ready for pickup';
+    // Can be packed: bank transfer verified, or cash on pickup still open.
+    const canMarkReady = (r) => !isClosed(r) && !isReadyO(r) && (isCod(r) ? r.payment_status !== 'Checking' : r.payment_status === 'Paid');
+    const canHandOver = (r) => !isClosed(r) && (isCod(r) || r.payment_status === 'Paid');
+    const canCancelO = (r) => !isClosed(r) && r.payment_status !== 'Paid';
+    const toPrepare = () => data.orders.filter(canMarkReady).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    const readyList = () => data.orders.filter((r) => isReadyO(r)).sort((a, b) => String(a.ready_at || a.created_at).localeCompare(String(b.ready_at || b.created_at)));
+    const pickedToday = () => data.orders.filter((r) => stLower(r) === 'picked up' && isToday(r.picked_up_at)).sort((a, b) => String(b.picked_up_at).localeCompare(String(a.picked_up_at)));
+    const firstName = (n) => String(n || 'Customer').trim().split(/\s+/)[0];
+    const maskPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 3 ? '••• •••• ' + d.slice(-3) : '—'; };
+    function findPickups(q) {
+        const raw = String(q || '').trim();
+        if (!raw) return [];
+        const code = raw.toUpperCase().replace(/\s+/g, '').replace(/^NRN-?/, '');
+        const digits = raw.replace(/\D/g, '');
+        const lower = raw.toLowerCase();
+        return data.orders.filter((r) => {
+            const c = String(r.reservation_code || '').toUpperCase().replace(/^NRN-/, '');
+            if (code.length >= 3 && c.includes(code)) return true;
+            if (digits.length >= 3 && String(r.customer_phone || '').replace(/\D/g, '').endsWith(digits)) return true;
+            return lower.length >= 2 && String(r.customer_name || '').toLowerCase().includes(lower);
+        }).sort((a, b) => Number(isClosed(a)) - Number(isClosed(b)) || String(b.created_at).localeCompare(String(a.created_at))).slice(0, 8);
+    }
+    function pickupActions(r, compact) {
+        const code = esc(r.reservation_code);
+        const sm = compact ? ' btn-sm' : '';
+        const out = [];
+        if (canMarkReady(r)) out.push('<button class="btn btn-secondary' + sm + '" type="button" data-ready="' + code + '">Mark ready</button>');
+        if (canHandOver(r)) out.push('<button class="btn btn-primary' + sm + '" type="button" data-handover="' + code + '">' + (isCod(r) && r.payment_status !== 'Paid' ? 'Collect cash & hand over' : 'Hand over') + '</button>');
+        return out.join('');
+    }
+    function pickupBlocker(r) {
+        const st = stLower(r);
+        if (st === 'picked up') return 'Already picked up' + (r.picked_up_at ? ' · ' + when(r.picked_up_at) : '') + '.';
+        if (st === 'cancelled') return 'This order was cancelled' + (r.payment_note ? ': ' + r.payment_note : '.');
+        if (!isCod(r) && r.payment_status === 'Checking') return 'Payment slip is waiting for review. Approve the slip first.';
+        if (!isCod(r) && r.payment_status !== 'Paid') return 'Bank transfer not verified yet. Approve the slip first.';
+        return '';
+    }
+    function pickupCard(r) {
+        const items = Array.isArray(r.items_json) ? r.items_json : [];
+        const block = pickupBlocker(r);
+        const due = isCod(r) && r.payment_status !== 'Paid';
+        return '<div class="panel pk-result">' +
+            '<div class="pk-res-head"><div><span class="mono pk-res-code">' + esc(r.reservation_code) + '</span>' +
+                '<div class="pk-res-who"><strong>' + esc(firstName(r.customer_name)) + '</strong><span class="mono">' + esc(maskPhone(r.customer_phone)) + '</span></div></div>' +
+                '<div class="pk-res-pills">' + pill(r.reservation_status || 'Reserved') + pill(r.payment_status || 'Unpaid') + '</div></div>' +
+            '<div class="pk-res-grid">' +
+                '<div><span class="k">Store &amp; window</span><p>' + esc(r.store_name || '') + '</p><p class="sub">' + esc(r.pickup_slot || '') + '</p></div>' +
+                '<div><span class="k">Items</span><ul class="pk-items">' + (items.length ? items.map((i) => '<li><span>' + esc(i.name) + '</span><b>× ' + esc(i.qty) + '</b></li>').join('') : '<li><span>' + esc(r.items_summary || '—') + '</span></li>') + '</ul></div>' +
+                '<div><span class="k">' + (due ? 'Collect in cash' : 'Total') + '</span><p class="pk-total' + (due ? ' due' : '') + '">' + vnd(r.total_amount) + '</p><p class="sub">' + esc(r.payment_method || '') + '</p></div>' +
+            '</div>' +
+            (block ? '<div class="pk-block">' + esc(block) + (/Approve the slip/.test(block) ? ' <button class="link-btn" type="button" data-section="payments">Go to Payments</button>' : '') + '</div>' : '') +
+            '<div class="pk-res-actions">' +
+                (canCancelO(r) ? '<button class="btn btn-ghost btn-sm pk-cancel" type="button" data-cancelorder="' + esc(r.reservation_code) + '">Cancel order (no-show)</button>' : '<span></span>') +
+                '<div class="row" style="gap:8px">' + pickupActions(r, false) + '</div>' +
+            '</div>' +
+        '</div>';
+    }
+    function pickupRow(r, kind) {
+        return '<li class="pk-row">' +
+            '<button class="pk-row-main" type="button" data-pick="' + esc(r.reservation_code) + '">' +
+                '<span class="mono">' + esc(r.reservation_code) + '</span>' +
+                '<span class="pk-row-who">' + esc(firstName(r.customer_name)) + ' · ' + esc(NRN.shortStore(r.store_name || '')) + '</span>' +
+                '<span class="pk-row-sub">' + esc(r.pickup_slot || '') + (kind === 'done' ? ' · ' + esc(when(r.picked_up_at)) : '') + (isCod(r) && r.payment_status !== 'Paid' ? ' · Cash ' + vnd(r.total_amount) : '') + '</span>' +
+            '</button>' +
+            (kind === 'done' ? '<span class="status status-green">Picked up</span>' : '<div class="row" style="gap:6px">' + pickupActions(r, true) + '</div>') +
+        '</li>';
+    }
+    function renderPickups(p) {
+        const prep = toPrepare(), ready = readyList(), done = pickedToday();
+        const matches = findPickups(pickupQuery);
+        const sel = data.orders.find((x) => x.reservation_code === pickupSel) || (matches.length === 1 ? matches[0] : null);
+        const byStore = {};
+        ready.forEach((r) => { (byStore[r.store_name || 'Store'] = byStore[r.store_name || 'Store'] || []).push(r); });
+        p.innerHTML =
+            (sel ? pickupCard(sel)
+                : pickupQuery.trim()
+                    ? (matches.length
+                        ? '<div class="panel pk-matches"><p class="subtle">' + matches.length + ' match' + (matches.length === 1 ? '' : 'es') + ' — choose one</p><ul class="pk-list">' + matches.map((r) => pickupRow(r, isClosed(r) ? 'done' : 'match')).join('') + '</ul></div>'
+                        : '<div class="panel empty-quiet"><strong>No order found</strong>Check the code with the customer. Codes look like NRN-261202-ABCD1234.</div>')
+                    : '') +
+            '<div class="pk-cols">' +
+                '<section class="panel pk-col"><header><h3>To prepare</h3><span class="count">' + prep.length + '</span></header>' +
+                    (prep.length ? '<ul class="pk-list">' + prep.map((r) => pickupRow(r, 'prep')).join('') + '</ul>' : '<p class="empty-quiet">Nothing to pack right now.</p>') + '</section>' +
+                '<section class="panel pk-col"><header><h3>Ready for pickup</h3><span class="count">' + ready.length + '</span></header>' +
+                    (ready.length ? Object.keys(byStore).map((st) => '<div class="pk-store">' + esc(NRN.shortStore(st)) + '</div><ul class="pk-list">' + byStore[st].map((r) => pickupRow(r, 'ready')).join('') + '</ul>').join('') : '<p class="empty-quiet">No orders waiting at the counter.</p>') + '</section>' +
+            '</div>' +
+            '<section class="panel pk-col pk-done"><header><h3>Picked up today</h3><span class="count">' + done.length + '</span></header>' +
+                (done.length ? '<ul class="pk-list">' + done.map((r) => pickupRow(r, 'done')).join('') + '</ul>' : '<p class="empty-quiet">No pickups yet today.</p>') + '</section>';
+    }
+
+    async function markReady(code, btn) {
+        if (btn) NRN.busy(btn, true, 'Saving');
+        const r = await NRNApi.db.rpc('mark_ready', { p_code: code });
+        if (btn) NRN.busy(btn, false);
+        if (!r.ok) { NRN.toast('Could not mark ready', r.error || 'Please try again.'); return; }
+        const o = data.orders.find((x) => x.reservation_code === code);
+        if (o) { o.reservation_status = 'Ready for pickup'; o.ready_at = new Date().toISOString(); }
+        NRN.toast('Ready for pickup', code + ' — the customer sees it on their order page.');
+        setCounts(); render(); if ($('.drawer')) openDrawer(code);
+        load();
+    }
+
+    let handCode = null;
+    function openHandover(code) {
+        const r = data.orders.find((x) => x.reservation_code === code);
+        if (!r) return;
+        handCode = code;
+        const due = isCod(r) && r.payment_status !== 'Paid';
+        $('#handCode').textContent = code;
+        $('#handWho').textContent = firstName(r.customer_name) + ' · ' + maskPhone(r.customer_phone);
+        $('#handCash').hidden = !due;
+        $('#handCashAmt').textContent = vnd(r.total_amount);
+        $('#handSubmit').textContent = due ? 'Cash collected — hand over' : 'Hand over';
+        $('#handPin').value = '';
+        $('#handAlert').hidden = true;
+        $('#handSubmit').disabled = true;
+        $('#handDialog').showModal();
+        $('#handPin').focus();
+    }
+
+    let cxCode = null;
+    function openCancelOrder(code) {
+        cxCode = code;
+        $('#cxoCode').textContent = code;
+        $('#cxoReason').value = '';
+        $('#cxoAlert').hidden = true;
+        $('#cxoDialog').showModal();
+        $('#cxoReason').focus();
+    }
+
     const itemsText = (r) => {
         const items = Array.isArray(r.items_json) ? r.items_json : [];
         return items.length ? items.map((i) => i.name + ' x' + i.qty).join('; ') : (r.items_summary || '');
@@ -579,6 +799,7 @@
     ];
     const EXPORTS = {
         payments: () => ({ rows: queue(), cols: ORDER_COLS.concat([['Slip uploaded (UTC)', (r) => isoStamp(r.slip_uploaded_at)]]) }),
+        pickups: () => ({ rows: toPrepare().concat(readyList()), cols: [['Stage', (r) => (isReadyO(r) ? 'Ready for pickup' : 'To prepare')]].concat(ORDER_COLS).concat([['Ready at (UTC)', (r) => isoStamp(r.ready_at)]]) }),
         orders: () => ({ rows: filteredOrders(), cols: ORDER_COLS }),
         customers: () => ({ rows: data.customers, cols: [['ID', (r) => r.id], ['Full name', (r) => r.full_name], ['Email', (r) => r.email], ['Phone', (r) => r.phone], ['Role', (r) => r.role], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
         waitlist: () => ({ rows: data.waitlist, cols: [['Name', (r) => r.name || r.full_name], ['Phone', (r) => r.phone], ['Email', (r) => r.email], ['Joined (UTC)', (r) => isoStamp(r.created_at)]] }),
@@ -639,6 +860,8 @@
                 ? '<div class="panel"><div class="q-head" aria-hidden="true"><span>Slip</span><span>Order</span><span>Pickup</span><span class="h-up">Uploaded</span><span class="num">Amount</span><span></span></div>' + list.map(queueRow).join('') + '</div>'
                 : '<div class="panel empty-quiet"><strong>All caught up</strong>No slips are waiting for review. New uploads appear here automatically.</div>';
             hydrateThumbs(p);
+        } else if (section === 'pickups') {
+            renderPickups(p);
         } else if (section === 'orders') {
             const list = filteredOrders();
             p.innerHTML = table('<th>Order</th><th>Customer</th><th>Store &amp; pickup</th><th>Items</th><th class="num">Total</th><th>Payment</th><th>Status</th>',
@@ -673,6 +896,12 @@
 
     function renderToolbar() {
         const f = $('#toolbar');
+        if (section === 'pickups') {
+            if (f.dataset.for === 'pickups') return;
+            f.dataset.for = 'pickups';
+            f.innerHTML = '<div class="input-wrap pk-search">' + icon('search') + '<input class="input" id="pickupSearch" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Order code (e.g. 261202-ABCD1234), name or last phone digits" value="' + esc(pickupQuery) + '" aria-label="Find order for pickup"></div>';
+            return;
+        }
         if (section !== 'orders') { f.dataset.for = section; f.innerHTML = ''; return; }
         if (f.dataset.for === 'orders') return; // keep the search box focused while typing
         f.dataset.for = 'orders';
@@ -759,13 +988,16 @@
         const r = data.orders.find((x) => x.reservation_code === code);
         if (!r) return;
         const items = Array.isArray(r.items_json) ? r.items_json : [];
-        const actions = r.payment_status === 'Checking'
+        const pickActs = (canCancelO(r) && r.payment_status !== 'Checking' ? '<button class="btn btn-ghost" type="button" data-cancelorder="' + esc(code) + '">Cancel (no-show)</button>' : '') + pickupActions(r, false);
+        const payActs = r.payment_status === 'Checking'
             ? '<button class="btn btn-secondary" type="button" data-reject="' + esc(code) + '">Reject</button><button class="btn btn-primary" type="button" data-approve="' + esc(code) + '">Approve payment</button>'
             : r.payment_status === 'Unpaid' && isCod(r)
                 ? '<button class="btn btn-primary" type="button" data-approve="' + esc(code) + '" data-confirm="cod">Cash collected — mark as paid</button>'
                 : r.payment_status === 'Unpaid'
                     ? '<button class="btn btn-secondary" type="button" data-approve="' + esc(code) + '" data-confirm="1">Mark as paid (no slip)</button>'
                     : '';
+        // COD cash is taken at hand-over now, so the old "cash collected" button is replaced by Hand over.
+        const actions = r.payment_status === 'Checking' ? payActs : (isCod(r) ? pickActs : (r.payment_status === 'Unpaid' && !isClosed(r) ? payActs + pickActs : pickActs));
         const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.dataset.closeDrawer = '1';
         const d = document.createElement('aside');
         d.className = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Order ' + code);
@@ -779,7 +1011,7 @@
                 '<section><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(r.customer_name || '') + '</dd><dt>Email</dt><dd>' + esc(r.customer_email || '') + '</dd><dt>Phone</dt><dd class="mono">' + esc(r.customer_phone || '') + '</dd>' + (r.special_instructions ? '<dt>Notes</dt><dd>' + esc(r.special_instructions) + '</dd>' : '') + '</dl></section>' +
                 '<section><h3>Pickup</h3><dl class="kv"><dt>Store</dt><dd>' + esc(r.store_name || '') + '</dd><dt>Window</dt><dd>' + esc(r.pickup_slot || '') + '</dd></dl></section>' +
                 '<section><h3>Payment slip</h3>' + (r.slip_path ? '<button type="button" data-zoom="' + esc(r.slip_path) + '" style="border:0;padding:0;background:none;width:100%"><span data-slip="' + esc(r.slip_path) + '" class="slip-holder"><span class="skeleton" style="display:block;height:200px"></span></span></button>' : '<p class="subtle">' + (isCod(r) ? 'Cash on pickup — no slip needed.' : 'No slip uploaded yet.') + '</p>') + '</section>' +
-                '<section><h3>History</h3><dl class="kv"><dt>Placed</dt><dd>' + esc(when(r.created_at)) + '</dd><dt>Slip uploaded</dt><dd>' + esc(when(r.slip_uploaded_at) || '—') + '</dd><dt>Reviewed</dt><dd>' + esc(when(r.verified_at) || '—') + '</dd><dt>Method</dt><dd>' + esc(r.payment_method || '') + '</dd></dl></section>' +
+                '<section><h3>History</h3><dl class="kv"><dt>Placed</dt><dd>' + esc(when(r.created_at)) + '</dd><dt>Ready</dt><dd>' + esc(when(r.ready_at) || '—') + '</dd><dt>Picked up</dt><dd>' + esc(when(r.picked_up_at) || '—') + '</dd><dt>Slip uploaded</dt><dd>' + esc(when(r.slip_uploaded_at) || '—') + '</dd><dt>Reviewed</dt><dd>' + esc(when(r.verified_at) || '—') + '</dd><dt>Method</dt><dd>' + esc(r.payment_method || '') + '</dd></dl></section>' +
             '</div>' +
             (actions ? '<div class="drawer-foot">' + actions + '</div>' : '');
         document.body.appendChild(scrim);
@@ -834,6 +1066,7 @@
     }
     $('#rejectPresets').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { $('#rejectNote').value = b.textContent; $('#rejectNote').focus(); } });
     $('#rejectCancel').addEventListener('click', () => $('#rejectDialog').close());
+    $('#cxoPresets').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { $('#cxoReason').value = b.textContent; $('#cxoReason').focus(); } });
     $('#rejectForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const note = $('#rejectNote').value.trim();
@@ -861,6 +1094,14 @@
             if (ok) closeDrawer();
             return;
         }
+        const rd = t.closest('[data-ready]');
+        if (rd) { markReady(rd.dataset.ready, rd); return; }
+        const ho = t.closest('[data-handover]');
+        if (ho) { openHandover(ho.dataset.handover); return; }
+        const cx = t.closest('[data-cancelorder]');
+        if (cx) { openCancelOrder(cx.dataset.cancelorder); return; }
+        const pk = t.closest('[data-pick]');
+        if (pk) { pickupSel = pk.dataset.pick; render(); const res = $('.pk-result'); if (res) res.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
         const rj = t.closest('[data-reject]');
         if (rj) { openReject(rj.dataset.reject); return; }
         const z = t.closest('[data-zoom]');
@@ -882,7 +1123,56 @@
         if (e.key === 'Escape') { if ($('.lightbox')) closeLightbox(); else if ($('.drawer')) closeDrawer(); else if ($('#sheetMenu').open) $('#sheetMenu').removeAttribute('open'); }
         if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-open]')) openDrawer(e.target.dataset.open);
     });
+    document.addEventListener('input', (e) => {
+        if (e.target.id === 'pickupSearch') { pickupQuery = e.target.value; pickupSel = ''; render(); return; }
+        if (e.target.id === 'handPin') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('#handSubmit').disabled = e.target.value.length !== 4; $('#handAlert').hidden = true; return; }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.target.id !== 'pickupSearch' || e.key !== 'Enter') return;
+        e.preventDefault();
+        const m = findPickups(pickupQuery);
+        if (m.length === 1 || (m.length && String(m[0].reservation_code).toUpperCase().endsWith(pickupQuery.trim().toUpperCase().replace(/^NRN-?/, '')))) { pickupSel = m[0].reservation_code; render(); }
+        else if (!m.length && loadedOnce) { load().then(() => { const n = findPickups(pickupQuery); if (n.length === 1) pickupSel = n[0].reservation_code; render(); }); }
+    });
     document.addEventListener('input', (e) => { if (e.target.id === 'orderSearch') { orderQuery = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#orderSearch'); if (s) { s.focus(); s.setSelectionRange(pos, pos); } } });
+
+    $('#handCancel').addEventListener('click', () => $('#handDialog').close());
+    $('#handForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = $('#handPin').value.trim();
+        if (!/^\d{4}$/.test(pin)) { NRN.showAlert($('#handAlert'), 'error', 'Enter the 4-digit PIN the customer tells you.'); return; }
+        const btn = $('#handSubmit');
+        const label = btn.textContent;
+        NRN.busy(btn, true, 'Checking PIN');
+        const r = await NRNApi.db.rpc('mark_picked_up', { p_code: handCode, p_pin: pin });
+        NRN.busy(btn, false);
+        btn.textContent = label;
+        if (!r.ok) { NRN.showAlert($('#handAlert'), 'error', r.error || 'Could not hand over. Please try again.'); $('#handPin').select(); return; }
+        const o = data.orders.find((x) => x.reservation_code === handCode);
+        if (o) { o.reservation_status = 'Picked up'; o.picked_up_at = new Date().toISOString(); if (isCod(o)) o.payment_status = 'Paid'; }
+        $('#handDialog').close();
+        NRN.toast('Picked up', handCode + ' handed over.');
+        pickupSel = handCode;
+        closeDrawer(); setCounts(); renderKpis(); render();
+        load();
+    });
+    $('#cxoCancel').addEventListener('click', () => $('#cxoDialog').close());
+    $('#cxoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const reason = $('#cxoReason').value.trim();
+        if (!reason) { NRN.showAlert($('#cxoAlert'), 'error', 'Please give a reason. The customer sees it on their order page.'); return; }
+        const btn = $('#cxoSubmit');
+        NRN.busy(btn, true, 'Cancelling');
+        const r = await NRNApi.db.rpc('cancel_order', { p_code: cxCode, p_reason: reason });
+        NRN.busy(btn, false);
+        if (!r.ok) { NRN.showAlert($('#cxoAlert'), 'error', r.error || 'Could not cancel. Please try again.'); return; }
+        const o = data.orders.find((x) => x.reservation_code === cxCode);
+        if (o) { o.reservation_status = 'Cancelled'; o.payment_note = reason; }
+        $('#cxoDialog').close();
+        NRN.toast('Order cancelled', cxCode + ' — items are back in stock.');
+        closeDrawer(); setCounts(); renderKpis(); render();
+        load();
+    });
 
     $('#refresh').addEventListener('click', load);
     $('#exportBtn').addEventListener('click', exportCsv);

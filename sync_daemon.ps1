@@ -16,23 +16,38 @@ Write-Host "NomReNom Live Google Sheets Sync Daemon started." -ForegroundColor G
 
 $seenOrders = @{}
 $seenWaitlist = @{}
+$seenWaitlistPhones = @{}
+$waitlistCount = 0
 $seenCustomers = @{}
+$seenFeedback = @{}
 
 try {
-    $existingOrders = (gsheets readonly read $sheetId "Orders!A2:A200" 2>$null) -split "`n"
+    $existingOrders = (gsheets readonly read $sheetId "Orders!A2:A500" 2>$null) -split "`n"
     foreach ($line in $existingOrders) {
         $code = $line.Trim()
         if ($code) { $seenOrders[$code] = $true }
     }
-    $existingW = (gsheets readonly read $sheetId "Waitlist!C2:C200" 2>$null) -split "`n"
-    foreach ($line in $existingW) {
-        $em = $line.Trim().ToLower()
-        if ($em) { $seenWaitlist[$em] = $true }
+    $existingWRows = (gsheets readonly read $sheetId "Waitlist!A2:E500" 2>$null) -split "`n"
+    foreach ($line in $existingWRows) {
+        if (-not $line.Trim()) { continue }
+        $cols = $line -split "`t"
+        $waitlistCount++
+        if ($cols.Length -ge 4) {
+            $ph = ($cols[2] -replace '\D', '')
+            $em = $cols[3].Trim().ToLower()
+            if ($em) { $seenWaitlist[$em] = $true }
+            if ($ph) { $seenWaitlistPhones[$ph] = $true }
+        }
     }
-    $existingC = (gsheets readonly read $sheetId "Customers!C2:C200" 2>$null) -split "`n"
+    $existingC = (gsheets readonly read $sheetId "Customers!C2:C500" 2>$null) -split "`n"
     foreach ($line in $existingC) {
         $em = $line.Trim().ToLower()
         if ($em) { $seenCustomers[$em] = $true }
+    }
+    $existingF = (gsheets readonly read $sheetId "Feedback!A2:A500" 2>$null) -split "`n"
+    foreach ($line in $existingF) {
+        $fid = $line.Trim()
+        if ($fid) { $seenFeedback[$fid] = $true }
     }
 } catch {}
 
@@ -94,26 +109,30 @@ while ($true) {
             }
         }
 
-        # 2. Sync Waitlist
-        $waitlist = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/waitlist?select=*" -Headers $headers -Method Get
+        # 2. Sync Waitlist (# | Name | Phone Number | Email | Joined At)
+        $waitlist = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/waitlist?select=*&order=created_at.asc" -Headers $headers -Method Get
         foreach ($w in $waitlist) {
             $email = if ($w.email) { $w.email.Trim().ToLower() } else { "" }
-            if ($email -and (-not $seenWaitlist.ContainsKey($email))) {
+            $phoneDigits = if ($w.phone) { ($w.phone -replace '\D', '') } else { "" }
+            $alreadySeen = ($email -and $seenWaitlist.ContainsKey($email)) -or ($phoneDigits -and $seenWaitlistPhones.ContainsKey($phoneDigits))
+            if ($email -and (-not $alreadySeen)) {
+                $waitlistCount++
                 $name = if ($w.name) { $w.name.Replace(',', ' ') } elseif ($w.full_name) { $w.full_name.Replace(',', ' ') } else { "Student" }
                 $phone = if ($w.phone) { 
                     if ($w.phone.StartsWith('0')) { "'$($w.phone)" } else { $w.phone }
                 } else { "N/A" }
                 $date = if ($w.created_at) { "'$($w.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
-                $row = "$name,$phone,$email,$date"
+                $row = "$waitlistCount,$name,$phone,$email,$date"
                 gsheets mutate append $sheetId "Waitlist" $row | Out-Null
                 $seenWaitlist[$email] = $true
-                Write-Host "[LIVE] Appended New Waitlist to Google Sheets: $name ($email)" -ForegroundColor Green
+                if ($phoneDigits) { $seenWaitlistPhones[$phoneDigits] = $true }
+                Write-Host "[LIVE] Appended New Waitlist to Google Sheets: #$waitlistCount $name ($email)" -ForegroundColor Green
             }
         }
 
         # 3. Sync Customers / Registered Users
-        $users = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/users?select=*" -Headers $headers -Method Get
+        $users = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/users?select=*&order=id.asc" -Headers $headers -Method Get
         foreach ($u in $users) {
             $email = if ($u.email) { $u.email.Trim().ToLower() } else { "" }
             if ($email -and (-not $seenCustomers.ContainsKey($email))) {
@@ -124,12 +143,29 @@ while ($true) {
                 } else { "N/A" }
                 $hub = if ($u.preferred_hub) { $u.preferred_hub.Replace(',', ' ') } else { "Bình Thạnh Store" }
                 $role = if ($u.role) { $u.role } else { "customer" }
-                $date = if ($u.created_at) { $u.created_at.Substring(0, 16) } else { (Get-Date).ToString("yyyy-MM-dd HH:mm") }
+                $date = if ($u.created_at) { "'$($u.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
 
                 $row = "$id,$name,$email,$phone,$hub,$role,$date"
                 gsheets mutate append $sheetId "Customers" $row | Out-Null
                 $seenCustomers[$email] = $true
                 Write-Host "[LIVE] Appended New Customer to Google Sheets: $name ($email)" -ForegroundColor Green
+            }
+        }
+
+        # 4. Sync Feedback / Reviews
+        $feedbacks = Invoke-RestMethod -Uri "$supabaseUrl/rest/v1/feedback?select=*&order=id.asc" -Headers $headers -Method Get
+        foreach ($f in $feedbacks) {
+            $fid = [string]$f.id
+            if ($fid -and (-not $seenFeedback.ContainsKey($fid))) {
+                $cname = if ($f.customer_name) { $f.customer_name.Replace(',', ' ') } else { "Student" }
+                $rating = if ($f.rating) { $f.rating } else { 5 }
+                $comment = if ($f.comment) { $f.comment.Replace(',', ' ').Replace("`n", ' ').Replace("`r", '') } else { "" }
+                $date = if ($f.created_at) { "'$($f.created_at.Substring(0, 16).Replace('T', ' '))" } else { "'" + (Get-Date).ToString("yyyy-MM-dd HH:mm") }
+
+                $row = "$fid,$cname,$rating,$comment,$date"
+                gsheets mutate append $sheetId "Feedback" $row | Out-Null
+                $seenFeedback[$fid] = $true
+                Write-Host "[LIVE] Appended New Feedback to Google Sheets: #$fid ($cname)" -ForegroundColor Green
             }
         }
     } catch {}
